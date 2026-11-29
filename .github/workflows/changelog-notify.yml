@@ -18,17 +18,42 @@ on:
         description: 'Send to the SUBSCRIBERS_TEST secret instead of real subscribers'
         type: boolean
         default: true
+  pull_request:
+    paths:
+      - '.github/scripts/**'
+      - '.github/changelog-notify.json'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: changelog-notify
   cancel-in-progress: false
 
 jobs:
-  notify:
+  tests:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6.0.2
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - run: pip install --disable-pip-version-check -r .github/scripts/requirements.txt
+
+      - name: Test changelog notification logic
+        run: python3 .github/scripts/test_notify_changelog.py
+
+  notify:
+    needs: tests
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v6.0.2
         with:
@@ -42,9 +67,6 @@ jobs:
 
       - run: pip install --disable-pip-version-check -r .github/scripts/requirements.txt
 
-      - name: Test changelog notification logic
-        run: python3 .github/scripts/test_notify_changelog.py
-
       - name: Determine digest range
         id: range
         env:
@@ -54,6 +76,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          before=""
           checkpoint_ref=refs/changelog-notify/last-successful
           auth_header=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)
           if [ "$MANUAL_PRODUCTION" = "true" ] && [ "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]; then
@@ -92,6 +115,16 @@ jobs:
           fi
           echo "before=$before" >> "$GITHUB_OUTPUT"
 
+      - name: Verify checkpoint can be updated
+        if: steps.range.outputs.update_checkpoint == 'true' && steps.range.outputs.skip != 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          auth_header=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)
+          git -c "http.extraheader=AUTHORIZATION: basic $auth_header" push --dry-run --force \
+            origin "$GITHUB_SHA:refs/changelog-notify/last-successful"
+
       - name: Send changelog emails
         if: steps.range.outputs.skip != 'true'
         env:
@@ -113,5 +146,12 @@ jobs:
           auth_header=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -c "http.extraheader=AUTHORIZATION: basic $auth_header" push \
-            origin "$GITHUB_SHA:refs/changelog-notify/last-successful" --force
+          for attempt in 1 2 3; do
+            if git -c "http.extraheader=AUTHORIZATION: basic $auth_header" push --force \
+              origin "$GITHUB_SHA:refs/changelog-notify/last-successful"; then
+              exit 0
+            fi
+            sleep $((attempt * 5))
+          done
+          echo "Failed to update the changelog delivery checkpoint after 3 attempts." >&2
+          exit 1

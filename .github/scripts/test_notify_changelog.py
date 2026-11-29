@@ -79,14 +79,34 @@ dependencies:
             "chart", "[unsafe](javascript:alert(1))", "https://example.com"
         )
         self.assertNotIn("javascript:", result)
-        self.assertIn('href="#"', result)
+        self.assertIn('<a rel="noopener noreferrer">unsafe</a>', result)
 
-    def test_email_bodies_do_not_include_postal_address(self):
+    def test_email_bodies_include_postal_address(self):
         address = "200 – 120 East Beaver Creek Rd Richmond Hill, ON L4B 4V1 Canada."
         text = notify.build_text("chart", "Notes", "https://example.com")
         html = notify.build_html("chart", "Notes", "https://example.com")
-        self.assertNotIn(address, text)
-        self.assertNotIn(address, html)
+        self.assertIn(address, text)
+        self.assertIn(address, html)
+
+    def test_markdown_is_rendered_before_sanitizing(self):
+        result = notify.build_html(
+            "chart", "`<release>-ai-cdi-reader`\n\n> **Breaking:** details\n\n<https://example.com>",
+            "https://example.com",
+        )
+        self.assertIn("<code>&lt;release&gt;-ai-cdi-reader</code>", result)
+        self.assertIn("<blockquote>", result)
+        self.assertIn('href="https://example.com"', result)
+
+    def test_prerelease_and_build_metadata_are_matched(self):
+        changelog = "## [1.2.0-rc.1+build.7]\n- Candidate\n"
+        result = notify.release_notes_between(
+            changelog, "1.1.0", "1.2.0-rc.1+build.7")
+        self.assertIn("Candidate", result)
+
+    def test_new_dependency_includes_notes_through_adopted_version(self):
+        changelog = "## [1.2.0]\n- Candidate\n## [1.1.0]\n- Older\n"
+        result = notify.release_notes_between(changelog, None, "1.2.0")
+        self.assertIn("Candidate", result)
 
     def test_prerelease_sections_are_selected(self):
         changelog = """

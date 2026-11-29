@@ -1,6 +1,7 @@
 {
   "from": { "email": "noreply@kubex.ai", "name": "Kubex Helm Charts" },
   "reply_to": null,
+  "postal_address": "200 – 120 East Beaver Creek Rd Richmond Hill, ON L4B 4V1 Canada.",
   "charts": {
     "kubex-automation-stack": {
       "changelog": "charts/kubex-automation-stack/CHANGELOG.md",

@@ -26,6 +26,7 @@ import urllib.request
 from urllib.parse import urljoin
 
 import markdown
+import nh3
 import yaml
 
 MAIL_SEND_URL = "https://api.sendgrid.com/v3/mail/send"
@@ -120,7 +121,7 @@ def primary_chart_path(changelog_path):
 
 def release_version(changelog_text):
     """Return the first release version in a primary changelog addition."""
-    match = re.search(r"^## \[((?:\d+\.){2}\d+(?:[-+][0-9A-Za-z.-]+)?)\]", changelog_text,
+    match = re.search(r"^## \[((?:\d+\.){2}\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?)\]", changelog_text,
                       re.MULTILINE)
     return match.group(1) if match else None
 
@@ -173,19 +174,19 @@ def release_notes_between(changelog, old_version, new_version):
     """Return complete release sections in (old_version, new_version]."""
     old = version_tuple(old_version)
     new = version_tuple(new_version)
-    if not old or not new or old >= new:
+    if not new or (old_version and not old) or (old and old >= new):
         return ""
 
     sections = re.findall(
-        r"(?ms)^## \[(?:\d+\.){2}\d+(?:[-+][0-9A-Za-z.-]+)?\].*?(?=^## \[|\Z)", changelog)
+        r"(?ms)^## \[(?:\d+\.){2}\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?\].*?(?=^## \[|\Z)", changelog)
     selected = []
     for section in sections:
         version = re.search(
-            r"^## \[((?:\d+\.){2}\d+(?:[-+][0-9A-Za-z.-]+)?)\]",
+            r"^## \[((?:\d+\.){2}\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?)\]",
             section,
             re.MULTILINE,
         )
-        if version and old < version_tuple(version.group(1)) <= new:
+        if version and (not old or old < version_tuple(version.group(1)) <= new):
             selected.append(section.strip())
     return "\n\n".join(selected)
 
@@ -293,11 +294,20 @@ def sanitize_html(fragment):
 def build_html(chart, body_md, link):
     # CHANGELOG.md uses `---` as an entry separator. Remove it before Markdown
     # conversion so it cannot be interpreted as a setext heading underline.
-    markdown_body = html.escape(
-        re.sub(r"(?m)^---\s*$", "", body_md).strip(), quote=False)
-    body = sanitize_html(markdown.markdown(markdown_body, extensions=["extra"]))
+    markdown_body = re.sub(r"(?m)^---\s*$", "", body_md).strip()
+    rendered = markdown.markdown(markdown_body, extensions=["extra"])
+    body = nh3.clean(
+        rendered,
+        tags={"a", "blockquote", "code", "em", "h1", "h2", "h3", "h4",
+              "h5", "h6", "hr", "li", "ol", "p", "pre", "strong", "ul"},
+        attributes={"a": {"href", "title"}},
+        url_schemes={"http", "https", "mailto"},
+        strip_comments=True,
+    )
+    body = sanitize_html(body)
     safe_chart = html.escape(chart)
     safe_link = html.escape(link, quote=True)
+    postal_address = html.escape(configured_postal_address(), quote=False)
     return f"""<html><body style="font-family:Arial,sans-serif;max-width:640px;margin:auto">
 <h2>{safe_chart}: changelog update</h2>
 {body}
@@ -306,15 +316,22 @@ def build_html(chart, body_md, link):
 <p style="font-size:12px;color:#666">
 You're receiving this because you subscribed to {safe_chart} release notes.<br>
 <a href="<%asm_group_unsubscribe_raw_url%>">Unsubscribe from {safe_chart} updates</a> |
-<a href="<%asm_preferences_raw_url%>">Manage all chart subscriptions</a>
+<a href="<%asm_preferences_raw_url%>">Manage all chart subscriptions</a><br>
+{postal_address}
 </p></body></html>"""
+
+
+def configured_postal_address():
+    with open(CONFIG_PATH) as fh:
+        return json.load(fh).get("postal_address", "")
 
 
 def build_text(chart, body_md, link):
     return (f"{chart}: changelog update\n\n{body_md}\n\n"
             f"Full changelog: {link}\n\n"
             "Unsubscribe from this chart: <%asm_group_unsubscribe_raw_url%>\n"
-            "Manage all subscriptions: <%asm_preferences_raw_url%>\n")
+            "Manage all subscriptions: <%asm_preferences_raw_url%>\n"
+            f"{configured_postal_address()}\n")
 
 
 def main():
