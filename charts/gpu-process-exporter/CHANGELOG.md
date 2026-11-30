@@ -2,6 +2,20 @@
 
 All notable changes to the gpu-process-exporter Helm chart will be documented in this file.
 
+## [1.1.10] - 2026-11-30
+
+### Changed
+- Updated gpu-process-exporter image to 1.1.6
+
+### Exporter release notes
+
+
+
+- Added `kubex_gpu_device_memory_total_bytes` for physical GPU memory capacity, including idle GPUs.
+- Fixed container GPU memory usage to sum distinct GPU processes in the same container.
+
+---
+
 ## [1.1.9] - 2026-11-26
 
 ### Changed
