@@ -2,6 +2,12 @@
 
 All notable changes to the kubex-automation-stack chart will be documented in this file.
 
+## [1.1.46] - 2026-11-30
+
+### Changed
+- Updated gpu-process-exporter dependency to 1.1.10.
+---
+
 ## [1.1.45] - 2026-11-26
 
 ### Changed
