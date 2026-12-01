@@ -19,12 +19,12 @@ dependencies:
   version: 1.16.19
 - name: k8s-ephemeral-storage-metrics
   repository: https://densify-dev.github.io/helm-charts
-  version: 1.22.1
+  version: 1.22.2
 - name: gpu-process-exporter
   repository: https://densify-dev.github.io/helm-charts
   version: 1.1.10
 - name: node-labeler
   repository: https://densify-dev.github.io/helm-charts
   version: 0.1.3
-digest: sha256:b20f8ff25735e96290c800a9a9c80f5d154143dceae11ad7fda3445f54437643
-generated: "2026-11-30T21:36:43.543286546Z"
+digest: sha256:fc676c6c7463f81137ffdd2139dca0fa6b2331c8344e531567a74d9ada72b61b
+generated: "2026-12-01T01:46:40.58478388Z"

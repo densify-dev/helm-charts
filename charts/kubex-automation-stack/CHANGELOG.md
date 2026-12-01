@@ -2,6 +2,12 @@
 
 All notable changes to the kubex-automation-stack chart will be documented in this file.
 
+## [1.1.47] - 2026-12-01
+
+### Changed
+- Updated k8s-ephemeral-storage-metrics dependency to 1.22.2.
+---
+
 ## [1.1.46] - 2026-11-30
 
 ### Changed
