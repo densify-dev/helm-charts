@@ -2,6 +2,32 @@
 
 All notable changes to the k8s-ephemeral-storage-metrics Helm chart will be documented in this file.
 
+## [1.22.2] - 2026-12-01
+
+### Changed
+
+- Updated the exporter image and app version to `1.22.2`.
+
+### Exporter release notes for 1.22.2
+
+#### Added
+
+- Expose `k8s_ephemeral_storage_metrics_build_info` with the release version and Git revision.
+
+#### Changed
+
+- Sync exporter changes from upstream `1.21.5` and update to Go `1.27.4`.
+- Calculate container and `emptyDir` limit percentages directly from bytes and allow readings above 100%.
+- Update GitHub Actions and pin actions to release commits.
+
+#### Fixed
+
+- Keep lookup and eviction separate for same-named pods in different namespaces.
+- Include native sidecars in container storage limit and volume metrics.
+- Use the target architecture for the runtime image.
+
+---
+
 ## [1.22.1] - 2026-08-05
 
 ### Changed
