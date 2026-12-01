@@ -160,27 +160,15 @@ spec:
               value: "yaml"
             {{- if .Values.config.forwarder.densify.url.UserSecretName }}
             - name: DENSIFY_USER
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.config.forwarder.densify.url.UserSecretName }}
-                  key: username
+              value: "/home/densify/.forwarder/densify/username"
             - name: DENSIFY_EPASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.config.forwarder.densify.url.UserSecretName }}
-                  key: epassword
+              value: "/home/densify/.forwarder/densify/epassword"
             {{- end }}
             {{- if and (.Values.config.forwarder.proxy) (.Values.config.forwarder.proxy.url) (.Values.config.forwarder.proxy.url.ProxySecretName) }}
             - name: DENSIFY_PROXYUSER
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.config.forwarder.proxy.url.ProxySecretName }}
-                  key: username
+              value: "/home/densify/.forwarder/proxy/username"
             - name: DENSIFY_PROXYPASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.config.forwarder.proxy.url.ProxySecretName }}
-                  key: password
+              value: "/home/densify/.forwarder/proxy/password"
             {{- end }}
             {{- if .Values.config.prometheus.url.PrometheusSecretName }}
             - name: PROMETHEUS_USER
@@ -201,6 +189,16 @@ spec:
             mountPath: /home/densify/data
           - name: config
             mountPath: /config
+          {{- if .Values.config.forwarder.densify.url.UserSecretName }}
+          - name: densify-credentials
+            mountPath: /home/densify/.forwarder/densify
+            readOnly: true
+          {{- end }}
+          {{- if and (.Values.config.forwarder.proxy) (.Values.config.forwarder.proxy.url) (.Values.config.forwarder.proxy.url.ProxySecretName) }}
+          - name: proxy-credentials
+            mountPath: /home/densify/.forwarder/proxy
+            readOnly: true
+          {{- end }}
           {{- if .Values.config.prometheus.url.PrometheusSecretName }}
           - name: prometheus
             mountPath: /home/densify/.prometheus
@@ -233,6 +231,26 @@ spec:
             items:
             - key: config.yaml
               path: config.yaml
+        {{- if .Values.config.forwarder.densify.url.UserSecretName }}
+        - name: densify-credentials
+          secret:
+            secretName: {{ .Values.config.forwarder.densify.url.UserSecretName | quote }}
+            items:
+            - key: username
+              path: username
+            - key: epassword
+              path: epassword
+        {{- end }}
+        {{- if and (.Values.config.forwarder.proxy) (.Values.config.forwarder.proxy.url) (.Values.config.forwarder.proxy.url.ProxySecretName) }}
+        - name: proxy-credentials
+          secret:
+            secretName: {{ .Values.config.forwarder.proxy.url.ProxySecretName | quote }}
+            items:
+            - key: username
+              path: username
+            - key: password
+              path: password
+        {{- end }}
         {{- if .Values.config.prometheus.url.PrometheusSecretName }}
         - name: prometheus
           secret:

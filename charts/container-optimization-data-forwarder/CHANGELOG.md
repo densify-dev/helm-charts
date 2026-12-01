@@ -6,6 +6,7 @@ All notable changes to the container-optimization-data-forwarder Helm chart will
 
 ### Changed
 - Updated the pinned data collection image tag to `4.9.1`.
+- The Job and CronJob now mount the Kubex and proxy credential Secrets as read-only files under `/home/densify/.forwarder/`. The existing environment variables carry file paths instead of credential values. Secret names and required keys are unchanged.
 
 ### Collector release notes
 
