@@ -2,6 +2,20 @@
 
 All notable changes to the container-optimization-data-forwarder Helm chart will be documented in this file.
 
+## [4.0.21] - 2026-12-01
+
+### Changed
+- Updated the pinned data collection image tag to `4.9.1`.
+
+### Collector release notes
+
+
+
+### Added
+* Support for mounting Kubex SaaS credentials secrets as volumes
+
+---
+
 ## [4.0.20] - 2026-11-25
 
 ### Changed
