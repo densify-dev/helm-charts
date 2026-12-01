@@ -47,6 +47,7 @@ spec:
     - "openshift-*"
     - "gmp-*"
     - "kubex-*"
+    - "vmware-system-*"
   webhookHealth:
     failureThreshold: 2
     successThreshold: 3
