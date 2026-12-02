@@ -28,6 +28,8 @@ Both containers serve Prometheus metrics at `/metrics`:
 
 Each value sets both the container port and the matching listen address (`CONNECTOR_METRICS_ADDR` or `METRICS_ADDR`), so set the port through these values rather than `env` or `extraEnv`; the chart rejects those overrides. Both containers share the pod's network namespace, so the chart also rejects a `metricsPort` or `relay.metricsPort` that collides with the other or with `relay.listenAddr`. A container exits at startup if it cannot bind its metrics port.
 
+The chart also creates the Service `<fullname>-metrics-service` (type `ClusterIP`), which exposes the `metrics` port and, when the relay runs, the `relay-metrics` port. Its EndpointSlices are named `<fullname>-metrics-service-<suffix>`, for scrape configs that discover targets through endpoints.
+
 ## Deploy
 
 ```bash

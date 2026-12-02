@@ -1,0 +1,31 @@
+{{- if .Values.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "kubex-connector.metricsServiceName" . }}
+  labels:
+    app: {{ include "kubex-connector.name" . }}
+    chart: {{ .Chart.Name }}-{{ .Chart.Version }}
+    {{- with omit .Values.extraLabels "app" "app.kubernetes.io/name" "app.kubernetes.io/instance" }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- if .Values.extraAnnotations }}
+  annotations:
+    {{- toYaml .Values.extraAnnotations | nindent 4 }}
+  {{- end }}
+spec:
+  type: ClusterIP
+  ports:
+  - name: metrics
+    port: {{ .Values.metricsPort }}
+    protocol: TCP
+    targetPort: metrics
+  {{- if include "kubex-connector.relayEnabled" . }}
+  - name: relay-metrics
+    port: {{ .Values.relay.metricsPort }}
+    protocol: TCP
+    targetPort: relay-metrics
+  {{- end }}
+  selector:
+    {{- include "kubex-connector.selectorLabels" . | nindent 4 }}
+{{- end }}
