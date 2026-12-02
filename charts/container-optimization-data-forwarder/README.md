@@ -23,7 +23,7 @@ See [here](https://github.com/densify-dev/container-data-collection/blob/main/re
 
 Kubex and proxy credential Secrets require collector image `4.9.1` or later. Before upgrading, update any pins set through `image`, `images.dataCollection.tag`, or `images.dataCollection.specificTag`, and refresh any registry mirror. With the floating tag `4`, keep the pull policy at `Always` so nodes do not reuse an older cached image.
 
-The credential volumes request file mode `0400`. Kubernetes adds group read when applying `fsGroup`, giving the non-root collector access with effective mode `0440`. With `assignedUIDs: true`, the cluster must assign an `fsGroup` that the collector can use to read the files.
+All chart-defined Secret volumes request file mode `0400`. Kubernetes adds group read when applying `fsGroup`, giving non-root containers access with effective mode `0440`. With `assignedUIDs: true`, the cluster must assign an `fsGroup` that the containers can use to read the files.
 
 ## Installation
 
