@@ -6,6 +6,10 @@ All notable changes to the kubex-automation-stack chart will be documented in th
 
 ### Changed
 - Updated container-optimization-data-forwarder dependency to 4.0.21.
+
+### Upgrade notes
+- Kubex and proxy Secret mounts require collector image `4.9.1` or later. Update pinned or mirrored images before upgrading. When using the floating tag `4`, keep the pull policy at `Always` to avoid running a cached older image.
+
 ---
 
 ## [1.1.47] - 2026-12-01
