@@ -354,11 +354,6 @@ rbac:
 # CRD installation
 crds: {}
 
-# Experimental feature acknowledgements for unstable APIs.
-experimental:
-  # -- Required acknowledgement token for GPU/KAI experimental fields.
-  gpuKaiContract: "v1alpha1-2026-07"
-
 # Global configuration defaults
 # These will be used to create the default GlobalConfiguration CR
 globalConfiguration:
@@ -402,6 +397,7 @@ globalConfiguration:
     - "kube-*"
     - "openshift-*"
     - "gmp-*"
+    - "vmware-system-*"
   # -- Webhook probe health transition settings
   webhookHealth:
     # -- Consecutive failed probes required before webhook is considered unhealthy
@@ -538,6 +534,21 @@ policyEvaluation:
   # -- Name of the PolicyEvaluation resource
   name: policy-evaluation
 
+# Built-in self-automation for the kubex-automation-engine Deployment.
+# This is intentionally narrow: it only permits CPU and memory limit upsizing
+# for this Helm release and bounds CPU and memory to protect against runaway growth.
+selfAutomation:
+  # -- Whether to create the engine-only strategy and proactive policy.
+  enabled: true
+  # -- Name of the namespaced AutomationStrategy used by the built-in policy.
+  strategyName: kubex-automation-engine-self-automation
+  # -- Name of the namespaced ProactivePolicy that selects this release's Deployment.
+  policyName: kubex-automation-engine-self-automation
+  # -- Maximum CPU limit the built-in strategy may apply to the engine.
+  cpuLimitCeiling: "4"
+  # -- Maximum memory limit the built-in strategy may apply to the engine.
+  memoryLimitCeiling: 32Gi
+
 # ================================================================
 # SECTION: AUTOMATION SCOPE - Define where automation applies
 # Instructions:
@@ -641,14 +652,21 @@ policy:
     #         # floor: "32Mi"       # Optional minimum memory limit
     #         # ceiling: "32Gi"     # Optional maximum memory limit
     #     gpu:
-    #       # GPU requests config. Scheduler override now lives at enablement.overrideScheduler.
-    #       # GPU is requests-only; limits are not supported.
+    #       # Scheduler override lives at enablement.overrideScheduler.
+    #       # Both changing GPU members need explicit permission, including native NVIDIA and HAMi-core.
+    #       # requests/limits are preferred; request/limit are supported aliases.
     #       request:
     #         downsize: true
     #         upsize: true
     #         setFromUnspecified: true
     #         # floor: "1"          # Optional minimum GPU request
     #         # ceiling: "8"        # Optional maximum GPU request
+    #       limit:
+    #         downsize: true
+    #         upsize: true
+    #         setFromUnspecified: true
+    #         # floor: "1"          # Optional minimum GPU limit
+    #         # ceiling: "8"        # Optional maximum GPU limit
     #
     #   # In-place resize configuration
     #   inPlaceResize:

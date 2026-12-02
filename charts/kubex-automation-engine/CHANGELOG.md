@@ -2,6 +2,27 @@
 
 All notable changes to the Kubex Automation Engine Helm chart will be documented in this file.
 
+## [Unreleased]
+
+### Breaking
+- GPU requests and limits now require independent opt-in and a complete effective selected pair per container. Migrate request-only static targets and strategy permissions, including legacy Helm `gpu.request` / `gpu.requests` settings, using the [next-release migration guide](./BREAKING.md#next-release-explicit-gpu-requestlimit-pairs-and-permissions).
+
+### Added
+- KAI NvFractions mode selection through `kai.gpuSharingMode`, with separate static GPU request and limit targets and fixed-buffer vLLM tuning against guaranteed memory. GPU limit automation defaults to disabled; HAMi-core remains the API default. Requires eviction-based resize. Before using NvFractions examples, follow [GPU Sharing with KAI](./docs/GPU-Sharing-with-KAI.md) for the pinned KAI `v0.19.1` installation, prerequisites, and readiness checks.
+
+### Changed
+- Proactive GPU targets now read `gpu.recommendedGpuRequest`. Update local recommendation files that use legacy `gpuOverallOptimal`; there is no legacy fallback.
+- NvFractions resizes always write `gpu-fraction.limit`, including fixed allocations where request equals limit. Existing matching Pods with an omitted limit are not evicted solely to add the annotation.
+- GPU/KAI configuration no longer requires an experimental acknowledgement. Remove `spec.experimental` from resources and `experimental.gpuKaiContract` from Helm values; explicit GPU action enablement is still required.
+- GPU automation now requires explicit selected request and limit targets per container, with no omitted-target fallback to the other member, live Pod, or workload template. Native NVIDIA and KAI HAMi-core require equal logical targets; NvFractions allows separate values satisfying `0 < request <= limit < 1`. After bounds, each changing member must be enabled or the entire GPU pair is blocked. Unchanged members must remain explicit but need no direction enabled; unrelated CPU and memory changes can still proceed. Static policy admission remains backend-neutral, but each container entry with `requests.gpu` must specify `limits.gpu` in the same entry; another entry or policy cannot supply the required limit. Proactive and GPU reactive recommendations emit equal explicit pairs. GPU request and limit actions are independently disabled by default. Legacy Helm `policy.policies` now renders explicit GPU limit permissions and bounds through `gpu.limits` or its `gpu.limit` alias, alongside `gpu.requests` / `gpu.request`. Omitted limits remain disabled.
+- The container LimitRange filter now also applies when a pod is created and to in-place resizes, and the resource quota pre-check counts quotas set on the plain `cpu`, `memory` and `ephemeral-storage` keys.
+
+### Fixed
+- Rollback no longer evicts the same pods over and over when a filter or strategy setting (VPA, HPA, a disabled resize direction, the minimum change threshold, `skip-containers`) holds part of the rollback target back: while a workload is rolling back, its saved rollback values are applied without those checks. See [Rollback Backoff](./docs/Rollback-Backoff.md).
+- Each rollback turn now recreates at most `spec.maxRecreationsPerPod` pods per live pod (new `RollbackPolicy` and `ClusterRollbackPolicy` field, default `2`), then emits a `RollbackRecreationLimitReached` warning event and moves to backoff. See [Rollback Backoff](./docs/Rollback-Backoff.md).
+
+---
+
 ## [1.19.0] - 2026-11-26
 
 ### Added
