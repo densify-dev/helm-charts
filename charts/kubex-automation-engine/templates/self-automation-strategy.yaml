@@ -1,0 +1,55 @@
+{{- $selfAutomation := .Values.selfAutomation | default dict -}}
+{{- if $selfAutomation.enabled }}
+apiVersion: rightsizing.kubex.ai/v1alpha1
+kind: AutomationStrategy
+metadata:
+  name: {{ $selfAutomation.strategyName | quote }}
+  namespace: {{ include "kubex-automation-engine.namespace" . }}
+  labels:
+    {{- include "kubex-automation-engine.labels" . | nindent 4 }}
+spec:
+  enablement:
+    cpu:
+      requests:
+        downsize: false
+        upsize: false
+        setFromUnspecified: false
+      limits:
+        downsize: false
+        upsize: true
+        setFromUnspecified: false
+        ceiling: {{ $selfAutomation.cpuLimitCeiling | quote }}
+    memory:
+      requests:
+        downsize: false
+        upsize: false
+        setFromUnspecified: false
+      limits:
+        downsize: false
+        upsize: true
+        setFromUnspecified: false
+        ceiling: {{ $selfAutomation.memoryLimitCeiling | quote }}
+    ephemeralStorage:
+      requests:
+        downsize: false
+        upsize: false
+        setFromUnspecified: false
+      limits:
+        downsize: false
+        upsize: false
+        setFromUnspecified: false
+    gpu:
+      requests:
+        downsize: false
+        upsize: false
+        setFromUnspecified: false
+      limits:
+        downsize: false
+        upsize: false
+        setFromUnspecified: false
+  podEviction:
+    enabled: false
+    retryPodDisruptionBudget: false
+  safetyChecks:
+    enablePauseUntilAnnotationCheck: false
+{{- end }}
