@@ -6,7 +6,8 @@ type: application
 icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
 dependencies:
   - name: container-optimization-data-forwarder
-    version: "4.*.*"
+    # The legacy ubi10-4 image does not support credential file paths.
+    version: "4.0.16"
     repository: https://densify-dev.github.io/helm-charts
   - name: k8s-ephemeral-storage-metrics
     version: "1.*.*"

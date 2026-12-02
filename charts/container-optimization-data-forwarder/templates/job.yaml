@@ -235,6 +235,7 @@ spec:
         - name: densify-credentials
           secret:
             secretName: {{ .Values.config.forwarder.densify.url.UserSecretName | quote }}
+            defaultMode: 0400
             items:
             - key: username
               path: username
@@ -245,6 +246,7 @@ spec:
         - name: proxy-credentials
           secret:
             secretName: {{ .Values.config.forwarder.proxy.url.ProxySecretName | quote }}
+            defaultMode: 0400
             items:
             - key: username
               path: username

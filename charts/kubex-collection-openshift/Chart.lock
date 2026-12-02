@@ -8,5 +8,5 @@ dependencies:
 - name: node-labeler
   repository: https://densify-dev.github.io/helm-charts
   version: 0.1.1
-digest: sha256:5a1278dc9448544f94861fe2e77dc783196b8033c568b22aacf5fafa59a6fc5a
+digest: sha256:b1a7e7a81e3e508aa91c5d4a11db492426b9383cbaa9e9c8f3e75175c3b4dd27
 generated: "2026-05-08T09:35:00.278042423-04:00"

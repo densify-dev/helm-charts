@@ -2,18 +2,15 @@
 
 All notable changes to the container-optimization-data-forwarder Helm chart will be documented in this file.
 
-## [4.0.21] - 2026-12-01
+## [4.0.21] - 2026-12-02
 
 ### Changed
 - Updated the pinned data collection image tag to `4.9.1`.
 - The Job and CronJob now mount the Kubex and proxy credential Secrets as read-only files under `/home/densify/.forwarder/`. The existing environment variables carry file paths instead of credential values. Secret names and required keys are unchanged.
+- Credential files request mode `0400`. Kubernetes adds group read when applying the pod's `fsGroup`, giving the non-root collector access with effective mode `0440`.
 
-### Collector release notes
-
-
-
-### Added
-* Support for mounting Kubex SaaS credentials secrets as volumes
+### Upgrade notes
+- Kubex and proxy Secret mounts require collector image `4.9.1` or later. Update pinned or mirrored images before upgrading. When using the floating tag `4`, keep the pull policy at `Always` to avoid running a cached older image.
 
 ---
 
