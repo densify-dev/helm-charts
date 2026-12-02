@@ -6,6 +6,7 @@
 {{- $localProposalsMountPath := .Values.localProposals.mountPath | default "/etc/automation-controller/proposals" -}}
 {{- $localProposalsFileName := .Values.localProposals.fileName | default "proposals.json" -}}
 {{- $localProposalsPath := printf "%s/%s" $localProposalsMountPath $localProposalsFileName -}}
+{{- $podAnnotations := merge (dict "rightsizing.kubex.ai/pause-until" "infinite") (deepCopy .Values.podAnnotations) -}}
 {{- $openshiftFsGroupConfigured := and .Values.openshift.enabled (not (empty .Values.openshift.fsGroup)) -}}
 {{- $hasPodFsGroup := hasKey .Values.podSecurityContext "fsGroup" -}}
 {{- $hasEffectiveFsGroup := or (and (not .Values.openshift.enabled) $hasPodFsGroup) $openshiftFsGroupConfigured -}}
@@ -56,8 +57,7 @@ metadata:
   name: {{ include "kubex-automation-engine.fullname" . }}
   namespace: {{ include "kubex-automation-engine.namespace" . }}
   annotations:
-    # This annotation is set by default so that the automation doesn't attempt to automate itself
-    rightsizing.kubex.ai/pause-until: infinite
+    rightsizing.kubex.ai/pause-until: "infinite"
   labels:
     {{- include "kubex-automation-engine.labels" . | nindent 4 }}
 spec:
@@ -68,11 +68,7 @@ spec:
   template:
     metadata:
       annotations:
-        # This annotation is set by default so that the automation doesn't attempt to automate itself
-        rightsizing.kubex.ai/pause-until: infinite
-        {{- with .Values.podAnnotations }}
-        {{- toYaml . | nindent 8 }}
-        {{- end }}
+        {{- toYaml $podAnnotations | nindent 8 }}
       labels:
         {{- include "kubex-automation-engine.selectorLabels" . | nindent 8 }}
         {{- with .Values.podLabels }}
