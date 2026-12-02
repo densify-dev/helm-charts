@@ -38,7 +38,8 @@
 {{- $_ := set $deschedulerSecurityContext "capabilities" (dict "drop" (list "ALL")) -}}
 {{- end -}}
 {{- $kubexAPIRequestTimeout := include "kubex-automation-engine.kubexAPIRequestTimeout" . -}}
-{{- if .Values.gateway.enabled -}}
+{{- $gatewayEnabled := include "kubex-automation-engine.gatewayEnabled" . | eq "true" -}}
+{{- if $gatewayEnabled -}}
 {{- /* The gateway shares the pod network namespace and the metrics Service, so its metrics port must not collide with another listener in the pod or with the controller's Service port. */ -}}
 {{- $podPorts := dict "8181" "the gateway proxy port" (trimPrefix ":" .Values.controllerManager.healthProbeBindAddress) "controllerManager.healthProbeBindAddress" (toString (int .Values.webhook.port)) "webhook.port" -}}
 {{- if .Values.metrics.enabled -}}
@@ -130,7 +131,7 @@ spec:
           valueFrom:
             {{- toYaml .Values.kubex.clusterNameFrom | nindent 12 }}
           {{- else }}
-          value: {{ required "kubex.clusterName or kubex.clusterNameFrom must be set to the Kubex cluster identifier" .Values.kubex.clusterName | quote }}
+          value: {{ required "kubex.clusterName, global.clusterName, or kubex.clusterNameFrom must be set to the Kubex cluster identifier" (default .Values.global.clusterName .Values.kubex.clusterName) | quote }}
           {{- end }}
         {{- if ((.Values.secondaryCluster).enabled) }}
         - name: SECONDARY_CLUSTER_ENABLED
@@ -172,12 +173,14 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: metadata.namespace
-        {{- if .Values.gateway.enabled }}
+        {{- if $gatewayEnabled }}
         - name: GATEWAY_URL
           value: "http://localhost:8181"
         {{- else }}
         - name: GATEWAY_URL
-          value: "http://kubex-stub.kubex.svc.cluster.local:8080"
+          value: ""
+        - name: USE_GATEWAY_API
+          value: "false"
         {{- end }}
         {{- if $localRecommendationsEnabled }}
         - name: RECOMMENDATIONS_PATH
@@ -215,7 +218,7 @@ spec:
           mountPath: {{ $localProposalsMountPath | quote }}
           readOnly: true
         {{- end }}
-      {{- if .Values.gateway.enabled }}
+      {{- if $gatewayEnabled }}
       - name: automation-gateway
         image: {{ .Values.gateway.image.repository }}:{{ required "gateway.image.tag must be set to an immutable gateway image tag" .Values.gateway.image.tag }}
         imagePullPolicy: {{ .Values.gateway.image.pullPolicy | default "IfNotPresent" }}
@@ -272,9 +275,11 @@ spec:
         secret:
           defaultMode: 420
           secretName: {{ include "kubex-automation-engine.fullname" . }}-webhook-server-cert
+      {{- if $gatewayEnabled }}
       - name: densify-config
         secret:
           secretName: {{ .Values.gateway.configSecretName | default "kubex-gateway-config" }}
+      {{- end }}
       - name: densify-data
         emptyDir: {}
       {{- if $localRecommendationsEnabled }}

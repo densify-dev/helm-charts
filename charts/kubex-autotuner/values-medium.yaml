@@ -1,0 +1,12 @@
+# Use for a medium cluster (5001-10000 containers).
+autotuner-prometheus:
+  server:
+    resources:
+      requests:
+        cpu: 500m
+        memory: 1Gi
+      limits:
+        memory: 2Gi
+    persistentVolume:
+      size: 100Gi
+    retention: 336h # 14 days

@@ -1,0 +1,28 @@
+global:
+  kubex-ent: true
+
+autotuner:
+  enabled: true
+  gpu-process-exporter:
+    enabled: false
+  kubex-automation-engine:
+    enabled: false
+    kubex:
+      # Cluster identity is sourced from the Stack runtime ConfigMap.
+      clusterNameFrom:
+        configMapKeyRef:
+          name: kubex-stack-runtime
+          key: kubex_cluster_name
+
+gpu-process-exporter:
+  enabled: true
+
+kubex-automation-engine:
+  enabled: true
+  gateway:
+    enabled: true
+  globalConfiguration:
+    prometheus:
+      # The short Service name is namespace-local and remains stable across
+      # release namespaces and standalone-to-hybrid migrations.
+      url: http://kubex-autotuner-prometheus-server

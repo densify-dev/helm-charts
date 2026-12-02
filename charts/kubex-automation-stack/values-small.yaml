@@ -51,6 +51,18 @@ kubex-ai-cdi:
       memory: "256Mi"
     limits:
       memory: "1Gi"
+autotuner:
+  autotuner-prometheus:
+    server:
+      resources:
+        requests:
+          cpu: 250m
+          memory: 512Mi
+        limits:
+          memory: 1Gi
+      persistentVolume:
+        size: 50Gi
+      retention: 336h # 14 days
 prometheus:
   server:
     resources:
