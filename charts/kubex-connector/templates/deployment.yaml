@@ -56,7 +56,7 @@ spec:
       {{- $proxyWsURL := trim (toString (default "" (index $env "CONNECTOR_PROXY_WS_URL"))) }}
       {{- $tenantID := trim (toString (default "" (index $env "CONNECTOR_TENANT_ID"))) }}
       {{- $clusterID := trim (toString (default "" (index $env "CONNECTOR_CLUSTER_ID"))) }}
-      {{- $relayEnabled := and .Values.relay.enabled (eq $proxyWsURL "") }}
+      {{- $relayEnabled := include "kubex-connector.relayEnabled" . }}
       {{- /* The connector and relay share the pod network namespace, so their listeners must use distinct ports. */}}
       {{- $connectorMetricsPort := toString (int .Values.metricsPort) }}
       {{- if $relayEnabled }}
