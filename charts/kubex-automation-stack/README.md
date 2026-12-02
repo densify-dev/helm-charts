@@ -85,7 +85,13 @@ To override any OpenShift defaults, add another values file or `--set` options a
 
 ## Upgrade guidance
 
-If upgrading from a chart version earlier than `1.0.12`, follow both upgrade sections below. The [`values-upgrade-pre-1.1.9.yaml`](https://raw.githubusercontent.com/densify-dev/helm-charts/master/charts/kubex-automation-stack/values-upgrade-pre-1.1.9.yaml) overlay is only needed when the release being upgraded is from before `1.1.9`. Apply the `1.0.12` Prometheus configuration guidance first, then apply the `1.1.9` resource naming guidance. If upgrading from `1.0.12` through `1.1.8`, follow only the `1.1.9` section.
+### Upgrading to 1.1.48 or later
+
+Kubex and proxy credential Secret mounts require collector image `4.9.1` or later. Before upgrading, update any pins set through `image`, `images.dataCollection.tag`, or `images.dataCollection.specificTag` under `container-optimization-data-forwarder`, and refresh any registry mirror. With the floating tag `4`, keep the pull policy at `Always` so nodes do not reuse an older cached image.
+
+The forwarder’s Secret volumes request file mode `0400`. Kubernetes adds group read when applying `fsGroup`, giving non-root containers access with effective mode `0440`. With `container-optimization-data-forwarder.assignedUIDs: true`, the cluster must assign an `fsGroup` that the containers can use to read the files.
+
+If upgrading from a chart version earlier than `1.0.12`, also follow both legacy upgrade sections below. The [`values-upgrade-pre-1.1.9.yaml`](https://raw.githubusercontent.com/densify-dev/helm-charts/master/charts/kubex-automation-stack/values-upgrade-pre-1.1.9.yaml) overlay is only needed when the release being upgraded is from before `1.1.9`. Apply the `1.0.12` Prometheus configuration guidance first, then apply the `1.1.9` resource naming guidance. If upgrading from `1.0.12` through `1.1.8`, also follow the `1.1.9` section.
 
 ## Upgrading from pre-1.1.9 releases
 
