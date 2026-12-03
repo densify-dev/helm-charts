@@ -1,0 +1,36 @@
+{{- define "kubex-autotuner.vllmScrapeConfig" -}}
+{{- $appScrapeConfigs := .Values.appScrapeConfigs | default dict -}}
+{{- $vllm := $appScrapeConfigs.vllm | default dict -}}
+{{- $podLabels := $vllm.podLabels | default dict -}}
+{{- if gt (len $podLabels) 0 }}
+- job_name: vllm
+  kubernetes_sd_configs:
+    - role: pod
+  relabel_configs:
+    {{- $seenLabels := dict }}
+    {{- range $label, $value := $podLabels }}
+    {{- $metaLabel := regexReplaceAll "[^A-Za-z0-9_]" $label "_" }}
+    {{- if hasKey $seenLabels $metaLabel }}{{ fail (printf "vLLM pod label %s normalizes to duplicate discovery label name %s" $label $metaLabel) }}{{ end }}
+    {{- $_ := set $seenLabels $metaLabel true }}
+    - source_labels: [{{ printf "__meta_kubernetes_pod_labelpresent_%s" $metaLabel | quote }}]
+      regex: 'true'
+      action: keep
+    - source_labels: [{{ printf "__meta_kubernetes_pod_label_%s" $metaLabel | quote }}]
+      regex: {{ regexQuoteMeta (toString $value) | quote }}
+      action: keep
+    {{- end }}
+    {{- with $vllm.containerPortName }}
+    - source_labels: [__meta_kubernetes_pod_container_port_name]
+      regex: {{ regexQuoteMeta (toString .) | quote }}
+      action: keep
+    {{- end }}
+    - source_labels: [__meta_kubernetes_namespace]
+      target_label: namespace
+    - source_labels: [__meta_kubernetes_pod_name]
+      target_label: pod
+  metric_relabel_configs:
+    - source_labels: [__name__]
+      regex: 'vllm:(kv_cache_usage_perc|num_preemptions_total|cache_config_info)'
+      action: keep
+{{- end }}
+{{- end }}
