@@ -8,7 +8,8 @@ autotuner:
   kubex-automation-engine:
     enabled: false
     kubex:
-      # Cluster identity is sourced from the Stack runtime ConfigMap.
+      # Keep the nested engine schema valid; the nested engine remains disabled.
+      clusterName: stack-runtime-configmap
       clusterNameFrom:
         configMapKeyRef:
           name: kubex-stack-runtime
@@ -19,6 +20,16 @@ gpu-process-exporter:
 
 kubex-automation-engine:
   enabled: true
+  kubex:
+    # Cluster identity is sourced from the stack runtime ConfigMap, which is
+    # populated from container-optimization-data-forwarder.config.clusters[0].name.
+    # The fallback value only satisfies older packaged dependency schemas;
+    # clusterNameFrom takes precedence at runtime.
+    clusterName: stack-runtime-configmap
+    clusterNameFrom:
+      configMapKeyRef:
+        name: kubex-stack-runtime
+        key: kubex_cluster_name
   gateway:
     enabled: true
   globalConfiguration:
