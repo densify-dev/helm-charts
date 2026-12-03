@@ -32,7 +32,7 @@ autotuner-prometheus:
   prometheus-pushgateway:
     enabled: false
   kube-state-metrics:
-    enabled: true
+    enabled: false
     prometheusScrape: false
   prometheus-node-exporter:
     enabled: false
