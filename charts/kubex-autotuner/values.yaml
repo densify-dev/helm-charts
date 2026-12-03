@@ -1,9 +1,5 @@
 global:
   kubex-ent: false
-  kubexEnt: false
-  # Cluster identity used by the nested automation engine. Set this for
-  # standalone Autotuner installations; hybrid Stack installations source it
-  # from kubex-stack-runtime in the Stack overlay.
   clusterName: ""
 
 gpu-process-exporter:
@@ -15,15 +11,10 @@ gpu-process-exporter:
 
 kubex-automation-engine:
   enabled: true
+  crdCheck:
+    retryChart: kubex/kubex-autotuner
   nameOverride: automation-engine
   createSecrets: false
-  kubex:
-    # Source the required cluster identity through the shared global value.
-    # The standalone chart's install values should set global.clusterName.
-    clusterName: ""
-    clusterNameFrom: null
-    url:
-      host: ""
   gateway:
     enabled: false
   metrics:

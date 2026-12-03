@@ -96,6 +96,8 @@ kubex-ai-cdi:
 kubex-automation-engine:
   # -- Enable the kubex-automation-engine subchart for automated workload rightsizing
   enabled: false
+  crdCheck:
+    retryChart: kubex/kubex-automation-stack
   nameOverride: automation-engine
   extraLabels: {}
   extraAnnotations: {}

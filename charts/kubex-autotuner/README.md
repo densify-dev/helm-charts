@@ -3,16 +3,7 @@
 The standalone chart installs local GPU process telemetry, a dedicated
 Prometheus, and the Kubex automation engine.
 
-Required customer value (the engine dependency uses this stable nested path):
-
-```yaml
-kubex-automation-engine:
-  kubex:
-    clusterName: my-cluster
-```
-
-The cluster name is also available as the chart-level global value and is
-consumed by the automation engine through its normal global fallback:
+Set the cluster name once as a chart-level global value:
 
 ```yaml
 global:

@@ -537,51 +537,6 @@
   },
   "allOf": [
     {
-      "anyOf": [
-        {
-          "required": ["global"],
-          "properties": {
-            "global": {
-              "required": ["clusterName"],
-              "properties": {
-                "clusterName": {
-                  "type": "string",
-                  "minLength": 1
-                }
-              }
-            }
-          }
-        },
-        {
-          "required": ["kubex"],
-          "properties": {
-            "kubex": {
-              "required": ["clusterName"],
-              "properties": {
-                "clusterName": {
-                  "type": "string",
-                  "minLength": 1
-                }
-              }
-            }
-          }
-        },
-        {
-          "required": ["kubex"],
-          "properties": {
-            "kubex": {
-              "required": ["clusterNameFrom"],
-              "properties": {
-                "clusterNameFrom": {
-                  "not": {"type": "null"}
-                }
-              }
-            }
-          }
-        }
-      ]
-    },
-    {
       "if": {
         "properties": {
           "createSecrets": {

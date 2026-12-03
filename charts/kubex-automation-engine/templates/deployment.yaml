@@ -131,7 +131,7 @@ spec:
           valueFrom:
             {{- toYaml .Values.kubex.clusterNameFrom | nindent 12 }}
           {{- else }}
-          value: {{ required "kubex.clusterName, global.clusterName, or kubex.clusterNameFrom must be set to the Kubex cluster identifier" (default .Values.global.clusterName .Values.kubex.clusterName) | quote }}
+          value: {{ required (printf "ERROR: A cluster name is required.\n\nFor this release, retry with:\n  helm upgrade --install %s %s -n %s \\\n  --create-namespace \\\n  --set global.clusterName=<cluster-name>" .Release.Name .Values.crdCheck.retryChart .Release.Namespace) (default .Values.global.clusterName .Values.kubex.clusterName) | quote }}
           {{- end }}
         {{- if ((.Values.secondaryCluster).enabled) }}
         - name: SECONDARY_CLUSTER_ENABLED
