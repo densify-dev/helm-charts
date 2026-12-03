@@ -79,7 +79,7 @@ Usage-level `floor` and `ceiling` values apply to all containers by default. Add
 | `spec.enablement.gpu.limits.ceiling` | none | Maximum GPU limit target. With NvFractions, use a value below `1`. |
 | `spec.enablement.gpu.limits.containers.<name>.floor` | none | Container-specific GPU limit minimum. |
 | `spec.enablement.gpu.limits.containers.<name>.ceiling` | none | Container-specific GPU limit maximum. |
-| `spec.kai.gpuComputeMode` | none | `time-slicing` or `sm-sharing`, only with NvFractions and `overrideScheduler: kai`. Overrides the container compute-mode annotation on admission; omission preserves it or leaves upstream defaults in effect. |
+| `spec.kai.gpuComputeMode` | none | `time-slicing`, only with NvFractions and `overrideScheduler: kai`. Overrides the container compute-mode annotation on admission; omission preserves it or leaves upstream defaults in effect. |
 | `spec.inPlaceResize.enabled` | `true` | Enables the in-place resize execution path. |
 | `spec.inPlaceResize.containerRestart` | `false` | Allows in-place resize operations that require container restart. |
 | `spec.podEviction.enabled` | `true` | Enables eviction-based fallback. |

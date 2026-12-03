@@ -500,10 +500,8 @@ spec:
                     allOf:
                     - enum:
                       - time-slicing
-                      - sm-sharing
                     - enum:
                       - time-slicing
-                      - sm-sharing
                     description: |-
                       gpuComputeMode selects the experimental NvFractions compute sharing mechanism.
                       Overrides the selected container annotation when set; omission preserves it.
