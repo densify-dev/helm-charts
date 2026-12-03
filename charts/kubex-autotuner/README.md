@@ -53,3 +53,21 @@ paths to read NVIDIA process metrics.
 The available overlays are `values-xsmall.yaml`, `values-small.yaml`,
 `values-medium.yaml`, and `values-large.yaml`. They size the dedicated
 Prometheus resources, retention, and persistent volume.
+
+To select vLLM pods by additional labels, add all required labels under
+`autotuner-prometheus.appScrapeConfigs.vllm.podLabels`. Every configured label
+must be present and match. Values are treated as literals and escaped for
+Prometheus RE2; do not pre-escape them.
+
+```yaml
+autotuner-prometheus:
+  appScrapeConfigs:
+    vllm:
+      podLabels:
+        app.kubernetes.io/name: vllm
+        workload.example.com/tenant: team-a[blue]
+      containerPortName: http
+```
+
+Set `containerPortName` to an empty string to scrape every declared container
+port on matching pods.
