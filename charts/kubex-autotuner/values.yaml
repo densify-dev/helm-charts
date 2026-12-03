@@ -1,5 +1,4 @@
 global:
-  kubex-ent: false
   clusterName: ""
 
 # Platform-specific compatibility settings.
@@ -19,6 +18,7 @@ kubex-automation-engine:
   crdCheck:
     retryChart: kubex/kubex-autotuner
   nameOverride: automation-engine
+  fullnameOverride: kubex-automation-engine
   createSecrets: false
   gateway:
     enabled: false

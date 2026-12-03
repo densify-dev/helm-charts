@@ -136,9 +136,9 @@ The following table lists configuration parameters in `values-edit.yaml`.
 | `stack.densify.username`                                                         | :white_check_mark: | Kubex user account                                   |
 | `stack.densify.encrypted_password`                                               | :white_check_mark: | Encrypted password for the Kubex User                |
 | `openshift.enabled`                                                              |                    | Enables OpenShift-specific templates and validations |
-| `stack.prometheus.deploy`                                                        |                    | Deploy the bundled Prometheus chart (`true` by default, `false` on OpenShift) |
-| `container-optimization-data-forwarder.`<br/>`config.forwarder.densify.url.host` | :white_check_mark: | Kubex instance hostname (`< instance >.kubex.ai`) |
-| `container-optimization-data-forwarder.`<br/>`config.clusters[0].name`           | :white_check_mark: | Cluster name **(must be unique, customer-wide; if not, specify an alternate name)** |
+| `stack.prometheus.deploy`                                                        |                    | Override Enterprise Prometheus deployment (default: `true`) |
+| `container-optimization-data-forwarder.`<br/>`config.forwarder.densify.url.host` |                    | Kubex instance hostname (`< instance >.kubex.ai`); required in Enterprise mode |
+| `container-optimization-data-forwarder.`<br/>`config.clusters[0].name`           |                    | Cluster name **(must be unique, customer-wide; if not, specify an alternate name)**; required in Enterprise mode |
 | `container-optimization-data-forwarder.`<br/>`cronJob.successfulJobsHistoryLimit` |                    | Number of successful jobs to keep |
 | `container-optimization-data-forwarder.`<br/>`cronJob.failedJobsHistoryLimit` |                    | Number of failed jobs to keep |
 | `container-optimization-data-forwarder.`<br/>`cronJob.ttlSecondsAfterFinished` |                    | TTL to keep jobs after completion/failure |
@@ -151,13 +151,14 @@ The following table lists configuration parameters in `values-edit.yaml`.
 | `node-labeler.enabled`                                                           |                    | Enable optional node-labeler subchart to add Kubex Node Group labels to nodes; useful when nodes lack standard cloud provider node pool/group labels (default: `false`) |
 | `kubex-connector.enabled`                                                        |                    | Enable connector subchart (default: `true`) |
 | `kubex-ai-cdi.enabled`                                                           |                    | Enable kubex-ai-cdi subchart (default: `true`) |
-| `kubex-automation-engine.enabled`                                                |                    | Enable optional automation engine subchart for automated workload rightsizing (default: `false`) |
+| `kubex-autotuner.enabled`                                                        |                    | Enable the secondary Prometheus used by the Autotuner (default: `false`) |
+| `kubex-automation-engine.enabled`                                                |                    | Enable local optimization and the automation engine (default: `false`) |
 | `kubex-automation-engine.kubex.clusterNameFrom`                                  |                    | Defaults to `configMapKeyRef` on `kubex-stack-runtime/kubex_cluster_name` |
 | `kubex-automation-engine.gateway.configSecretName`                               |                    | Defaults to `densify-api-secret` created by the stack |
 | `kubex-connector.heartbeatSeconds`                                               |                    | Connector heartbeat interval in seconds |
 | `kubex-connector.requestTimeoutSeconds`                                          |                    | Connector request timeout in seconds |
 
-Connector, CDI, and Automation Engine use the shared Kubex host and cluster entered under `container-optimization-data-forwarder.config.*`. The stack publishes those runtime values in `kubex-stack-runtime`: the connector reads all connection identity from it, CDI reads the cluster name from it, and the automation engine sources `CLUSTER_NAME` from it. Credentials come from `stack.densify` through `densify-api-secret`, which the connector consumes through `forwarderCredentialsSecretRef.name` by default, and the automation engine consumes through `gateway.configSecretName`. The CDI subchart creates its own service account, ClusterRole and ClusterRoleBinding; tune its permissions under `kubex-ai-cdi.rbac.permissions`. Component resources are selected by the `values-xsmall.yaml`, `values-small.yaml`, `values-medium.yaml`, and `values-large.yaml` overlays. When `values-autotuner-hybrid.yaml` is used, the same overlay also sizes the nested Autotuner Prometheus through the `autotuner` dependency alias.
+The connector, CDI, forwarder, and Enterprise Prometheus are controlled by their component-specific values. Set `kubex-autotuner.enabled=true` to enable the secondary Prometheus used by the Autotuner. The stack does not install the Autotuner chart, automation engine, or GPU exporter through this flag. Component resources are selected by the `values-xsmall.yaml`, `values-small.yaml`, `values-medium.yaml`, and `values-large.yaml` overlays.
 
 For the full stack RBAC shape and defaults, refer to `charts/kubex-automation-stack/values.yaml`.
 
@@ -209,6 +210,16 @@ helm install --create-namespace -n kubex \
   -f values-edit.yaml \
   -f <sizing file> \
   --set kubex-automation-engine.enabled=true \
+  kubex kubex/kubex-automation-stack
+```
+
+To enable the secondary Prometheus for the Autotuner:
+
+```shell
+helm install --create-namespace -n kubex \
+  -f values-edit.yaml \
+  -f <sizing file> \
+  --set kubex-autotuner.enabled=true \
   kubex kubex/kubex-automation-stack
 ```
 
