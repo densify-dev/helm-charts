@@ -2,6 +2,11 @@ global:
   kubex-ent: false
   clusterName: ""
 
+# Platform-specific compatibility settings.
+# Set this to true on OpenShift, or use values-openshift.yaml.
+openshift:
+  enabled: false
+
 gpu-process-exporter:
   enabled: true
   nameOverride: gpu-process-exporter
