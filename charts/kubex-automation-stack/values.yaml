@@ -6,6 +6,21 @@
 openshift:
   enabled: false
 
+global:
+  kubex-ent: true
+  kubexEnt: true
+
+autotuner:
+  enabled: false
+  gpu-process-exporter:
+    enabled: false
+  kubex-automation-engine:
+    enabled: false
+    kubex:
+      # Required by the dependency schema; this engine is disabled in the
+      # default Stack and in hybrid mode.
+      clusterName: stack-owned-engine-disabled
+
 rbac:
   create: true
   permissions:
@@ -100,6 +115,9 @@ kubex-automation-engine:
   gateway:
     # -- Use the shared densify-api-secret created by kubex-automation-stack
     configSecretName: densify-api-secret
+  globalConfiguration:
+    prometheus:
+      url: "http://kubex-prometheus-server.kubex.svc"
 
 container-optimization-data-forwarder:
   nameOverride: stack

@@ -1,0 +1,199 @@
+global:
+  kubex-ent: false
+  kubexEnt: false
+  # Cluster identity used by the nested automation engine. Set this for
+  # standalone Autotuner installations; hybrid Stack installations source it
+  # from kubex-stack-runtime in the Stack overlay.
+  clusterName: ""
+
+gpu-process-exporter:
+  enabled: true
+  nameOverride: gpu-process-exporter
+  prometheusScrape:
+    annotate: true
+    interval: 20s
+
+kubex-automation-engine:
+  enabled: true
+  nameOverride: automation-engine
+  createSecrets: false
+  kubex:
+    # Source the required cluster identity through the shared global value.
+    # The standalone chart's install values should set global.clusterName.
+    clusterName: ""
+    clusterNameFrom: null
+    url:
+      host: ""
+  gateway:
+    enabled: false
+  metrics:
+    serviceMonitor:
+      enabled: false
+  globalConfiguration:
+    prometheus:
+      url: http://kubex-autotuner-prometheus-server
+      requestTimeout: 30s
+
+autotuner-prometheus:
+  enabled: true
+  alertmanager:
+    enabled: false
+  prometheus-pushgateway:
+    enabled: false
+  kube-state-metrics:
+    enabled: true
+    prometheusScrape: false
+  prometheus-node-exporter:
+    enabled: false
+  server:
+    fullnameOverride: kubex-autotuner-prometheus-server
+    global:
+      scrape_interval: 20s
+      scrape_timeout: 10s
+    retention: 336h # 14 days
+    persistentVolume:
+      enabled: true
+      size: 8Gi
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+      limits:
+        memory: 1Gi
+    service:
+      type: ClusterIP
+  serverFiles:
+    recording_rules.yml:
+      groups:
+        - name: kubex-gpu-container.rules
+          interval: 20s
+          rules:
+            - record: kubex_gpu_container_sm_utilization_percent
+              expr: rate(kubex_gpu_container_sm_utilization_percent_seconds_total[1m])
+        - name: kubex-gpu-5m
+          interval: 20s
+          rules:
+            - record: autotuner:gpu_sm_fraction:5m
+              expr: avg_over_time(kubex_gpu_container_sm_utilization_percent[5m]) / 100
+            - record: autotuner:gpu_memory_bytes:5m
+              expr: max_over_time(kubex_gpu_container_memory_used_bytes[5m])
+        - name: kubex-gpu-1h
+          interval: 20s
+          rules:
+            - record: autotuner:gpu_sm_fraction:1h
+              expr: avg_over_time(kubex_gpu_container_sm_utilization_percent[1h]) / 100
+            - record: autotuner:gpu_memory_bytes:1h
+              expr: max_over_time(kubex_gpu_container_memory_used_bytes[1h])
+        - name: kubex-vllm-5m
+          interval: 5m
+          rules:
+            - record: kubex:replica_vllm_kv_cache_usage:5m
+              expr: |
+                max by (namespace, pod, container, num_gpu_blocks) (
+                  max_over_time(vllm:kv_cache_usage_perc[5m])
+                  * on (namespace, pod) group_left (num_gpu_blocks)
+                    max by (namespace, pod, num_gpu_blocks) (vllm:cache_config_info)
+                  * on (namespace, pod) group_left (container)
+                    (max by (namespace, pod, container) (max_over_time(kubex_gpu_container_memory_total_bytes[5m])) * 0 + 1)
+                )
+            - record: kubex:vllm_kv_cache_usage:5m
+              labels:
+                statistic: max
+              expr: |
+                max by (namespace, owner_kind, owner_name, container, num_gpu_blocks) (
+                  kubex:replica_vllm_kv_cache_usage:5m
+                  * on (namespace, pod) group_left (owner_kind, owner_name)
+                    max by (namespace, pod, owner_kind, owner_name) (kubex_pod_owner)
+                )
+            - record: kubex:vllm_kv_cache_usage:5m
+              labels:
+                statistic: avg
+              expr: |
+                avg by (namespace, owner_kind, owner_name, container, num_gpu_blocks) (
+                  kubex:replica_vllm_kv_cache_usage:5m
+                  * on (namespace, pod) group_left (owner_kind, owner_name)
+                    max by (namespace, pod, owner_kind, owner_name) (kubex_pod_owner)
+                )
+            - record: kubex:vllm_preemptions:5m
+              labels:
+                statistic: sum
+              expr: |
+                sum by (namespace, owner_kind, owner_name, container, num_gpu_blocks) (
+                  increase(vllm:num_preemptions_total[5m20s])
+                  * on (namespace, pod) group_left (num_gpu_blocks)
+                    max by (namespace, pod, num_gpu_blocks) (vllm:cache_config_info)
+                  * on (namespace, pod) group_left (container)
+                    (max by (namespace, pod, container) (max_over_time(kubex_gpu_container_memory_total_bytes[5m])) * 0 + 1)
+                  * on (namespace, pod) group_left (owner_kind, owner_name)
+                    max by (namespace, pod, owner_kind, owner_name) (kubex_pod_owner)
+                )
+            - record: kubex:vllm_cache_config:5m
+              expr: |
+                max by (namespace, owner_kind, owner_name, container,
+                        num_gpu_blocks, block_size, gpu_memory_utilization, kv_cache_memory_bytes) (
+                  max by (namespace, pod, container) (max_over_time(kubex_gpu_container_memory_total_bytes[5m]))
+                  * on (namespace, pod) group_left (num_gpu_blocks, block_size, gpu_memory_utilization, kv_cache_memory_bytes)
+                    max by (namespace, pod, num_gpu_blocks, block_size, gpu_memory_utilization, kv_cache_memory_bytes) (
+                      vllm:cache_config_info
+                    )
+                  * on (namespace, pod) group_left (owner_kind, owner_name)
+                    max by (namespace, pod, owner_kind, owner_name) (kubex_pod_owner)
+                )
+        - name: kubex-vllm-1h
+          interval: 1h
+          rules:
+            - record: kubex:vllm_kv_cache_usage:1h
+              labels:
+                statistic: avg
+              expr: avg_over_time(kubex:vllm_kv_cache_usage:5m{statistic="avg"}[1h] offset 5m)
+            - record: kubex:vllm_kv_cache_usage:1h
+              labels:
+                statistic: max
+              expr: max_over_time(kubex:vllm_kv_cache_usage:5m{statistic="max"}[1h] offset 5m)
+            - record: kubex:vllm_kv_cache_usage:windows1h
+              expr: count_over_time(kubex:vllm_kv_cache_usage:5m[1h] offset 5m)
+    prometheus.yml:
+      rule_files:
+        - /etc/config/recording_rules.yml
+        - /etc/config/alerting_rules.yml
+        - /etc/config/rules
+        - /etc/config/alerts
+      scrape_configs:
+        - job_name: gpu-process-exporter
+          kubernetes_sd_configs:
+            - role: endpoints
+          relabel_configs:
+            - source_labels: [__meta_kubernetes_service_name]
+              action: keep
+              regex: gpu-process-exporter
+            - source_labels: [__meta_kubernetes_namespace]
+              target_label: namespace
+            - source_labels: [__meta_kubernetes_pod_name]
+              target_label: pod
+        - job_name: kubex-automation-engine
+          kubernetes_sd_configs:
+            - role: endpoints
+          relabel_configs:
+            - source_labels: [__meta_kubernetes_service_name]
+              action: keep
+              regex: .*automation-engine.*metrics-service
+            - source_labels: [__meta_kubernetes_namespace]
+              target_label: namespace
+        - job_name: vllm
+          kubernetes_sd_configs:
+            - role: pod
+          relabel_configs:
+            - source_labels: [__meta_kubernetes_pod_label_app_kubernetes_io_name]
+              action: keep
+              regex: vllm
+            - source_labels: [__meta_kubernetes_pod_container_port_name]
+              action: keep
+              regex: http
+            - source_labels: [__meta_kubernetes_namespace]
+              target_label: namespace
+            - source_labels: [__meta_kubernetes_pod_name]
+              target_label: pod
+          metric_relabel_configs:
+            - source_labels: [__name__]
+              regex: 'vllm:(kv_cache_usage_perc|num_preemptions_total|cache_config_info)'
+              action: keep

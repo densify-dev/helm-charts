@@ -52,6 +52,10 @@ kubexCredentials:
 # This is a YAML-formatted file.
 # Declare variables to be passed into your templates.
 
+global:
+  kubex-ent: true
+  kubexEnt: true
+
 # -- Number of replicas for the controller manager
 replicaCount: 1
 

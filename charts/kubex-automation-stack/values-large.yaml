@@ -80,3 +80,15 @@ k8s-ephemeral-storage-metrics:
       memory: "2Gi"
     limits:
       memory: "3Gi"
+autotuner:
+  autotuner-prometheus:
+    server:
+      resources:
+        requests:
+          cpu: 1000m
+          memory: 2Gi
+        limits:
+          memory: 4Gi
+      persistentVolume:
+        size: 200Gi
+      retention: 336h # 14 days
