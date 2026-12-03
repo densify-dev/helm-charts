@@ -5,7 +5,7 @@ Kubex Automation Engine manages GPU requests and limits for native NVIDIA resour
 ## Before you start
 
 - Prepare a working GPU pool and a matching KAI backend. For NvFractions, check the [backend prerequisites](#1-choose-an-eligible-backend), [runtime preparation](#2-prepare-gpu-operator-and-the-runtime), and [readiness checks](#3-install-kai-and-check-readiness) below. Keep existing Helm/GitOps settings and plan runtime changes as maintenance.
-- Use one GPU container on one device per Pod. For `sm-sharing`, provide working NVIDIA MPS and compatible workload placement.
+- Use one GPU container on one device per Pod.
 - Label each target Deployment's metadata with `nvidia.com/gpu.present: "true"`. Both policies select matching Deployments across all namespaces.
 - Supply fresh, automation-enabled Kubex recommendation data with `gpu.recommendedGpuRequest` for its GPU container.
 - Supply both compute and memory metrics with the configured namespace, Pod, and container labels. The `kubex_gpu_container_*` names below are site-defined placeholders, not shipped metrics or recording rules. Implement and verify the [Prometheus metric contract](./gpu-reactive-policies.md#prometheus-metric-prerequisites) before enabling the reactive policy.
@@ -53,7 +53,7 @@ spec:
         ceiling: "0.99999"
   kai:
     gpuSharingMode: NvFractions
-    gpuComputeMode: sm-sharing
+    gpuComputeMode: time-slicing
     setQueueWhenSpecified: false
   inPlaceResize:
     # Use the restart/eviction flow instead of in-place Pod resize.
@@ -177,11 +177,11 @@ The reactive policy waits until Pods are at least `10m` old. For both compute an
 
 ### Compute sharing
 
-`spec.kai.gpuComputeMode` accepts `time-slicing` or `sm-sharing` with `gpuSharingMode: NvFractions`. The strategy value takes precedence over a workload's `nvidia.com/container.<name>.gpu-compute.mode` annotation on admission. When left to defaults, Kubex preserves the workload annotation or leaves it absent so KAI defaults to time-slicing. The field is only supported with NvFractions and `overrideScheduler: kai`. The example sets it explicitly so its compute behavior is clear.
+Kubex currently supports only `time-slicing` as a strategy compute-mode option. NVIDIA CUDA MPS, used by `sm-sharing`, can limit GPU utilization attribution to individual workloads: [NVIDIA documents](https://docs.nvidia.com/deploy/mps/common-tasks.html#nvidia-cuda-mps-server) that NVML-based tools report the MPS server as the active CUDA process rather than its clients. Device-level monitoring remains available, but it does not replace the workload-attributed compute and memory metrics required by [GPU reactive policies](./gpu-reactive-policies.md#prometheus-metric-prerequisites).
+
+`spec.kai.gpuComputeMode` accepts `time-slicing` with `gpuSharingMode: NvFractions`. The strategy value takes precedence over a workload's `nvidia.com/container.<name>.gpu-compute.mode` annotation on admission. When left to defaults, Kubex preserves the workload annotation or leaves it absent so KAI defaults to time-slicing. The field is only supported with NvFractions and `overrideScheduler: kai`. The example sets it explicitly so its compute behavior is clear.
 
 Changing only the compute mode does not evict existing Pods. The change takes effect on newly admitted or otherwise replaced Pods. A running container's annotations do not reconfigure its CUDA context.
-
-SM sharing requires a working NVIDIA MPS setup. Treat MPS startup or CUDA context errors as runtime failures to investigate, not as evidence that memory limits are wrong. MPS clients can share a fatal-error domain, so SM sharing is not a tenant security boundary. Place compatible workloads in a dedicated GPU pool with node selectors and tolerations; Kubex does not select a compatible GPU placement or provision MPS for you.
 
 Existing `kai.scheduler/queue` labels are preserved unless `spec.kai.setQueueWhenSpecified: true`. When converting native GPU resources to KAI, Kubex removes `nvidia.com/gpu` requests/limits and applies the strategy queue if none is present.
 

@@ -91,7 +91,7 @@ Usage-level `floor` and `ceiling` values apply to all containers by default. Add
 | `spec.enablement.gpu.limits.ceiling` | none | Maximum GPU limit target. With NvFractions, use a value below `1`. |
 | `spec.enablement.gpu.limits.containers.<name>.floor` | none | Container-specific GPU limit minimum. |
 | `spec.enablement.gpu.limits.containers.<name>.ceiling` | none | Container-specific GPU limit maximum. |
-| `spec.kai.gpuComputeMode` | none | `time-slicing` or `sm-sharing`, only with NvFractions and `overrideScheduler: kai`. Overrides the container compute-mode annotation on admission; omission preserves it or leaves upstream defaults in effect. |
+| `spec.kai.gpuComputeMode` | none | `time-slicing`, only with NvFractions and `overrideScheduler: kai`. Overrides the container compute-mode annotation on admission; omission preserves it or leaves upstream defaults in effect. |
 | `spec.kai.gpuSharingMode` | `HamiCore` | `HamiCore` or `NvFractions`. Must match the installed cluster mode; does not install or switch the backend. |
 | `spec.kai.queue` | `kubex-unlimited-gpu-queue` | Default KAI queue label applied for KAI GPU admission mutation. |
 | `spec.kai.setQueueWhenSpecified` | `false` | Allows strategy queue value to overwrite an existing `kai.scheduler/queue` label. |
@@ -225,7 +225,7 @@ spec:
         ceiling: "0.99999"
   kai:
     gpuSharingMode: NvFractions
-    gpuComputeMode: sm-sharing
+    gpuComputeMode: time-slicing
     vllm:
       gpuMemoryUtilizationBufferPercent: 10
   inPlaceResize:
