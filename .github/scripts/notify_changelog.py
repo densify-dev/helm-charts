@@ -17,6 +17,7 @@ import html
 import hashlib
 import json
 import os
+from pathlib import Path
 import re
 import subprocess
 import sys
@@ -33,6 +34,14 @@ MAIL_SEND_URL = "https://api.sendgrid.com/v3/mail/send"
 CONFIG_PATH = ".github/changelog-notify.json"
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"  # git's empty tree
 MAX_RECIPIENTS = 1000  # SendGrid's limit on personalizations per request
+COMPONENT_HEADING_COLORS = (
+    "#1d4ed8",  # blue
+    "#047857",  # green
+    "#b45309",  # amber
+    "#7c3aed",  # violet
+    "#be123c",  # rose
+    "#0f766e",  # teal
+)
 
 
 def git(*args):
@@ -305,11 +314,12 @@ def build_html(chart, body_md, link):
         strip_comments=True,
     )
     body = sanitize_html(body)
+    body = colorize_component_headings(body)
     safe_chart = html.escape(chart)
     safe_link = html.escape(link, quote=True)
     postal_address = html.escape(configured_postal_address(), quote=False)
     return f"""<html><body style="font-family:Arial,sans-serif;max-width:640px;margin:auto">
-<h2>{safe_chart}: changelog update</h2>
+<h2 style="color:#1e3a8a;border-bottom:2px solid #1e3a8a;padding-bottom:6px">{safe_chart}: changelog update</h2>
 {body}
 <p><a href="{safe_link}">View the full CHANGELOG on GitHub</a></p>
 <hr>
@@ -319,6 +329,41 @@ You're receiving this because you subscribed to {safe_chart} release notes.<br>
 <a href="<%asm_preferences_raw_url%>">Manage all chart subscriptions</a><br>
 {postal_address}
 </p></body></html>"""
+
+
+def colorize_component_headings(fragment):
+    """Give generated dependency-note headings stable, accessible colors."""
+    def replace(match):
+        title = match.group(1)
+        if not title.endswith(" release notes"):
+            return match.group(0)
+        component = title[:-len(" release notes")]
+        digest = hashlib.sha256(component.encode()).digest()
+        color = COMPONENT_HEADING_COLORS[digest[0] % len(COMPONENT_HEADING_COLORS)]
+        return (
+            f'<h2 style="color:{color};border-bottom:2px solid {color};'
+            f'padding-bottom:4px">{title}</h2>'
+        )
+
+    return re.sub(r"<h2>([^<]+)</h2>", replace, fragment)
+
+
+def write_html_preview(chart, html_body):
+    """Write a dry-run HTML message when a preview directory is configured."""
+    preview_dir = os.environ.get("PREVIEW_DIR", "").strip()
+    if not preview_dir:
+        return
+    safe_chart = re.sub(r"[^A-Za-z0-9._-]+", "-", chart).strip("-")
+    path = Path(preview_dir) / f"{safe_chart}.html"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(html_body, encoding="utf-8")
+    print(f"HTML preview: {path}")
+
+
+def email_subject(chart, version, test_mode):
+    prefix = "[TEST] " if test_mode else ""
+    release = f" v{version}" if version else ""
+    return f"{prefix}{chart}{release}: weekly release digest"
 
 
 def configured_postal_address():
@@ -352,7 +397,11 @@ def main():
     repo = os.environ.get("GITHUB_REPOSITORY", "")
     server = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
     sent = 0
+    prepared = 0
+    changed_charts = []
     delivery_complete = True
+
+    print(f"Comparing: {before} → {after}")
 
     for chart, cfg in config["charts"].items():
         # Embedded charts are delivered through their primary chart's release
@@ -365,6 +414,7 @@ def main():
         # a subchart release is announced after the stack adopts that version.
         if not changed(before, after, primary_chart_path(path)):
             continue
+        changed_charts.append(chart)
         text = added_lines(before, after, path)
         primary_version = release_version(text)
         text = combined_changelog_text(
@@ -375,10 +425,10 @@ def main():
         secret_name = "SUBSCRIBERS_TEST" if test_mode else cfg["subscribers_secret"]
         recipients = parse_emails(os.environ.get(secret_name))
 
-        version = f" v{primary_version}" if primary_version else ""
-        subject = f"{chart}{version}: weekly release digest"
+        subject = email_subject(chart, primary_version, test_mode)
         link = f"{server}/{repo}/blob/{after}/{path}"
 
+        prepared += 1
         print(f"--- {chart}: notification prepared")
         print(f"Subject: {subject}")
         if not recipients:
@@ -391,6 +441,7 @@ def main():
                 f"at most {MAX_RECIPIENTS} to avoid partial batch delivery."
             )
         if dry_run:
+            write_html_preview(chart, build_html(chart, text, link))
             continue
 
         payload = {
@@ -417,6 +468,8 @@ def main():
         print(f"SendGrid accepted the notification (HTTP {status}).")
         sent += 1
 
+    print("Changed primary charts: " + (", ".join(changed_charts) or "(none)"))
+    print(f"Notifications prepared: {prepared}")
     mode = " (dry run)" if dry_run else (" (test mode)" if test_mode else "")
     if not delivery_complete:
         sys.exit("No subscribers were configured for one or more notifications.")

@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 import importlib.util
+import hashlib
+import os
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -96,6 +99,49 @@ dependencies:
         self.assertIn("<code>&lt;release&gt;-ai-cdi-reader</code>", result)
         self.assertIn("<blockquote>", result)
         self.assertIn('href="https://example.com"', result)
+
+    def test_component_headings_are_colorized(self):
+        result = notify.build_html(
+            "chart", "## gpu-process-exporter release notes\n\nDetails", "https://example.com"
+        )
+        color = notify.COMPONENT_HEADING_COLORS[
+            hashlib.sha256("gpu-process-exporter".encode()).digest()[0]
+            % len(notify.COMPONENT_HEADING_COLORS)
+        ]
+        self.assertIn(f"color:{color}", result)
+        self.assertIn("gpu-process-exporter release notes</h2>", result)
+
+    def test_component_heading_color_does_not_depend_on_order(self):
+        first = notify.build_html(
+            "chart",
+            "## gpu-process-exporter release notes\n\nA\n\n## engine release notes\n\nB",
+            "https://example.com",
+        )
+        second = notify.build_html(
+            "chart",
+            "## engine release notes\n\nB\n\n## gpu-process-exporter release notes\n\nA",
+            "https://example.com",
+        )
+        for component in ("gpu-process-exporter", "engine"):
+            color = notify.COMPONENT_HEADING_COLORS[
+                hashlib.sha256(component.encode()).digest()[0]
+                % len(notify.COMPONENT_HEADING_COLORS)
+            ]
+            self.assertEqual(first.count(f"color:{color}"), second.count(f"color:{color}"))
+
+    def test_test_mode_subject_is_marked(self):
+        self.assertEqual(
+            notify.email_subject("chart", "1.2.3", True),
+            "[TEST] chart v1.2.3: weekly release digest",
+        )
+
+    def test_html_preview_is_written(self):
+        with tempfile.TemporaryDirectory() as directory, patch.dict(
+            os.environ, {"PREVIEW_DIR": directory}
+        ):
+            notify.write_html_preview("kubex-automation-stack", "<html>preview</html>")
+            preview = Path(directory) / "kubex-automation-stack.html"
+            self.assertEqual(preview.read_text(encoding="utf-8"), "<html>preview</html>")
 
     def test_prerelease_and_build_metadata_are_matched(self):
         changelog = "## [1.2.0-rc.1+build.7]\n- Candidate\n"
