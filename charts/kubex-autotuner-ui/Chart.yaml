@@ -1,0 +1,7 @@
+apiVersion: v2
+name: kubex-autotuner-ui
+description: Read-only live Kubex GPU dashboard
+type: application
+version: 0.2.0
+# Set only after publishing and verifying an image with token-file and healthcheck support.
+appVersion: ""
