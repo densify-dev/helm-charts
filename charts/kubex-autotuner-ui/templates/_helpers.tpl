@@ -14,8 +14,8 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end -}}
 {{- define "ui.labels" -}}
 {{ include "ui.selectorLabels" . }}
-helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" }}
-app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
+helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimAll "-._" | quote }}
+app.kubernetes.io/version: {{ .Chart.AppVersion | trunc 63 | trimAll "-._" | quote }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end -}}
 {{- define "ui.serviceAccount" -}}
