@@ -1,0 +1,5 @@
+Configure your existing HTTPS proxy to forward to Service {{ include "ui.fullname" . }}:{{ .Values.service.port }}.
+Preserve the public Host header and serve at the origin root. Restrict backend access to the proxy.
+Retrieve the shared login token privately:
+  kubectl -n {{ .Release.Namespace }} get secret {{ include "ui.secret" . }} -o jsonpath='{.data.AUTOTUNER_AUTH_TOKEN}' | base64 --decode; echo
+Never commit or log this token or rendered managed Secret manifests.
