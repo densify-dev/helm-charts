@@ -231,21 +231,6 @@ spec:
           value: {{ $kubexAPIRequestTimeout | quote }}
         - name: METRICS_ADDR
           value: {{ printf ":%v" .Values.gateway.metricsPort | quote }}
-        - name: DENSIFY_USERNAME
-          valueFrom:
-            secretKeyRef:
-              name: {{ .Values.gateway.configSecretName | default "kubex-gateway-config" }}
-              key: username
-        - name: DENSIFY_EPASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: {{ .Values.gateway.configSecretName | default "kubex-gateway-config" }}
-              key: epassword
-        - name: DENSIFY_URL
-          valueFrom:
-            secretKeyRef:
-              name: {{ .Values.gateway.configSecretName | default "kubex-gateway-config" }}
-              key: url
         ports:
         - containerPort: 8181
           name: gateway
@@ -271,6 +256,15 @@ spec:
       - name: densify-config
         secret:
           secretName: {{ .Values.gateway.configSecretName | default "kubex-gateway-config" }}
+          # The gateway reads each file under CFG_VOLUME as the setting named after the file,
+          # so the credentials reach it as files and never as environment variables.
+          items:
+          - key: DENSIFY_BASE_URL
+            path: DENSIFY_BASE_URL
+          - key: username
+            path: DENSIFY_USERNAME
+          - key: epassword
+            path: DENSIFY_EPASSWORD
       - name: densify-data
         emptyDir: {}
       {{- if $localRecommendationsEnabled }}
