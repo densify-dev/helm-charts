@@ -1,6 +1,7 @@
 replicaCount: 1
 image:
   repository: densify/autotuner-ui
+  # Set an explicit, verified compatible image tag supporting token-file auth and -healthcheck.
   tag: ""
   pullPolicy: IfNotPresent
 imagePullSecrets: []
@@ -9,12 +10,16 @@ fullnameOverride: ""
 prometheus:
   url: http://kubex-prometheus-server.kubex.svc
 auth:
-  # Required for GitOps render-and-apply. Key must be AUTOTUNER_AUTH_TOKEN.
+  # Recommended for production; required for GitOps render-and-apply. Key must be AUTOTUNER_AUTH_TOKEN.
   existingSecret: ""
 serviceAccount:
   create: true
   name: ""
   annotations: {}
+access:
+  # port-forward binds only to pod loopback and creates no Service; proxy exposes a ClusterIP.
+  # Existing proxy installations must set proxy before upgrading to retain Service/network access.
+  mode: port-forward
 service:
   port: 8080
 podSecurityContext:

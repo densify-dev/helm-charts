@@ -1,3 +1,6 @@
+{{- if not (has .Values.access.mode (list "port-forward" "proxy")) }}
+{{- fail "access.mode must be port-forward or proxy" }}
+{{- end }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -24,35 +27,45 @@ spec:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       containers:
         - name: dashboard
-          image: {{ printf "%s:%s" .Values.image.repository (.Values.image.tag | default .Chart.AppVersion) | quote }}
+          image: {{ printf "%s:%s" .Values.image.repository (required "image.tag is required: publish and verify an image supporting token-file authentication and -healthcheck before deployment" (.Values.image.tag | default .Chart.AppVersion)) | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           args:
             - -mode
             - live
             - -listen
-            - ":8080"
+            - {{ ternary "127.0.0.1:8080" ":8080" (eq .Values.access.mode "port-forward") | quote }}
             - -assets
             - /web
             - -prometheus-url
             - {{ required "prometheus.url is required" .Values.prometheus.url | quote }}
           env:
-            - name: AUTOTUNER_AUTH_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: {{ include "ui.secret" . }}
-                  key: AUTOTUNER_AUTH_TOKEN
+            - name: AUTOTUNER_AUTH_TOKEN_FILE
+              value: /var/run/secrets/autotuner-ui/token
+          volumeMounts:
+            - name: auth-token
+              mountPath: /var/run/secrets/autotuner-ui
+              readOnly: true
           ports:
             - name: http
               containerPort: 8080
           readinessProbe:
-            httpGet:
-              path: /
-              port: http
+            exec:
+              command: ["/autotuner-ui", "-healthcheck"]
+            timeoutSeconds: 3
           livenessProbe:
-            httpGet:
-              path: /
-              port: http
+            exec:
+              command: ["/autotuner-ui", "-healthcheck"]
+            timeoutSeconds: 3
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+        - name: auth-token
+          secret:
+            secretName: {{ include "ui.secret" . }}
+            optional: false
+            defaultMode: 0440
+            items:
+              - key: AUTOTUNER_AUTH_TOKEN
+                path: token
