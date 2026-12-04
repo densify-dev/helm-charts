@@ -4,14 +4,13 @@ Read-only cluster-wide GPU dashboard. Requires Kubernetes and an existing Promet
 
 ## Install
 
-Publish and verify an image containing `AUTOTUNER_AUTH_TOKEN_FILE` and `-healthcheck` support before installing. Older binaries are incompatible. This chart intentionally leaves appVersion empty and requires `image.tag` until a compatible release has been verified. Set `AUTOTUNER_IMAGE_TAG` below to that verified immutable tag.
+The default image is `densify/autotuner-ui:0.1.2`, published by release `v0.1.2`. Publish and verify it before installing. The image must support `AUTOTUNER_AUTH_TOKEN_FILE` and `-healthcheck`; older binaries are incompatible. Override `image.tag` to use another compatible release.
 
 **Upgrade warning:** existing proxy installations must set `access.mode=proxy` before upgrading. Otherwise the new default removes their Service and binds the application to loopback.
 
 ```sh
 helm upgrade --install autotuner ./charts/kubex-autotuner-ui \
   --namespace kubex --create-namespace \
-  --set-string image.tag="${AUTOTUNER_IMAGE_TAG:?Set a published, verified compatible image tag}" \
   --set prometheus.url=http://kubex-prometheus-server.kubex.svc
 kubectl -n kubex get secret autotuner-kubex-autotuner-ui-auth \
   -o jsonpath='{.data.AUTOTUNER_AUTH_TOKEN}' | base64 --decode; echo
@@ -29,7 +28,7 @@ Important values:
 | Value | Default |
 | --- | --- |
 | image.repository | densify/autotuner-ui |
-| image.tag | Required until a verified Chart appVersion is selected |
+| image.tag | Empty, uses Chart appVersion `0.1.2` |
 | access.mode | port-forward |
 | image.pullPolicy | IfNotPresent |
 | imagePullSecrets | [] |
@@ -82,8 +81,7 @@ Use `auth.existingSecret` for production. Plain `helm template` cannot look up c
 
 ```sh
 helm upgrade --install autotuner ./charts/kubex-autotuner-ui -n kubex \
-  --set auth.existingSecret=autotuner-auth \
-  --set-string image.tag="${AUTOTUNER_IMAGE_TAG:?Set a published, verified compatible image tag}"
+  --set auth.existingSecret=autotuner-auth
 ```
 
 Create that Secret separately in the release namespace with key `AUTOTUNER_AUTH_TOKEN` and a strong random value. External Secret contents are outside this chart's manifests. This chart does not own, modify or delete external Secrets. Switching from managed to external mode removes the former managed Secret, so provision the external Secret first.
@@ -103,7 +101,7 @@ Switching managed/external Secret modes does not erase Helm release history. His
 
 ## Release ordering and verification
 
-Image publication uses version tags, while the main pipeline syncs only this chart directory to GitHub. First publish a version tag containing the application changes and verify that image. Then set appVersion to the verified image tag in a follow-up chart release, or supply that tag explicitly at install. Do not merge a chart default pointing at an unpublished or older incompatible binary. The empty appVersion prevents automatic main-branch sync from silently choosing the old image.
+Image publication uses version tags, while the main pipeline syncs only this chart directory to GitHub. Release `v0.1.2` publishes image tag `0.1.2`, the chart default. Publish and verify that image before deploying the chart.
 
 On a disposable cluster, verify distroless exec probes, nonroot reads of both managed and external token files, browser login/reload/protected reads/logout over port-forward, unauthenticated rejection, blocked Pod-IP access, HTTPS proxy authentication and rotation after every replica restarts. Frontend fetch mocks do not establish cookie behavior.
 

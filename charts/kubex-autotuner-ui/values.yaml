@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: densify/autotuner-ui
-  # Set an explicit, verified compatible image tag supporting token-file auth and -healthcheck.
+  # Override Chart.appVersion with another compatible image tag if needed.
   tag: ""
   pullPolicy: IfNotPresent
 imagePullSecrets: []
