@@ -41,7 +41,23 @@ COMPONENT_HEADING_COLORS = (
     "#7c3aed",  # violet
     "#be123c",  # rose
     "#0f766e",  # teal
+    "#0369a1",  # sky
+    "#a21caf",  # fuchsia
 )
+
+# Keep the two tightly coupled components visually grouped, while avoiding
+# accidental collisions between the other stack dependencies.
+COMPONENT_HEADING_COLOR_OVERRIDES = {
+    "kubex-ai-cdi": "#7c3aed",
+    "kubex-connector": "#7c3aed",
+    "container-optimization-data-forwarder": "#1d4ed8",
+    "kubex-automation-engine": "#047857",
+    "prometheus": "#b45309",
+    "beyla": "#be123c",
+    "k8s-ephemeral-storage-metrics": "#0f766e",
+    "gpu-process-exporter": "#0369a1",
+    "node-labeler": "#a21caf",
+}
 
 
 def git(*args):
@@ -338,14 +354,21 @@ def colorize_component_headings(fragment):
         if not title.endswith(" release notes"):
             return match.group(0)
         component = title[:-len(" release notes")]
-        digest = hashlib.sha256(component.encode()).digest()
-        color = COMPONENT_HEADING_COLORS[digest[0] % len(COMPONENT_HEADING_COLORS)]
+        color = component_heading_color(component)
         return (
             f'<h2 style="color:{color};border-bottom:2px solid {color};'
             f'padding-bottom:4px">{title}</h2>'
         )
 
     return re.sub(r"<h2>([^<]+)</h2>", replace, fragment)
+
+
+def component_heading_color(component):
+    """Return a stable heading color, with intentional stack groupings."""
+    if component in COMPONENT_HEADING_COLOR_OVERRIDES:
+        return COMPONENT_HEADING_COLOR_OVERRIDES[component]
+    digest = hashlib.sha256(component.encode()).digest()
+    return COMPONENT_HEADING_COLORS[digest[0] % len(COMPONENT_HEADING_COLORS)]
 
 
 def write_html_preview(chart, html_body):

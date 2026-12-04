@@ -139,7 +139,7 @@ jobs:
         run: python3 .github/scripts/notify_changelog.py
 
       - name: Upload HTML email preview
-        if: inputs.dry_run == true && steps.range.outputs.skip != 'true'
+        if: ${{ always() && inputs.dry_run && steps.range.outputs.skip != 'true' }}
         uses: actions/upload-artifact@v6
         with:
           name: changelog-email-preview-${{ github.run_id }}
