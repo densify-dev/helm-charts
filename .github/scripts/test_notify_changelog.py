@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 import importlib.util
 import hashlib
+import io
+import json
 import os
 import tempfile
 import unittest
@@ -142,6 +144,40 @@ dependencies:
             notify.write_html_preview("kubex-automation-stack", "<html>preview</html>")
             preview = Path(directory) / "kubex-automation-stack.html"
             self.assertEqual(preview.read_text(encoding="utf-8"), "<html>preview</html>")
+
+    def test_dry_run_previews_do_not_require_recipients(self):
+        config = {
+            "from": {"email": "releases@example.com"},
+            "charts": {
+                "chart": {
+                    "changelog": "CHANGELOG.md",
+                    "subscribers_secret": "SUBSCRIBERS_CHART",
+                    "unsubscribe_group_id": 123,
+                },
+            },
+        }
+        with tempfile.TemporaryDirectory() as directory, patch.dict(
+            os.environ,
+            {
+                "DRY_RUN": "true",
+                "PREVIEW_DIR": directory,
+                "SUBSCRIBERS_CHART": "not-an-email",
+                "BEFORE_SHA": "before",
+                "AFTER_SHA": "after",
+                "GITHUB_REPOSITORY": "owner/repo",
+            },
+            clear=False,
+        ), patch.object(notify, "CONFIG_PATH", "config.json"), patch(
+            "builtins.open", return_value=io.StringIO(json.dumps(config))
+        ), patch.object(notify, "configured_postal_address", return_value=""), patch.object(
+            notify, "changed", return_value=True
+        ), patch.object(
+            notify, "added_lines", return_value="## [1.0.0]\n\n- Change"
+        ), patch.object(notify, "combined_changelog_text", return_value="- Change"), patch.object(
+            notify, "release_version", return_value="1.0.0"
+        ):
+            notify.main()
+            self.assertTrue((Path(directory) / "chart.html").exists())
 
     def test_prerelease_and_build_metadata_are_matched(self):
         changelog = "## [1.2.0-rc.1+build.7]\n- Candidate\n"

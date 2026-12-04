@@ -431,6 +431,9 @@ def main():
         prepared += 1
         print(f"--- {chart}: notification prepared")
         print(f"Subject: {subject}")
+        if dry_run:
+            write_html_preview(chart, build_html(chart, text, link))
+            continue
         if not recipients:
             print(f"::error::No valid subscribers configured for {chart}.")
             delivery_complete = False
@@ -440,9 +443,6 @@ def main():
                 f"{chart} has {len(recipients)} subscribers; the workflow supports "
                 f"at most {MAX_RECIPIENTS} to avoid partial batch delivery."
             )
-        if dry_run:
-            write_html_preview(chart, build_html(chart, text, link))
-            continue
 
         payload = {
             # one personalization per person, so nobody sees other recipients
