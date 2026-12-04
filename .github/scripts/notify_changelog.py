@@ -335,6 +335,7 @@ def build_html(chart, body_md, link):
     safe_link = html.escape(link, quote=True)
     postal_address = html.escape(configured_postal_address(), quote=False)
     return f"""<html><body style="font-family:Arial,sans-serif;max-width:640px;margin:auto">
+<p style="margin:0 0 24px"><picture><source type="image/svg+xml" srcset="https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg"><img src="https://kubex.ai/wp-content/uploads/kubex-logo-1.png" alt="Kubex" width="240" style="display:block;width:240px;max-width:100%;height:auto;border:0"></picture></p>
 <h2 style="color:#1e3a8a;border-bottom:2px solid #1e3a8a;padding-bottom:6px">{safe_chart}: changelog update</h2>
 {body}
 <p><a href="{safe_link}">View the full CHANGELOG on GitHub</a></p>

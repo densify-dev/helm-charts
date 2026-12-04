@@ -93,6 +93,12 @@ dependencies:
         self.assertIn(address, text)
         self.assertIn(address, html)
 
+    def test_html_email_starts_with_kubex_logo(self):
+        result = notify.build_html("chart", "Notes", "https://example.com")
+        logo = '<img src="https://kubex.ai/wp-content/uploads/kubex-logo-1.png"'
+        self.assertLess(result.index(logo), result.index("<h2"))
+        self.assertIn('width="240"', result)
+
     def test_markdown_is_rendered_before_sanitizing(self):
         result = notify.build_html(
             "chart", "`<release>-ai-cdi-reader`\n\n> **Breaking:** details\n\n<https://example.com>",
