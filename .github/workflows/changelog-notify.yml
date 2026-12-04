@@ -135,7 +135,16 @@ jobs:
           AFTER_SHA: ${{ github.sha }}
           DRY_RUN: ${{ inputs.dry_run }}
           TEST_MODE: ${{ inputs.test_mode }}
+          PREVIEW_DIR: email-previews
         run: python3 .github/scripts/notify_changelog.py
+
+      - name: Upload HTML email preview
+        if: ${{ always() && inputs.dry_run && steps.range.outputs.skip != 'true' }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: changelog-email-preview-${{ github.run_id }}
+          path: email-previews/
+          if-no-files-found: warn
 
       - name: Save successful delivery checkpoint
         if: steps.range.outputs.update_checkpoint == 'true' && steps.range.outputs.skip != 'true'
