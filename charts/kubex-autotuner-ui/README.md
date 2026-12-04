@@ -20,7 +20,7 @@ kubectl -n kubex port-forward --address=127.0.0.1 deployment/autotuner-kubex-aut
 
 Retrieve the token only in a private terminal. Open http://127.0.0.1:8080 and enter it in the login form. For an external Secret, retrieve the same key from that Secret instead.
 
-After chart publication, use `densify/kubex-autotuner-ui` from the repository at https://densify-dev.github.io/helm-charts/.
+After chart publication, add the repository with `helm repo add kubex https://densify-dev.github.io/helm-charts/` and use `kubex/kubex-autotuner-ui` in place of the local chart path.
 
 The application uses its pod's ServiceAccount. Do not supply a kubeconfig or KUBECONFIG/context overrides. The chart enables projected credentials; the default UID, GID and fsGroup are 65532. Standard projected ServiceAccount files are readable by that UID.
 
@@ -41,6 +41,24 @@ Important values:
 | service.port | 8080 |
 
 Resource requests/limits, podSecurityContext and securityContext are configurable. Keep nonroot, read-only filesystem, dropped capabilities and RuntimeDefault seccomp settings unless your platform requires different values.
+
+## Prometheus prerequisites
+
+The UI uses one Prometheus endpoint, configured by `prometheus.url`. That endpoint must contain all required metrics and recording rules. The current default, `http://kubex-prometheus-server.kubex.svc`, has not been verified as a complete backend. Missing series or rules leave dashboard data unavailable; this documentation does not fix backend collection or rules.
+
+Required series and labels, as queried in `internal/live`:
+
+| Source | Required series | Labels used by the UI |
+| --- | --- | --- |
+| Autotuner engine | `kubex_local_proactive_target_gpus`, `kubex_local_proactive_compute_demand_gpus`, `kubex_local_proactive_memory_demand_bytes` | `namespace`, `workload_kind="Deployment"`, `workload_name`, `container`, `usage`, `policy`, `mode`; targets need both `usage="request"` and `usage="limit"`, and demands must match target policy/mode |
+| GPU exporter | `kubex_gpu_container_memory_bytes`, `kubex_gpu_container_sm_utilization_percent_seconds_total`, `kubex_gpu_container_requests`, `kubex_gpu_container_limits` | `namespace`, `pod`, `container`, `container_id`; memory series also need `node` and `gpu_uuid` for device joins, and `gpu_model` for model display |
+| GPU device inventory | `kubex_gpu_device_memory_total_bytes` | Matching `node` and `gpu_uuid`; the current join does not copy `gpu_model` from device inventory |
+| Recording rules | `kubex:gpu_sm_fraction:windows1h`, `kubex:gpu_sm_fraction:5m`, `kubex:gpu_memory_bytes:windows1h`, `kubex:gpu_memory_bytes:5m` | `namespace`, `owner_kind="Deployment"`, `owner_name`, `container`, `statistic` |
+| kube-state-metrics | `kube_pod_container_info`, `kube_pod_container_status_running` | Matching `namespace`, `pod`, `container`; info also needs `container_id` |
+
+Policy history queries `:windows1h` with `statistic="avg"` or `"max"` according to policy, and falls back to `:5m` with `statistic="max"`. GPU memory joins device capacity on `node,gpu_uuid`; lifecycle queries join the kube-state-metrics series on `namespace,pod,container` and correlate telemetry by `container_id`. Preserve workload labels when scraping rather than replacing them with scrape-target labels, for example with `honor_labels` where appropriate.
+
+If selecting the autotuner Prometheus proposed in [helm-charts PR #351](https://github.com/densify-dev/helm-charts/pull/351), that backend requires `kubex-autotuner.enabled=true`. Its availability and compatibility remain unverified. Before using it, verify engine scraping, all series above, exporter support for device memory, preserved workload labels and the exact `kubex:` recording names. Do not assume PR #351 has landed or that `autotuner:` recording rules satisfy these queries. The default endpoint is unchanged; a complete default backend remains outstanding.
 
 ## Access modes
 
