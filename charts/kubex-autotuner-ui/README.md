@@ -4,7 +4,7 @@ Read-only cluster-wide GPU dashboard. Requires Kubernetes and an existing Promet
 
 ## Install
 
-The default image is `densify/autotuner-ui:0.1.2`, published by release `v0.1.2`. Publish and verify it before installing. The image must support `AUTOTUNER_AUTH_TOKEN_FILE` and `-healthcheck`; older binaries are incompatible. Override `image.tag` to use another compatible release.
+The default image is `densify/autotuner-ui:<appVersion>`. Chart `version` and `appVersion` must match the release tag without its leading `v`. Verify successful image publication, both architecture scans and both SBOMs before installing. The image must support `AUTOTUNER_AUTH_TOKEN_FILE` and `-healthcheck`; older binaries are incompatible. Override `image.tag` to use another compatible release.
 
 **Upgrade warning:** existing proxy installations must set `access.mode=proxy` before upgrading. Otherwise the new default removes their Service and binds the application to loopback.
 
@@ -28,7 +28,7 @@ Important values:
 | Value | Default |
 | --- | --- |
 | image.repository | densify/autotuner-ui |
-| image.tag | Empty, uses Chart appVersion `0.1.2` |
+| image.tag | Empty, uses Chart appVersion |
 | access.mode | port-forward |
 | image.pullPolicy | IfNotPresent |
 | imagePullSecrets | [] |
@@ -101,7 +101,9 @@ Switching managed/external Secret modes does not erase Helm release history. His
 
 ## Release ordering and verification
 
-Image publication uses version tags, while the main pipeline syncs only this chart directory to GitHub. Release `v0.1.2` publishes image tag `0.1.2`, the chart default. Publish and verify that image before deploying the chart.
+Follow the [source release sequence](../../README.md#kubernetes-deployment-and-releases): prepare matching metadata on a release branch, review and merge the source PR, then tag the merged commit with that exact version. Main independently opens a scoped helm-charts PR. Merge that downstream PR only after the matching image publication, both Trivy scans and both SBOMs succeed. Recheck its default image against the successful release whenever PR contents change. Then verify downstream Pages/GHCR publication and OCI signing/verification, and test a fresh installation.
+
+Beta and final tags require separately matching chart metadata. Build metadata is unsupported. Publication pushes images before scanning, so failure can leave a public image. Use a new version for fixes; never recreate final Git tags or overwrite published image tags. The scripts do not enforce tag immutability.
 
 On a disposable cluster, verify distroless exec probes, nonroot reads of both managed and external token files, browser login/reload/protected reads/logout over port-forward, unauthenticated rejection, blocked Pod-IP access, HTTPS proxy authentication and rotation after every replica restarts. Frontend fetch mocks do not establish cookie behavior.
 
