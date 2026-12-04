@@ -1,0 +1,18 @@
+{{- if eq .Values.access.mode "port-forward" }}
+Forward the deployment to your local machine:
+  kubectl -n {{ .Release.Namespace }} port-forward --address=127.0.0.1 deployment/{{ include "ui.fullname" . }} 8080:8080
+Open http://127.0.0.1:8080 in your browser. Keep port-forward running while using the UI.
+No Service is created in port-forward mode.
+{{- else }}
+Configure your existing HTTPS proxy to forward to Service {{ include "ui.fullname" . }}:{{ .Values.service.port }}.
+Preserve the public Host header and serve at the origin root. Restrict backend access to the proxy.
+Open your proxy's HTTPS URL in your browser.
+{{- end }}
+Retrieve the shared login token privately:
+  kubectl -n {{ .Release.Namespace }} get secret {{ include "ui.secret" . }} -o jsonpath='{.data.AUTOTUNER_AUTH_TOKEN}' | base64 --decode; echo
+Never commit or log this token or rendered managed Secret manifests.
+Use auth.existingSecret for production and render-and-apply GitOps.
+Restart every replica after rotation; token files are read only at startup.
+Managed credentials remain in Helm release history, even after switching Secret modes.
+Upgrade warning: existing proxy installations must set access.mode=proxy before upgrading,
+or the default removes their Service and changes the listener to loopback.
