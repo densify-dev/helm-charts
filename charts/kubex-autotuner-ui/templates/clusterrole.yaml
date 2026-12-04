@@ -1,0 +1,22 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ include "ui.clusterName" . }}
+  labels:
+    {{- include "ui.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: ["namespaces", "pods"]
+    verbs: ["list"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list"]
+  - apiGroups: ["apps"]
+    resources: ["replicasets"]
+    verbs: ["list"]
+  - apiGroups: ["rightsizing.kubex.ai"]
+    resources: ["localproactivepolicies"]
+    verbs: ["list"]
+  - apiGroups: ["rightsizing.kubex.ai"]
+    resources: ["automationstrategies"]
+    verbs: ["get"]

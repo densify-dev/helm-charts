@@ -1,0 +1,37 @@
+replicaCount: 1
+image:
+  repository: densify/autotuner-ui
+  tag: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+prometheus:
+  url: http://kubex-prometheus-server.kubex.svc
+auth:
+  # Required for GitOps render-and-apply. Key must be AUTOTUNER_AUTH_TOKEN.
+  existingSecret: ""
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+service:
+  port: 8080
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+  runAsGroup: 65532
+  fsGroup: 65532
+  seccompProfile:
+    type: RuntimeDefault
+securityContext:
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 512Mi
