@@ -1,0 +1,9 @@
+{{- $engine := index .Values "kubex-automation-engine" -}}
+{{- if and $engine.enabled $engine.localRecommendations.enabled (eq $engine.localRecommendations.configMapName "kubex-autotuner-empty-recommendations") }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kubex-autotuner-empty-recommendations
+data:
+  recommendations.json: '{"results":[]}'
+{{- end }}

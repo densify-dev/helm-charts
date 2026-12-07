@@ -29,6 +29,10 @@ kubex-automation-engine:
   nameOverride: automation-engine
   fullnameOverride: kubex-automation-engine
   createSecrets: false
+  # Gateway-free startup still requires a valid recommendation file for GlobalConfiguration.
+  localRecommendations:
+    enabled: true
+    configMapName: kubex-autotuner-empty-recommendations
   gateway:
     enabled: false
   metrics:
