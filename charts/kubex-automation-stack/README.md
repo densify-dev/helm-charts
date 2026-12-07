@@ -143,7 +143,7 @@ The following table lists configuration parameters in `values-edit.yaml`.
 | `stack.densify.encrypted_password`                                               | :white_check_mark: | Encrypted password for the Kubex User                |
 | `openshift.enabled`                                                              |                    | Enables OpenShift-specific templates and validations |
 | `stack.prometheus.deploy`                                                        |                    | Deploy the bundled Prometheus chart (`true` by default, `false` on OpenShift) |
-| `container-optimization-data-forwarder.`<br/>`config.forwarder.densify.url.host` | :white_check_mark: | Kubex instance hostname (`< instance >.kubex.ai`) |
+| `container-optimization-data-forwarder.`<br/>`config.forwarder.densify.url.host` | :white_check_mark: | Kubex instance hostname |
 | `container-optimization-data-forwarder.`<br/>`config.clusters[0].name`           | :white_check_mark: | Cluster name **(must be unique, customer-wide; if not, specify an alternate name)** |
 | `container-optimization-data-forwarder.`<br/>`cronJob.successfulJobsHistoryLimit` |                    | Number of successful jobs to keep |
 | `container-optimization-data-forwarder.`<br/>`cronJob.failedJobsHistoryLimit` |                    | Number of failed jobs to keep |

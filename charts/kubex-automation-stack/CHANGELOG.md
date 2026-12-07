@@ -2,12 +2,20 @@
 
 All notable changes to the kubex-automation-stack chart will be documented in this file.
 
+## [1.1.50] - 2026-12-07
+
+### Changed
+- Removed the requirement for the Kubex instance hostname to end with `.kubex.ai` or `.densify.com`. A non-empty hostname is still required.
+
+---
+
 ## [1.1.49] - 2026-12-02
 
 ### Changed
 - Updated kubex-connector dependency to 1.19.0.
 - Updated kubex-ai-cdi dependency to 1.19.0.
 - Updated kubex-automation-engine dependency to 1.20.0.
+
 ---
 
 ## [1.1.48] - 2026-12-02
