@@ -25,6 +25,14 @@ kubex-autotuner-ui:
 
 kubex-automation-engine:
   enabled: true
+  # Grants for the Log and Exec sources of LocalProactivePolicy KV cache sizing (vLLM bytes per block).
+  rbac:
+    vllm:
+      podLogs:
+        enabled: true
+      podExec:
+        enabled: true
+        allNamespaces: true
   selfAutomation:
     enabled: false
   crdCheck:
@@ -163,15 +171,26 @@ autotuner-prometheus:
         - name: kubex-vllm-5m
           interval: 5m
           rules:
+            # Each replica's 5-minute peak occupancy, with the container from the exporter and the cache size from vLLM.
+            # Each side of a group_left join has one row per pod, or the whole rule would fail on one ambiguous pod.
             - record: kubex:replica_vllm_kv_cache_usage:5m
               expr: |
                 max by (namespace, pod, container, num_gpu_blocks) (
                   max_over_time(vllm:kv_cache_usage_perc[5m])
                   * on (namespace, pod) group_left (num_gpu_blocks)
-                    max by (namespace, pod, num_gpu_blocks) (vllm:cache_config_info)
+                    (
+                      max by (namespace, pod, num_gpu_blocks) (vllm:cache_config_info)
+                      unless on (namespace, pod) (count by (namespace, pod) (vllm:cache_config_info) > 1)
+                    )
                   * on (namespace, pod) group_left (container)
-                    (max by (namespace, pod, container) (max_over_time(kubex_gpu_container_memory_total_bytes[5m])) * 0 + 1)
+                    (
+                      max by (namespace, pod, container) (max_over_time(kubex_gpu_container_memory_total_bytes[5m])) * 0 + 1
+                      unless on (namespace, pod)
+                        (count by (namespace, pod) (max by (namespace, pod, container) (kubex_gpu_container_memory_total_bytes)) > 1)
+                    )
                 )
+
+            # The busiest replica's 5-minute peak.
             - record: kubex:vllm_kv_cache_usage:5m
               labels:
                 statistic: max
@@ -181,6 +200,8 @@ autotuner-prometheus:
                   * on (namespace, pod) group_left (owner_kind, owner_name)
                     max by (namespace, pod, owner_kind, owner_name) (kubex_pod_owner)
                 )
+
+            # The replicas' 5-minute peaks, averaged.
             - record: kubex:vllm_kv_cache_usage:5m
               labels:
                 statistic: avg
@@ -190,42 +211,68 @@ autotuner-prometheus:
                   * on (namespace, pod) group_left (owner_kind, owner_name)
                     max by (namespace, pod, owner_kind, owner_name) (kubex_pod_owner)
                 )
+
+            # Preemptions across replicas, read over 10 minutes so a scrape interval up to 5 minutes can't drop one between
+            # two evaluations. Records overlap, which is fine: any preemption stops KV sizing at this cache size.
             - record: kubex:vllm_preemptions:5m
               labels:
                 statistic: sum
               expr: |
                 sum by (namespace, owner_kind, owner_name, container, num_gpu_blocks) (
-                  increase(vllm:num_preemptions_total[5m20s])
+                  increase(vllm:num_preemptions_total[10m])
                   * on (namespace, pod) group_left (num_gpu_blocks)
-                    max by (namespace, pod, num_gpu_blocks) (vllm:cache_config_info)
+                    (
+                      max by (namespace, pod, num_gpu_blocks) (vllm:cache_config_info)
+                      unless on (namespace, pod) (count by (namespace, pod) (vllm:cache_config_info) > 1)
+                    )
                   * on (namespace, pod) group_left (container)
-                    (max by (namespace, pod, container) (max_over_time(kubex_gpu_container_memory_total_bytes[5m])) * 0 + 1)
-                  * on (namespace, pod) group_left (owner_kind, owner_name)
-                    max by (namespace, pod, owner_kind, owner_name) (kubex_pod_owner)
-                )
-            - record: kubex:vllm_cache_config:5m
-              expr: |
-                max by (namespace, owner_kind, owner_name, container,
-                        num_gpu_blocks, block_size, gpu_memory_utilization, kv_cache_memory_bytes) (
-                  max by (namespace, pod, container) (max_over_time(kubex_gpu_container_memory_total_bytes[5m]))
-                  * on (namespace, pod) group_left (num_gpu_blocks, block_size, gpu_memory_utilization, kv_cache_memory_bytes)
-                    max by (namespace, pod, num_gpu_blocks, block_size, gpu_memory_utilization, kv_cache_memory_bytes) (
-                      vllm:cache_config_info
+                    (
+                      max by (namespace, pod, container) (max_over_time(kubex_gpu_container_memory_total_bytes[5m])) * 0 + 1
+                      unless on (namespace, pod)
+                        (count by (namespace, pod) (max by (namespace, pod, container) (kubex_gpu_container_memory_total_bytes)) > 1)
                     )
                   * on (namespace, pod) group_left (owner_kind, owner_name)
                     max by (namespace, pod, owner_kind, owner_name) (kubex_pod_owner)
                 )
+
+            # The cache config, valued at the GPU memory the engine sees. kv_cache_memory_bytes other than "None"
+            # marks a pinned cache, which is sized from memory bytes instead.
+            - record: kubex:vllm_cache_config:5m
+              expr: |
+                max by (namespace, owner_kind, owner_name, container,
+                        num_gpu_blocks, block_size, gpu_memory_utilization, kv_cache_memory_bytes) (
+                  (
+                    max by (namespace, pod, container) (max_over_time(kubex_gpu_container_memory_total_bytes[5m]))
+                    unless on (namespace, pod)
+                      (count by (namespace, pod) (max by (namespace, pod, container) (kubex_gpu_container_memory_total_bytes)) > 1)
+                  )
+                  * on (namespace, pod) group_left (num_gpu_blocks, block_size, gpu_memory_utilization, kv_cache_memory_bytes)
+                    (
+                      max by (namespace, pod, num_gpu_blocks, block_size, gpu_memory_utilization, kv_cache_memory_bytes) (
+                        vllm:cache_config_info
+                      )
+                      unless on (namespace, pod) (count by (namespace, pod) (vllm:cache_config_info) > 1)
+                    )
+                  * on (namespace, pod) group_left (owner_kind, owner_name)
+                    max by (namespace, pod, owner_kind, owner_name) (kubex_pod_owner)
+                )
+
         - name: kubex-vllm-1h
           interval: 1h
           rules:
+            # The mean of the hour's 5m avg records.
             - record: kubex:vllm_kv_cache_usage:1h
               labels:
                 statistic: avg
               expr: avg_over_time(kubex:vllm_kv_cache_usage:5m{statistic="avg"}[1h] offset 5m)
+
+            # The largest 5m max record of the hour.
             - record: kubex:vllm_kv_cache_usage:1h
               labels:
                 statistic: max
               expr: max_over_time(kubex:vllm_kv_cache_usage:5m{statistic="max"}[1h] offset 5m)
+
+            # 5m records in the hour, per statistic. The controller sums these for history at one cache size.
             - record: kubex:vllm_kv_cache_usage:windows1h
               expr: count_over_time(kubex:vllm_kv_cache_usage:5m[1h] offset 5m)
     prometheus.yml:
