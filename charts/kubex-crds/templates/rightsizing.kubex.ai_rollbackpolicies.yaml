@@ -80,6 +80,16 @@ spec:
                   genuinely new recommendation before monitoring resumes for an owner that has
                   already succeeded.
                 type: boolean
+              maxRecreationsPerPod:
+                default: 2
+                description: |-
+                  maxRecreationsPerPod caps how many pods the controller may evict or delete in one rollingBack
+                  turn to bring them onto the rollback target, counted per live pod of the workload (a workload
+                  with 3 pods and the default of 2 allows 6). When the cap is reached the controller stops
+                  recreating pods, emits a RollbackRecreationLimitReached warning event and moves to backoff.
+                format: int32
+                minimum: 1
+                type: integer
               monitoringPeriod:
                 description: monitoringPeriod bounds how long the controller observes
                   an active resize attempt before declaring failure.

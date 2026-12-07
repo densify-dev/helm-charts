@@ -17,7 +17,7 @@ spec:
     port: {{ .Values.metrics.port }}
     protocol: TCP
     targetPort: metrics
-  {{- if (include "kubex-automation-engine.gatewayEnabled" . | eq "true") }}
+  {{- if .Values.gateway.enabled }}
   - name: gateway-metrics
     port: {{ .Values.gateway.metricsPort }}
     protocol: TCP

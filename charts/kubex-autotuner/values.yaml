@@ -10,11 +10,18 @@ gpu-process-exporter:
   enabled: true
   nameOverride: gpu-process-exporter
   prometheusScrape:
-    annotate: true
+    annotate: false
     interval: 20s
+
+kubex-autotuner-ui:
+  enabled: true
+  prometheus:
+    url: http://kubex-autotuner-prometheus-server
 
 kubex-automation-engine:
   enabled: true
+  selfAutomation:
+    enabled: false
   crdCheck:
     retryChart: kubex/kubex-autotuner
   nameOverride: automation-engine
@@ -45,8 +52,9 @@ autotuner-prometheus:
   prometheus-pushgateway:
     enabled: false
   kube-state-metrics:
-    enabled: false
-    prometheusScrape: false
+    fullnameOverride: kubex-autotuner-kube-state-metrics
+    enabled: true
+    prometheusScrape: true
   prometheus-node-exporter:
     enabled: false
   server:
@@ -68,6 +76,15 @@ autotuner-prometheus:
       type: ClusterIP
   extraScrapeConfigs: |
     {{ include "kubex-autotuner.vllmScrapeConfig" . }}
+  scrapeConfigs:
+    kubernetes-service-endpoints:
+      enabled: false
+    kubernetes-service-endpoints-slow:
+      enabled: false
+    kubernetes-pods:
+      enabled: false
+    kubernetes-pods-slow:
+      enabled: false
   serverFiles:
     recording_rules.yml:
       groups:
@@ -77,19 +94,63 @@ autotuner-prometheus:
             - record: kubex_gpu_container_sm_utilization_percent
               expr: rate(kubex_gpu_container_sm_utilization_percent_seconds_total[1m])
         - name: kubex-gpu-5m
-          interval: 20s
+          interval: 5m
           rules:
-            - record: autotuner:gpu_sm_fraction:5m
-              expr: avg_over_time(kubex_gpu_container_sm_utilization_percent[5m]) / 100
-            - record: autotuner:gpu_memory_bytes:5m
-              expr: max_over_time(kubex_gpu_container_memory_used_bytes[5m])
+            - record: kubex:gpu_sm_fraction:5m
+              labels:
+                statistic: avg
+              expr: avg by (namespace, owner_kind, owner_name, container) ((rate(kubex_gpu_container_sm_utilization_percent_seconds_total[5m]) / 100) * on (namespace, pod) group_left (owner_kind, owner_name) max by (namespace, pod, owner_kind, owner_name) (kubex_pod_owner))
+            - record: kubex:gpu_sm_fraction:5m
+              labels:
+                statistic: max
+              expr: max by (namespace, owner_kind, owner_name, container) ((rate(kubex_gpu_container_sm_utilization_percent_seconds_total[5m]) / 100) * on (namespace, pod) group_left (owner_kind, owner_name) max by (namespace, pod, owner_kind, owner_name) (kubex_pod_owner))
+            - record: kubex:gpu_memory_bytes:5m
+              labels:
+                statistic: avg
+              expr: avg by (namespace, owner_kind, owner_name, container) ((max_over_time(kubex_gpu_container_memory_bytes[5m])) * on (namespace, pod) group_left (owner_kind, owner_name) max by (namespace, pod, owner_kind, owner_name) (kubex_pod_owner))
+            - record: kubex:gpu_memory_bytes:5m
+              labels:
+                statistic: max
+              expr: max by (namespace, owner_kind, owner_name, container) ((max_over_time(kubex_gpu_container_memory_bytes[5m])) * on (namespace, pod) group_left (owner_kind, owner_name) max by (namespace, pod, owner_kind, owner_name) (kubex_pod_owner))
+            - record: kubex:gpu_memory_total_bytes:5m
+              expr: min by (namespace, owner_kind, owner_name, container) ((max by (namespace, pod, container, node, gpu_uuid) (kubex_gpu_container_memory_bytes) * 0 + on (node, gpu_uuid) group_left max by (node, gpu_uuid) (kubex_gpu_device_memory_total_bytes)) * on (namespace, pod) group_left (owner_kind, owner_name) max by (namespace, pod, owner_kind, owner_name) (kubex_pod_owner))
         - name: kubex-gpu-1h
-          interval: 20s
+          interval: 1h
           rules:
-            - record: autotuner:gpu_sm_fraction:1h
-              expr: avg_over_time(kubex_gpu_container_sm_utilization_percent[1h]) / 100
-            - record: autotuner:gpu_memory_bytes:1h
-              expr: max_over_time(kubex_gpu_container_memory_used_bytes[1h])
+            - record: kubex:gpu_sm_fraction:1h
+              labels:
+                statistic: avg
+              expr: avg_over_time(kubex:gpu_sm_fraction:5m{statistic="avg"}[1h] offset 5m)
+            - record: kubex:gpu_sm_fraction:windows1h
+              labels:
+                statistic: avg
+              expr: count_over_time(kubex:gpu_sm_fraction:5m{statistic="avg"}[1h] offset 5m)
+            - record: kubex:gpu_sm_fraction:1h
+              labels:
+                statistic: max
+              expr: max_over_time(kubex:gpu_sm_fraction:5m{statistic="max"}[1h] offset 5m)
+            - record: kubex:gpu_sm_fraction:windows1h
+              labels:
+                statistic: max
+              expr: count_over_time(kubex:gpu_sm_fraction:5m{statistic="max"}[1h] offset 5m)
+            - record: kubex:gpu_memory_bytes:1h
+              labels:
+                statistic: avg
+              expr: avg_over_time(kubex:gpu_memory_bytes:5m{statistic="avg"}[1h] offset 5m)
+            - record: kubex:gpu_memory_bytes:windows1h
+              labels:
+                statistic: avg
+              expr: count_over_time(kubex:gpu_memory_bytes:5m{statistic="avg"}[1h] offset 5m)
+            - record: kubex:gpu_memory_bytes:1h
+              labels:
+                statistic: max
+              expr: max_over_time(kubex:gpu_memory_bytes:5m{statistic="max"}[1h] offset 5m)
+            - record: kubex:gpu_memory_bytes:windows1h
+              labels:
+                statistic: max
+              expr: count_over_time(kubex:gpu_memory_bytes:5m{statistic="max"}[1h] offset 5m)
+            - record: kubex:gpu_memory_total_bytes:1h
+              expr: min_over_time(kubex:gpu_memory_total_bytes:5m[1h] offset 5m)
         - name: kubex-vllm-5m
           interval: 5m
           rules:
@@ -165,7 +226,12 @@ autotuner-prometheus:
         - /etc/config/rules
         - /etc/config/alerts
       scrape_configs:
+        - job_name: kube-state-metrics
+          honor_labels: true
+          static_configs:
+            - targets: [kubex-autotuner-kube-state-metrics:8080]
         - job_name: gpu-process-exporter
+          honor_labels: true
           kubernetes_sd_configs:
             - role: endpoints
           relabel_configs:
@@ -177,6 +243,7 @@ autotuner-prometheus:
             - source_labels: [__meta_kubernetes_pod_name]
               target_label: pod
         - job_name: kubex-automation-engine
+          honor_labels: true
           kubernetes_sd_configs:
             - role: endpoints
           relabel_configs:

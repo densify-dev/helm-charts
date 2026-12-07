@@ -1,7 +1,21 @@
 # Kubex Autotuner
 
 The standalone chart installs local GPU process telemetry, a dedicated
-Prometheus, and the Kubex automation engine.
+Prometheus, kube-state-metrics, the Kubex automation engine, and the read-only UI.
+
+Build dependencies from this checkout with `helm dependency build charts/kubex-autotuner`.
+The engine and UI use sibling chart sources, not published archives with matching versions.
+The engine/CRDs are synced from automation-controller main `be6f88d090bc4808844434b4aebaa46637d1eeda`.
+The UI chart is copied from PR #374 at `80e2ec952a07339795f2964762d4f2d6dc996045`.
+
+The UI uses the bundled Prometheus and defaults to authenticated, loopback-only
+port-forward access. See `../kubex-autotuner-ui/README.md` for token retrieval and
+access instructions. Set `kubex-autotuner-ui.enabled=false` to omit it.
+
+Engine self-automation is disabled. Create a namespaced LocalProactivePolicy with
+`spec.mode: RecommendOnly` and a narrowly scoped selector for observation without
+workload changes. GPU history rules require exporter telemetry and `kubex_pod_owner`.
+No vLLM workload is created by this chart.
 
 Set the cluster name once as a chart-level global value:
 

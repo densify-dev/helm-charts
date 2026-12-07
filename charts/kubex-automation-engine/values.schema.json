@@ -2,14 +2,6 @@
   "$schema": "https://json-schema.org/draft-07/schema#",
   "type": "object",
   "properties": {
-    "global": {
-      "type": "object",
-      "properties": {
-        "clusterName": {
-          "type": "string"
-        }
-      }
-    },
     "rbac": {
       "type": "object",
       "properties": {
@@ -126,7 +118,32 @@
         "requestTimeout": {
           "type": "string"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "anyOf": [
+              {
+                "not": {"required": ["clusterNameFrom"]}
+              },
+              {
+                "properties": {
+                  "clusterNameFrom": {"type": "null"}
+                }
+              }
+            ]
+          },
+          "then": {
+            "required": ["clusterName"],
+            "properties": {
+              "clusterName": {
+                "type": "string",
+                "minLength": 0
+              }
+            }
+          }
+        }
+      ]
     },
     "kubexCredentials": {
       "type": "object",
@@ -460,6 +477,38 @@
       "properties": {
         "resources": {
           "$ref": "#/definitions/resources"
+        }
+      }
+    },
+    "selfAutomation": {
+      "type": "object",
+      "required": [
+        "cpuLimitCeiling",
+        "memoryLimitCeiling"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "strategyName": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+        },
+        "policyName": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+        },
+        "cpuLimitCeiling": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+-]?[0-9]+|[numkMGTPE]|Ki|Mi|Gi|Ti|Pi|Ei)?$"
+        },
+        "memoryLimitCeiling": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+-]?[0-9]+|[numkMGTPE]|Ki|Mi|Gi|Ti|Pi|Ei)?$"
         }
       }
     },
