@@ -2,14 +2,6 @@
   "$schema": "https://json-schema.org/draft-07/schema#",
   "type": "object",
   "properties": {
-    "global": {
-      "type": "object",
-      "properties": {
-        "clusterName": {
-          "type": "string"
-        }
-      }
-    },
     "rbac": {
       "type": "object",
       "properties": {
@@ -126,7 +118,32 @@
         "requestTimeout": {
           "type": "string"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "anyOf": [
+              {
+                "not": {"required": ["clusterNameFrom"]}
+              },
+              {
+                "properties": {
+                  "clusterNameFrom": {"type": "null"}
+                }
+              }
+            ]
+          },
+          "then": {
+            "required": ["clusterName"],
+            "properties": {
+              "clusterName": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
     },
     "kubexCredentials": {
       "type": "object",

@@ -37,7 +37,7 @@ spec:
       {{- with .Values.metrics.serviceMonitor.scrapeTimeout }}
       scrapeTimeout: {{ . }}
       {{- end }}
-    {{- if (include "kubex-automation-engine.gatewayEnabled" . | eq "true") }}
+    {{- if .Values.gateway.enabled }}
     # The gateway sidecar serves plain HTTP on its own port.
     - port: gateway-metrics
       path: {{ .Values.metrics.serviceMonitor.path }}
