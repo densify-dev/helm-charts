@@ -61,7 +61,7 @@ image:
   # -- Image pull policy
   pullPolicy: IfNotPresent
   # -- Image tag
-  tag: "1.19.0"
+  tag: "1.21.0-beta1"
 
 cleanup:
   image:
