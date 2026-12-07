@@ -61,7 +61,6 @@ The deployment consists of these key pieces:
 - **Zero-downtime optimization**: use in-place container resizing without pod restarts on Kubernetes 1.33+, with automatic fallback to pod eviction when needed
 - **Namespaced and cluster-scoped control**: apply automation patterns at team scope or standardize them across the entire cluster
 - **Admission-time and proactive enforcement**: optimize new pods at creation time and continuously evaluate existing workloads
-- **Engine self-automation**: installs a release-scoped proactive policy that can only increase the engine Deployment’s memory limit, up to a bounded ceiling
 - **Fail-closed safety model**: combine webhook health gating with HPA/VPA filtering, quota and LimitRange checks, node headroom validation, readiness checks, and protected namespaces
 - **Smart pause control**: pause automation per pod with annotations for learning periods after application changes or for permanent exclusions
 - **GitOps-friendly adoption path**: keep baseline automation in Helm, layer additional CRs through GitOps or `kubectl`, and preserve backward compatibility with existing environment-variable-based settings during migration

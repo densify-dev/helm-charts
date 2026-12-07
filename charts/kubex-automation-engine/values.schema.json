@@ -138,7 +138,7 @@
             "properties": {
               "clusterName": {
                 "type": "string",
-                "minLength": 0
+                "minLength": 1
               }
             }
           }
@@ -477,38 +477,6 @@
       "properties": {
         "resources": {
           "$ref": "#/definitions/resources"
-        }
-      }
-    },
-    "selfAutomation": {
-      "type": "object",
-      "required": [
-        "cpuLimitCeiling",
-        "memoryLimitCeiling"
-      ],
-      "properties": {
-        "enabled": {
-          "type": "boolean"
-        },
-        "strategyName": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
-        },
-        "policyName": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
-        },
-        "cpuLimitCeiling": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "^[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+-]?[0-9]+|[numkMGTPE]|Ki|Mi|Gi|Ti|Pi|Ei)?$"
-        },
-        "memoryLimitCeiling": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "^[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+-]?[0-9]+|[numkMGTPE]|Ki|Mi|Gi|Ti|Pi|Ei)?$"
         }
       }
     },

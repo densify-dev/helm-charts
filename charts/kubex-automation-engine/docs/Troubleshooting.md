@@ -578,7 +578,7 @@ kubectl get pod <pod-name> -n <namespace> -o jsonpath='{.metadata.annotations.ri
 | **HPA detected** (`hpa-detected` in `failedChecks`) | HorizontalPodAutoscaler exists for this workload. | Remove the HPA or use VPA instead. HPA and rightsizing cannot coexist. See [FAQ](./FAQ.md). |
 | **VPA overlap** | VerticalPodAutoscaler exists for this workload. | Remove the VPA or disable rightsizing for this workload. |
 | **ResourceQuota conflict** | Namespace ResourceQuota limits would be exceeded by the new resource values. | Increase quota limits or reduce resource recommendations. |
-| **LimitRange conflict** | Namespace LimitRange constraints conflict with recommended values. | Look for a `LimitRangeFiltered` Warning event on the workload (`kubectl describe`); it names the container, the recommended value and the `LimitRange`. The value is dropped at pod admission unless the strategy floor or ceiling brings it inside the range. A value dropped only at pod admission or in-place resize has no event; look for the `limit-range-violated` reason in the filter summary. Adjust the `LimitRange` min/max, or set the strategy floor/ceiling inside the `LimitRange` bounds. Values that violate the `LimitRange` are never applied, so pods are not rejected. |
+| **LimitRange conflict** | Namespace LimitRange constraints conflict with recommended values. | Adjust LimitRange constraints or modify policy bounds. |
 
 ### Workload Availability Blockers (Temporary - Usually Auto-Resolves)
 

@@ -33,8 +33,6 @@ spec:
     priority: 90
   - type: ClusterStaticPolicy
     priority: 90
-  - type: LocalProactivePolicy
-    priority: 80
   - type: ProactivePolicy
     priority: 70
   - type: ClusterProactivePolicy

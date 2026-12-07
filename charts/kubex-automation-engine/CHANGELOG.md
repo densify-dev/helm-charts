@@ -2,38 +2,6 @@
 
 All notable changes to the Kubex Automation Engine Helm chart will be documented in this file.
 
-## [Unreleased]
-
-### Added
-- A `LimitRangeFiltered` Warning event on the workload when the policy reconciler finds a recommended value that would violate a namespace `LimitRange`. The recommendation keeps the value, and pod admission decides after the strategy floor and ceiling clamp it. The event names the container, resource, recommended value and LimitRange. Values dropped later at pod admission or in-place resize show only in the filter summary (`limit-range-violated`).
-
-### Fixed
-- A workload whose namespace has a LimitRange no longer fails to create pods when the policy's resources violate that LimitRange. The `limit-range-violated` filter now also runs at admission and in-place resize against the LimitRanges that exist at that moment and the final, bounds-clamped value, so a violating value is skipped and the pod keeps its own resources. The filter now checks `min` and `max` on both requests and limits, and `maxLimitRequestRatio`, as the API server's LimitRanger does.
-
-## [1.20.0] - 2026-12-02
-
-### Breaking
-- **[Explicit GPU request/limit pairs and permissions](./BREAKING.md#upgrading-to-1200-or-later-explicit-gpu-requestlimit-pairs-and-permissions)**: GPU requests and limits now require independent opt-in and a complete effective selected pair per container. Migrate request-only static targets and strategy permissions, including legacy Helm `gpu.request` / `gpu.requests` settings, See the migration guide linked above.
-- **[GPU/KAI contract removal](./BREAKING.md#upgrading-to-1200-or-later-gpukai-contract-removal)**: GPU/KAI configuration no longer requires an experimental acknowledgement. Remove `spec.experimental` from resources and `experimental.gpuKaiContract` from Helm values; explicit GPU action enablement is still required.
-
-### Added
-- Built-in self-automation for the engine: an engine-only strategy and proactive policy that can raise the `kubex-automation-engine` Deployment's CPU and memory limits, bounded by `selfAutomation.cpuLimitCeiling` (default `4`) and `selfAutomation.memoryLimitCeiling` (default `32Gi`). Set `selfAutomation.enabled` to `false` to turn it off. See [Advanced Configuration](./docs/Advanced-Configuration.md).
-- KAI NvFractions mode selection through `kai.gpuSharingMode`, with separate static GPU request and limit targets and fixed-buffer vLLM tuning against guaranteed memory. GPU limit automation defaults to disabled; HAMi-core remains the API default. Requires eviction-based resize. Before using NvFractions examples, follow [GPU Sharing with KAI](./docs/GPU-Sharing-with-KAI.md) for the pinned KAI `v0.19.1` installation, prerequisites, and readiness checks.
-
-### Changed
-- The default protected namespace patterns now include `vmware-system-*`, so VMware system namespaces are not automated.
-- Proactive GPU targets now read `gpu.recommendedGpuRequest`. Update local recommendation files that use legacy `gpuOverallOptimal`; there is no legacy fallback.
-- NvFractions resizes always write `gpu-fraction.limit`, including fixed allocations where request equals limit. Existing matching Pods with an omitted limit are not evicted solely to add the annotation.
-- GPU automation now requires explicit selected request and limit targets per container, with no omitted-target fallback to the other member, live Pod, or workload template. Native NVIDIA and KAI HAMi-core require equal logical targets; NvFractions allows separate values satisfying `0 < request <= limit < 1`. After bounds, each changing member must be enabled or the entire GPU pair is blocked. Unchanged members must remain explicit but need no direction enabled; unrelated CPU and memory changes can still proceed. Static policy admission remains backend-neutral, but each container entry with `requests.gpu` must specify `limits.gpu` in the same entry; another entry or policy cannot supply the required limit. Proactive and GPU reactive recommendations emit equal explicit pairs. GPU request and limit actions are independently disabled by default. Legacy Helm `policy.policies` now renders explicit GPU limit permissions and bounds through `gpu.limits` or its `gpu.limit` alias, alongside `gpu.requests` / `gpu.request`. Omitted limits remain disabled.
-- The container LimitRange filter now also applies when a pod is created and to in-place resizes, and the resource quota pre-check counts quotas set on the plain `cpu`, `memory` and `ephemeral-storage` keys.
-- The gateway sidecar now reads its Kubex credentials from files mounted from the gateway Secret, not from environment variables. No container in the chart receives a Secret value through `secretKeyRef` any more, so the chart meets DISA Kubernetes STIG rule V-242415. The Secret name and its `username`, `epassword` and `DENSIFY_BASE_URL` keys are unchanged, so no values change on upgrade. The `url` key is no longer created or read. See [External Credential Secret](./docs/Configuration-Reference.md#external-credential-secret).
-
-### Fixed
-- Rollback no longer evicts the same pods over and over when a filter or strategy setting (VPA, HPA, a disabled resize direction, the minimum change threshold, `skip-containers`) holds part of the rollback target back: while a workload is rolling back, its saved rollback values are applied without those checks. See [Rollback Backoff](./docs/Rollback-Backoff.md).
-- Each rollback turn now recreates at most `spec.maxRecreationsPerPod` pods per live pod (new `RollbackPolicy` and `ClusterRollbackPolicy` field, default `2`), then emits a `RollbackRecreationLimitReached` warning event and moves to backoff. See [Rollback Backoff](./docs/Rollback-Backoff.md).
-
----
-
 ## [1.19.0] - 2026-11-26
 
 ### Added
@@ -120,7 +88,7 @@ All notable changes to the Kubex Automation Engine Helm chart will be documented
 
 ---
 
-## [1.15.0] - 2026-10-08
+## [1.15.0] - 2026-10-05
 
 ### Added
 - Multi-policy container rightsizing: multiple policies of the same kind can now manage different containers of the same workload. Opt in with `globalConfiguration.multiPolicyContainerRightsizingEnabled`, and use the new `scope.containers` field to target specific containers.

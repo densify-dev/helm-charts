@@ -4,7 +4,7 @@ crdCheck:
   skip: false
   # Minimum version of the kubex-crds chart required before this chart can be installed/upgraded.
   # Bump this whenever a new CRD field or schema change is required.
-  minCRDsHelmVersion: "1.20.0"
+  minCRDsHelmVersion: "1.19.0"
 # -- Whether to create the kubex-gateway-config Secret automatically
 createSecrets: true
 
@@ -61,14 +61,14 @@ image:
   # -- Image pull policy
   pullPolicy: IfNotPresent
   # -- Image tag
-  tag: "1.20.0"
+  tag: "1.19.0"
 
 cleanup:
   image:
     # -- Image repository for the pre-delete cleanup job.
     repository: "densify/kubex-automation-cleanup"
     # -- Image tag for the pre-delete cleanup job. Defaults to the controller image tag.
-    tag: "1.20.0"
+    tag: "1.19.0"
     # -- Image pull policy for the pre-delete cleanup job.
     pullPolicy: "IfNotPresent"
   # -- Optional pod security context for the pre-delete cleanup job
@@ -354,6 +354,11 @@ rbac:
 # CRD installation
 crds: {}
 
+# Experimental feature acknowledgements for unstable APIs.
+experimental:
+  # -- Required acknowledgement token for GPU/KAI experimental fields.
+  gpuKaiContract: "v1alpha1-2026-07"
+
 # Global configuration defaults
 # These will be used to create the default GlobalConfiguration CR
 globalConfiguration:
@@ -397,7 +402,6 @@ globalConfiguration:
     - "kube-*"
     - "openshift-*"
     - "gmp-*"
-    - "vmware-system-*"
   # -- Webhook probe health transition settings
   webhookHealth:
     # -- Consecutive failed probes required before webhook is considered unhealthy
@@ -534,21 +538,6 @@ policyEvaluation:
   # -- Name of the PolicyEvaluation resource
   name: policy-evaluation
 
-# Built-in self-automation for the kubex-automation-engine Deployment.
-# This is intentionally narrow: it only permits CPU and memory limit upsizing
-# for this Helm release and bounds CPU and memory to protect against runaway growth.
-selfAutomation:
-  # -- Whether to create the engine-only strategy and proactive policy.
-  enabled: true
-  # -- Name of the namespaced AutomationStrategy used by the built-in policy.
-  strategyName: kubex-automation-engine-self-automation
-  # -- Name of the namespaced ProactivePolicy that selects this release's Deployment.
-  policyName: kubex-automation-engine-self-automation
-  # -- Maximum CPU limit the built-in strategy may apply to the engine.
-  cpuLimitCeiling: "4"
-  # -- Maximum memory limit the built-in strategy may apply to the engine.
-  memoryLimitCeiling: 32Gi
-
 # ================================================================
 # SECTION: AUTOMATION SCOPE - Define where automation applies
 # Instructions:
@@ -652,21 +641,14 @@ policy:
     #         # floor: "32Mi"       # Optional minimum memory limit
     #         # ceiling: "32Gi"     # Optional maximum memory limit
     #     gpu:
-    #       # Scheduler override lives at enablement.overrideScheduler.
-    #       # Both changing GPU members need explicit permission, including native NVIDIA and HAMi-core.
-    #       # requests/limits are preferred; request/limit are supported aliases.
+    #       # GPU requests config. Scheduler override now lives at enablement.overrideScheduler.
+    #       # GPU is requests-only; limits are not supported.
     #       request:
     #         downsize: true
     #         upsize: true
     #         setFromUnspecified: true
     #         # floor: "1"          # Optional minimum GPU request
     #         # ceiling: "8"        # Optional maximum GPU request
-    #       limit:
-    #         downsize: true
-    #         upsize: true
-    #         setFromUnspecified: true
-    #         # floor: "1"          # Optional minimum GPU limit
-    #         # ceiling: "8"        # Optional maximum GPU limit
     #
     #   # In-place resize configuration
     #   inPlaceResize:

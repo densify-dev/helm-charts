@@ -47,7 +47,6 @@ spec:
     - "openshift-*"
     - "gmp-*"
     - "kubex-*"
-    - "vmware-system-*"
   webhookHealth:
     failureThreshold: 2
     successThreshold: 3
@@ -371,18 +370,6 @@ The controller uses this execution order:
 5. Fall back to eviction if allowed.
 
 If all candidate actions are filtered out, no resize is executed.
-
-### Built-in engine self-automation during restarts
-
-The chart’s built-in self-automation strategy targets all containers in the engine Deployment. Its policy has weight `1000`, which makes matching memory-limit actions win over default-weight customer policies without relying on the alphabetical policy-name tie-breaker; higher-weight customer policies can still override it. It allows CPU-limit increases only when a CPU limit already exists (`setFromUnspecified: false`), allows memory-limit increases up to the configured ceiling, and disables pod eviction.
-
-Because the webhook runs inside the manager Deployment and the chart defaults to one replica, a hard restart can create a short admission gap. A replacement engine Pod may start with the Deployment template’s resource settings while the webhook is unavailable. Once the engine is healthy, it can reconcile the existing recommendation and attempt an in-place CPU- or memory-limit update; it will not evict the Pod if that update is unavailable.
-
-In-place CPU and memory resizing requires Kubernetes 1.33 or later. On older clusters, the engine cannot apply a new resource limit to the running Pod without recreating it. If the engine is repeatedly `OOMKilled`, increase `resources.limits.memory` in the Helm values and run `helm upgrade` to roll out the Deployment manually.
-
-Self-automation consumes the engine’s current Kubex recommendation; an `OOMKilled` event does not by itself create a higher proactive memory recommendation. Confirm that the recommendation has increased before relying on the policy. If it remains unchanged, raise `resources.limits.memory` manually and roll out the Deployment.
-
-Normal rolling updates usually keep the existing manager available while the replacement starts. A container restart inside the same Pod does not invoke Pod admission.
 
 ## Backward Compatibility and Migration
 

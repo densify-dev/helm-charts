@@ -6,7 +6,6 @@
 {{- $localProposalsMountPath := .Values.localProposals.mountPath | default "/etc/automation-controller/proposals" -}}
 {{- $localProposalsFileName := .Values.localProposals.fileName | default "proposals.json" -}}
 {{- $localProposalsPath := printf "%s/%s" $localProposalsMountPath $localProposalsFileName -}}
-{{- $podAnnotations := merge (dict "rightsizing.kubex.ai/pause-until" "infinite") (deepCopy .Values.podAnnotations) -}}
 {{- $openshiftFsGroupConfigured := and .Values.openshift.enabled (not (empty .Values.openshift.fsGroup)) -}}
 {{- $hasPodFsGroup := hasKey .Values.podSecurityContext "fsGroup" -}}
 {{- $hasEffectiveFsGroup := or (and (not .Values.openshift.enabled) $hasPodFsGroup) $openshiftFsGroupConfigured -}}
@@ -57,7 +56,8 @@ metadata:
   name: {{ include "kubex-automation-engine.fullname" . }}
   namespace: {{ include "kubex-automation-engine.namespace" . }}
   annotations:
-    rightsizing.kubex.ai/pause-until: "infinite"
+    # This annotation is set by default so that the automation doesn't attempt to automate itself
+    rightsizing.kubex.ai/pause-until: infinite
   labels:
     {{- include "kubex-automation-engine.labels" . | nindent 4 }}
 spec:
@@ -68,7 +68,11 @@ spec:
   template:
     metadata:
       annotations:
-        {{- toYaml $podAnnotations | nindent 8 }}
+        # This annotation is set by default so that the automation doesn't attempt to automate itself
+        rightsizing.kubex.ai/pause-until: infinite
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
       labels:
         {{- include "kubex-automation-engine.selectorLabels" . | nindent 8 }}
         {{- with .Values.podLabels }}
@@ -126,7 +130,7 @@ spec:
           valueFrom:
             {{- toYaml .Values.kubex.clusterNameFrom | nindent 12 }}
           {{- else }}
-          value: {{ required "kubex.clusterName or kubex.clusterNameFrom must be set to the Kubex cluster identifier" (default (.Values.global.clusterName | default "") .Values.kubex.clusterName) | quote }}
+          value: {{ required "kubex.clusterName or kubex.clusterNameFrom must be set to the Kubex cluster identifier" .Values.kubex.clusterName | quote }}
           {{- end }}
         {{- if ((.Values.secondaryCluster).enabled) }}
         - name: SECONDARY_CLUSTER_ENABLED
@@ -173,9 +177,7 @@ spec:
           value: "http://localhost:8181"
         {{- else }}
         - name: GATEWAY_URL
-          value: ""
-        - name: USE_GATEWAY_API
-          value: "false"
+          value: "http://kubex-stub.kubex.svc.cluster.local:8080"
         {{- end }}
         {{- if $localRecommendationsEnabled }}
         - name: RECOMMENDATIONS_PATH
@@ -233,6 +235,21 @@ spec:
           value: {{ $kubexAPIRequestTimeout | quote }}
         - name: METRICS_ADDR
           value: {{ printf ":%v" .Values.gateway.metricsPort | quote }}
+        - name: DENSIFY_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.gateway.configSecretName | default "kubex-gateway-config" }}
+              key: username
+        - name: DENSIFY_EPASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.gateway.configSecretName | default "kubex-gateway-config" }}
+              key: epassword
+        - name: DENSIFY_URL
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.gateway.configSecretName | default "kubex-gateway-config" }}
+              key: url
         ports:
         - containerPort: 8181
           name: gateway
@@ -255,20 +272,9 @@ spec:
         secret:
           defaultMode: 420
           secretName: {{ include "kubex-automation-engine.fullname" . }}-webhook-server-cert
-      {{- if .Values.gateway.enabled }}
       - name: densify-config
         secret:
           secretName: {{ .Values.gateway.configSecretName | default "kubex-gateway-config" }}
-          # The gateway reads each file under CFG_VOLUME as the setting named after the file,
-          # so the credentials reach it as files and never as environment variables.
-          items:
-          - key: DENSIFY_BASE_URL
-            path: DENSIFY_BASE_URL
-          - key: username
-            path: DENSIFY_USERNAME
-          - key: epassword
-            path: DENSIFY_EPASSWORD
-      {{- end }}
       - name: densify-data
         emptyDir: {}
       {{- if $localRecommendationsEnabled }}

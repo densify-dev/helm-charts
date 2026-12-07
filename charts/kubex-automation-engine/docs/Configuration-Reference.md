@@ -103,14 +103,6 @@ The Secret must:
 - use the exact key names shown below
 - keep the legacy `DENSIFY_BASE_URL` key because the current gateway image still expects it
 
-The chart mounts these keys into the gateway sidecar as files under `/densify/config/api`, and the gateway reads them from there. No Secret value is injected into a container environment variable, which is what DISA Kubernetes STIG rule V-242415 requires.
-
-| Secret key | Mounted file | Gateway setting |
-| --- | --- | --- |
-| `username` | `DENSIFY_USERNAME` | Kubex username |
-| `epassword` | `DENSIFY_EPASSWORD` | Encrypted Kubex password |
-| `DENSIFY_BASE_URL` | `DENSIFY_BASE_URL` | Kubex base URL, including the scheme |
-
 Example:
 
 ```yaml
@@ -123,10 +115,9 @@ type: Opaque
 stringData:
   username: "<kubex-username>"
   epassword: "<kubex-encrypted-password>"
+  url: "<instance>.kubex.ai"
   DENSIFY_BASE_URL: "https://<instance>.kubex.ai"
 ```
-
-The `url` key that earlier chart versions required is no longer read. An existing Secret that still has it keeps working.
 
 Keep `kubex.url.host` set in your values file so the release configuration still documents the target Kubex instance, even when the secret is managed outside Helm.
 
@@ -378,7 +369,7 @@ Use [Global Configuration Reference](./Global-Configuration.md) for the CR field
 | `globalConfiguration.multiPolicyContainerRightsizingEnabled` | `false` | Use separate recommendation keys so same-kind resource policies can contribute per container/resource. See [Multi-Policy Container Rightsizing](./Multi-Policy-Container-Rightsizing.md). |
 | `globalConfiguration.suppressFetchRecommendations` | `false` | Testing-only fetch suppression |
 | `globalConfiguration.respectKubexAutomation` | `true` | Respect recommendation-level disablement |
-| `globalConfiguration.protectedNamespacePatterns` | `["kube-*","openshift-*","gmp-*","vmware-system-*"]` | Namespace patterns protected from automation |
+| `globalConfiguration.protectedNamespacePatterns` | `["kube-*","openshift-*","gmp-*"]` | Namespace patterns protected from automation |
 | `globalConfiguration.webhookHealth.failureThreshold` | `2` | Failures before webhook is marked unhealthy |
 | `globalConfiguration.webhookHealth.successThreshold` | `3` | Successes before webhook is marked healthy |
 | `globalConfiguration.webhookHealth.transitionCheckInterval` | `10s` | Probe interval during state transitions |
@@ -388,6 +379,7 @@ Use [Global Configuration Reference](./Global-Configuration.md) for the CR field
 | `globalConfiguration.webhookProbe.resources` | `{}` | Resource requests and limits for the dry-run webhook probe container |
 | `globalConfiguration.webhookProbe.podSecurityContext` | `{"runAsNonRoot":true,"seccompProfile":{"type":"RuntimeDefault"}}` | Pod security context for the dry-run webhook probe Pod |
 | `globalConfiguration.webhookProbe.securityContext` | `{"allowPrivilegeEscalation":false,"readOnlyRootFilesystem":true,"capabilities":{"drop":["ALL"]}}` | Container security context for the dry-run webhook probe container |
+| `experimental.gpuKaiContract` | `v1alpha1-2026-07` | Required acknowledgement token for experimental GPU/KAI CR fields rendered by the chart |
 
 The probe uses dry-run Pod admission; no container runs. Probe security defaults come from the chart only. Partial security context values retain the other chart defaults, and explicit values override them. Directly managed `GlobalConfiguration` resources must specify these controls themselves under `spec.webhookProbe`.
 
