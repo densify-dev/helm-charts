@@ -4,10 +4,26 @@ All notable changes to the Kubex autotuner UI Helm chart will be documented in t
 
 ## [Unreleased]
 
+### Fixed
+- Preserve automation reasons and messages when history is unavailable, and expose the history explanation separately in the API and UI.
+
+### Breaking
+- Live telemetry and replica lifetimes now include only currently verified Pods and container IDs. Deleted Pods and prior container incarnations are excluded even when Prometheus retains their samples; Pod-name matching alone cannot establish UID-backed ownership.
+
+### Added
+- Discover GPU containers across Deployment, StatefulSet, DaemonSet, Job, CronJob, Rollout, AnalysisRun, StrimziPodSet and KubeAI Model, including workloads without policies and GPU templates without Pods.
+- Include zero-Pod Models without inventing container metadata; extend read-only RBAC for supported controllers.
+
 ### Changed
 - Remove the UI's kube-state-metrics requirement. Live aggregate GPU coverage now uses cAdvisor `container_memory_working_set_bytes` presence and runtime container IDs.
 
 ### Fixed
+- Share short-lived inventory reads, tolerate missing built-in controller permissions, detect MIG GPU resources and retain workload readiness. Keep CronJob/Rollout policy grouping consistent and explicitly label unavailable policy history. Remove unused controller get permissions.
+- Return a descriptive error for malformed StrimziPodSet pod entries instead of panicking.
+- Limit summary metric batches to discovered workload kinds in each namespace, avoiding unrelated metrics.
+- Require an explicit GPU fraction target for multi-container Pods instead of assigning annotations to the first container.
+- Preserve workload inventory when optional controllers cannot be listed, with a permission warning for denied access.
+- Exclude CPU-only sidecars and retain GPU containers with unknown allocations or recommendations.
 - Separate controller GPU targets from sizing inputs, explain automation states, and identify synthetic data throughout the demo.
 
 ---
