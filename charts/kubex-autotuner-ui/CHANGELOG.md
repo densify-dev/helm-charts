@@ -4,6 +4,9 @@ All notable changes to the Kubex autotuner UI Helm chart will be documented in t
 
 ## [Unreleased]
 
+### Fixed
+- Restore recommendation history coverage across workload recreation by matching namespace and workload name rather than requiring UID-backed history.
+
 ## [0.9.2] - 2026-12-07
 
 ### Breaking
