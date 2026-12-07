@@ -89,3 +89,19 @@
 app.kubernetes.io/name: {{ include "kubex-connector.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end -}}
+
+{{/*
+Renders "true" when the relay sidecar runs: it is enabled and no external proxy URL is configured.
+*/}}
+{{- define "kubex-connector.relayEnabled" -}}
+{{- $env := .Values.env | default dict -}}
+{{- $proxyWsURL := trim (toString (default "" (index $env "CONNECTOR_PROXY_WS_URL"))) -}}
+{{- if and .Values.relay.enabled (eq $proxyWsURL "") -}}true{{- end -}}
+{{- end -}}
+
+{{/*
+Metrics Service name. The base is truncated so the suffix keeps the name within the 63-character limit.
+*/}}
+{{- define "kubex-connector.metricsServiceName" -}}
+{{- printf "%s-metrics-service" (include "kubex-connector.fullname" . | trunc 47 | trimSuffix "-") -}}
+{{- end -}}

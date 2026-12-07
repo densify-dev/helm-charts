@@ -83,7 +83,7 @@ kubex-automation-engine:
 
 The automation engine will automatically inherit credentials, the Kubex host, and cluster configuration from the data collection components—you do not need to duplicate these settings under `kubex-automation-engine`.
 
-For additional automation engine configuration, such as gateway and webhook settings, nest those values under `kubex-automation-engine`. Resource sizing is covered in [2.2 Choose Your Sizing Overlay](#22-choose-your-sizing-overlay). Manage strategies and policies separately as Kubernetes resources; see [Step 3](#step-3-create-your-first-strategy-and-policy).
+For additional automation engine configuration, such as gateway and webhook settings, nest those values under `kubex-automation-engine`. Resource sizing is covered in [2.2 Choose Your Sizing Overlay](#22-choose-your-sizing-overlay). The chart also creates a narrow, engine-only self-automation strategy and proactive policy by default; see [Built-in engine self-automation](#built-in-engine-self-automation).
 
 For the complete stack configuration structure, including data collection setup, see the [kubex-automation-stack installation guide](https://github.com/densify-dev/helm-charts/blob/master/charts/kubex-automation-stack/README.md#installation).
 
@@ -255,7 +255,18 @@ Verify the following checklist:
 
 ## Step 3: Create Your First Strategy and Policy
 
-Strategy and policy CRs should be managed separately from the Helm chart using `kubectl`, GitOps, or another external delivery workflow. This keeps the chart focused on installing and operating the controller while allowing strategy and policy configurations to evolve independently.
+### Built-in engine self-automation
+
+The chart creates these resources by default:
+
+- `AutomationStrategy/kubex-automation-engine-self-automation` in the release namespace
+- `ProactivePolicy/kubex-automation-engine-self-automation` in the release namespace
+
+The namespaced policy selects only the `Deployment` created by this Helm release using its `app.kubernetes.io/name` and `app.kubernetes.io/instance` labels, and applies to all of its containers. The policy weight is `1000`, so matching CPU and memory limit actions take precedence over default-weight customer policies instead of being resolved by the alphabetical policy-name tie-breaker; a customer policy with a higher weight can still override it. Its strategy permits CPU and memory **limit upsizing**, with default ceilings of `4` CPU and `32Gi` memory; both limit types are only increased when a limit is already set because `setFromUnspecified` is `false`. Pod eviction is disabled. CPU requests, memory requests, memory-limit downsizing, ephemeral-storage, and GPU changes remain disabled by this strategy; if in-place resizing cannot apply the change, the policy does not evict the pod. Customers needing higher ceilings can override `selfAutomation.cpuLimitCeiling` and `selfAutomation.memoryLimitCeiling` explicitly.
+
+This strategy is specifically for self-automation of the Kubex Automation Engine. Do not reuse it for other workloads: its narrow enablement can prevent those workloads from receiving their full intended automation behavior. Set `selfAutomation.enabled: false` if you manage the engine policy yourself; the chart still keeps the engine’s pause annotations so unrelated broad policies cannot resize or evict it. An external engine policy must explicitly disable the pause safety check and avoid competing policies whose safety checks re-enable it. You can change the resource names or ceiling with the `selfAutomation` values, but keep the policy’s release-specific scope when targeting only the engine.
+
+Create additional strategy and policy CRs for your own workloads using `kubectl`, GitOps, or another external delivery workflow. This keeps workload-specific configuration independent of the engine’s built-in safety policy.
 
 Before applying a proactive policy, make sure the target workload has a current Kubex recommendation for an in-scope container. Creating the CRs alone does not create a recommendation or immediately resize a workload.
 
