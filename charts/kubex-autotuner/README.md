@@ -17,6 +17,10 @@ Engine self-automation is disabled. Create a namespaced LocalProactivePolicy wit
 workload changes. GPU history rules require exporter telemetry and `kubex_pod_owner`.
 No vLLM workload is created by this chart.
 
+Gateway-free startup mounts an empty `results` file so GlobalConfiguration can
+become ready. This contains no synthetic recommendations. Prometheus-backed
+LocalProactivePolicy analysis is independent of that file.
+
 Set the cluster name once as a chart-level global value:
 
 ```yaml

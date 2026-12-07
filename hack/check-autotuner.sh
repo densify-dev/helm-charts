@@ -26,6 +26,8 @@ for enabled in (True, False):
     assert env['USE_GATEWAY_API'] == 'false' and env['GATEWAY_URL'] == ''
     assert not any(v['name'] == 'densify-config' for v in spec['volumes'])
     assert not any(o['kind'] == 'ProactivePolicy' for o in objects)
+    empty = next(o for o in objects if o['kind'] == 'ConfigMap' and o['metadata']['name'] == 'kubex-autotuner-empty-recommendations')
+    assert empty['data']['recommendations.json'] == '{"results":[]}'
     cm = next(o for o in objects if o['kind'] == 'ConfigMap' and 'prometheus.yml' in o.get('data', {}))
     config = yaml.safe_load(cm['data']['prometheus.yml'])
     for job in config['scrape_configs']:
