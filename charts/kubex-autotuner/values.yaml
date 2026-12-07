@@ -8,6 +8,8 @@ openshift:
 
 gpu-process-exporter:
   enabled: true
+  image:
+    tag: "1.1.6"
   nameOverride: gpu-process-exporter
   prometheusScrape:
     annotate: false
