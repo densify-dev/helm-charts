@@ -4,9 +4,7 @@ All notable changes to the Kubex autotuner UI Helm chart will be documented in t
 
 ## [Unreleased]
 
-### Fixed
-- Allow standalone UI browser login over HTTP, including Service port-forwards, while retaining token authentication and same-host origin checks.
-- Preserve automation reasons and messages when history is unavailable, and expose the history explanation separately in the API and UI.
+## [0.9.2] - 2026-12-07
 
 ### Breaking
 - Live telemetry and replica lifetimes now include only currently verified Pods and container IDs. Deleted Pods and prior container incarnations are excluded even when Prometheus retains their samples; Pod-name matching alone cannot establish UID-backed ownership.
@@ -19,6 +17,8 @@ All notable changes to the Kubex autotuner UI Helm chart will be documented in t
 - Remove the UI's kube-state-metrics requirement. Live aggregate GPU coverage now uses cAdvisor `container_memory_working_set_bytes` presence and runtime container IDs.
 
 ### Fixed
+- Allow standalone UI browser login over HTTP, including Service port-forwards, while retaining token authentication and same-host origin checks.
+- Preserve automation reasons and messages when history is unavailable, and expose the history explanation separately in the API and UI.
 - Share short-lived inventory reads, tolerate missing built-in controller permissions, detect MIG GPU resources and retain workload readiness. Keep CronJob/Rollout policy grouping consistent and explicitly label unavailable policy history. Remove unused controller get permissions.
 - Return a descriptive error for malformed StrimziPodSet pod entries instead of panicking.
 - Limit summary metric batches to discovered workload kinds in each namespace, avoiding unrelated metrics.
