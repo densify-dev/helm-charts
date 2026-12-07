@@ -5,6 +5,7 @@ All notable changes to the Kubex autotuner UI Helm chart will be documented in t
 ## [Unreleased]
 
 ### Fixed
+- Allow standalone UI browser login over HTTP, including Service port-forwards, while retaining token authentication and same-host origin checks.
 - Preserve automation reasons and messages when history is unavailable, and expose the history explanation separately in the API and UI.
 
 ### Breaking
