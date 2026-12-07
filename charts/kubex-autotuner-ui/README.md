@@ -4,7 +4,7 @@ Read-only cluster-wide GPU dashboard. Requires Kubernetes and an existing Promet
 
 ## Install
 
-The default image is `densify/autotuner-ui:0.1.2`, published by release `v0.1.2`. Publish and verify it before installing. The image must support `AUTOTUNER_AUTH_TOKEN_FILE` and `-healthcheck`; older binaries are incompatible. Override `image.tag` to use another compatible release.
+The default image is `densify/autotuner-ui:<appVersion>`. Chart `version` and `appVersion` must match the release tag without its leading `v`. Verify successful image publication, both architecture scans and both SBOMs before installing. The image must support `AUTOTUNER_AUTH_TOKEN_FILE` and `-healthcheck`; older binaries are incompatible. Override `image.tag` to use another compatible release.
 
 **Upgrade warning:** existing proxy installations must set `access.mode=proxy` before upgrading. Otherwise the new default removes their Service and binds the application to loopback.
 
@@ -28,7 +28,7 @@ Important values:
 | Value | Default |
 | --- | --- |
 | image.repository | densify/autotuner-ui |
-| image.tag | Empty, uses Chart appVersion `0.1.2` |
+| image.tag | Empty, uses Chart appVersion |
 | access.mode | port-forward |
 | image.pullPolicy | IfNotPresent |
 | imagePullSecrets | [] |
@@ -49,15 +49,14 @@ Required series and labels, as queried in `internal/live`:
 
 | Source | Required series | Labels used by the UI |
 | --- | --- | --- |
-| Autotuner engine | `kubex_local_proactive_target_gpus`, `kubex_local_proactive_compute_demand_gpus`, `kubex_local_proactive_memory_demand_bytes` | `namespace`, `workload_kind="Deployment"`, `workload_name`, `container`, `usage`, `policy`, `mode`; targets need both `usage="request"` and `usage="limit"`, and demands must match target policy/mode |
+| Autotuner engine | `kubex_local_proactive_target_gpus`, `kubex_local_proactive_compute_demand_gpus`, `kubex_local_proactive_memory_demand_bytes` | `namespace`, `workload_kind`, `workload_name`, `container`, `usage`, `policy`, `mode`; targets need both `usage="request"` and `usage="limit"`, and demands must match target policy/mode |
 | GPU exporter | `kubex_gpu_container_memory_bytes`, `kubex_gpu_container_sm_utilization_percent_seconds_total`, `kubex_gpu_container_requests`, `kubex_gpu_container_limits` | `namespace`, `pod`, `container`, `container_id`; memory series also need `node` and `gpu_uuid` for device joins, and `gpu_model` for model display |
 | GPU device inventory | `kubex_gpu_device_memory_total_bytes` | Matching `node` and `gpu_uuid`; the current join does not copy `gpu_model` from device inventory |
-| Recording rules | `kubex:gpu_sm_fraction:windows1h`, `kubex:gpu_sm_fraction:5m`, `kubex:gpu_memory_bytes:windows1h`, `kubex:gpu_memory_bytes:5m` | `namespace`, `owner_kind="Deployment"`, `owner_name`, `container`, `statistic` |
-| kube-state-metrics | `kube_pod_container_info`, `kube_pod_container_status_running` | Matching `namespace`, `pod`, `container`; info also needs `container_id` |
+| kubelet/cAdvisor | `container_memory_working_set_bytes` | `namespace`, `pod`, `container`, and nonempty `name` containing the raw runtime container ID |
 
-Policy history queries `:windows1h` with `statistic="avg"` or `"max"` according to policy, and falls back to `:5m` with `statistic="max"`. GPU memory joins device capacity on `node,gpu_uuid`; lifecycle queries join the kube-state-metrics series on `namespace,pod,container` and correlate telemetry by `container_id`. Preserve workload labels when scraping rather than replacing them with scrape-target labels, for example with `honor_labels` where appropriate.
+Policy history remains unknown because recording rules do not identify workload UIDs. Telemetry includes only currently verified Pods and container IDs; removed replicas and earlier container incarnations remain gaps. GPU memory joins device capacity on `node,gpu_uuid`. Aggregate coverage maps cAdvisor `name` to GPU exporter `container_id`, using metric presence even when memory is zero. This is scrape-observed membership, not an exact running-container lifecycle log; normal Prometheus staleness and lookback apply. Missing membership or incomplete GPU observations leave gaps. Scrape cAdvisor into the same backend; the UI does not require kube-state-metrics. Preserve workload labels when scraping rather than replacing them with scrape-target labels, for example with `honor_labels` where appropriate.
 
-If selecting the autotuner Prometheus proposed in [helm-charts PR #351](https://github.com/densify-dev/helm-charts/pull/351), that backend requires `kubex-autotuner.enabled=true`. Its availability and compatibility remain unverified. Before using it, verify engine scraping, all series above, exporter support for device memory, preserved workload labels and the exact `kubex:` recording names. Do not assume PR #351 has landed or that `autotuner:` recording rules satisfy these queries. The default endpoint is unchanged; a complete default backend remains outstanding.
+If selecting the autotuner Prometheus proposed in [helm-charts PR #351](https://github.com/densify-dev/helm-charts/pull/351), that backend requires `kubex-autotuner.enabled=true`. Its availability and compatibility remain unverified. Before using it, verify engine scraping, all series above, exporter support for device memory and preserved workload labels. Do not assume PR #351 has landed. The default endpoint is unchanged; a complete default backend remains outstanding.
 
 ## Access modes
 
@@ -69,7 +68,11 @@ ClusterIP does not limit access to the proxy. Enforce backend restrictions with 
 
 The token is mounted read-only at `/var/run/secrets/autotuner-ui/token` with mode `0440` and the existing fsGroup. Only its file path enters the environment. OpenShift support is unverified and deferred; security defaults are unchanged. A file mount alone does not establish DIKI/STIG compliance.
 
-The shared token grants cluster-wide dashboard visibility. RBAC permits only namespace/pod lists, Deployment get/list, ReplicaSet lists, LocalProactivePolicy lists and AutomationStrategy gets. Pod/Deployment reads can expose literal environment values even without Secret access. The pod has no Secret read or write permissions.
+The shared token grants cluster-wide dashboard visibility. RBAC permits namespace/Pod and ReplicaSet lists, supported controller get/list, LocalProactivePolicy lists and AutomationStrategy gets. Controller and Pod reads can expose literal environment values even without Secret access. The pod has no Secret read or write permissions.
+
+Discovery covers Deployment, StatefulSet, DaemonSet, Job, CronJob, Rollout, AnalysisRun, StrimziPodSet and KubeAI Model. GPU containers appear without a policy; CPU-only sidecars do not. Pod ownership resolves to the highest supported controller, with ReplicaSets used only for traversal. GPU templates allow discovery without Pods. Models are always assumed to need GPUs, including at zero replicas; without observations they have no container rows. Other workloads require GPU evidence, so zero-Pod AnalysisRuns may be absent. Standalone Pods and unsupported controllers are excluded. Missing optional CRDs are allowed, but permission errors are reported.
+
+Discovery does not establish policy eligibility or recommendations. StrimziPodSet requires explicit policy scope selection. When supported child controllers merge into a higher owner, policy and recommendation identity can be ambiguous; these fields remain unknown rather than assuming the display owner is the policy owner. Recorded owner identity does not prove historical membership.
 
 ## Tokens, upgrades and GitOps
 
@@ -101,7 +104,9 @@ Switching managed/external Secret modes does not erase Helm release history. His
 
 ## Release ordering and verification
 
-Image publication uses version tags, while the main pipeline syncs only this chart directory to GitHub. Release `v0.1.2` publishes image tag `0.1.2`, the chart default. Publish and verify that image before deploying the chart.
+Follow the [source release sequence](../../README.md#kubernetes-deployment-and-releases): prepare matching metadata on a release branch, review and merge the source PR, then tag the merged commit with that exact version. Main independently opens a scoped helm-charts PR. Merge that downstream PR only after the matching image publication, both Trivy scans and both SBOMs succeed. Recheck its default image against the successful release whenever PR contents change. Then verify downstream Pages/GHCR publication and OCI signing/verification, and test a fresh installation.
+
+Beta and final tags require separately matching chart metadata. Build metadata is unsupported. Publication pushes images before scanning, so failure can leave a public image. Use a new version for fixes; never recreate final Git tags or overwrite published image tags. The scripts do not enforce tag immutability.
 
 On a disposable cluster, verify distroless exec probes, nonroot reads of both managed and external token files, browser login/reload/protected reads/logout over port-forward, unauthenticated rejection, blocked Pod-IP access, HTTPS proxy authentication and rotation after every replica restarts. Frontend fetch mocks do not establish cookie behavior.
 
