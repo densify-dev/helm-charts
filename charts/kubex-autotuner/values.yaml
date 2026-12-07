@@ -18,6 +18,8 @@ gpu-process-exporter:
 kubex-autotuner-ui:
   enabled: true
   fullnameOverride: kubex-autotuner-ui
+  access:
+    mode: proxy
   prometheus:
     url: http://kubex-autotuner-prometheus-server
 

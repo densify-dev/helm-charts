@@ -10,7 +10,7 @@ chmod 700 "$tmp"
 for enabled in true false; do
   helm template check "$chart" -n kubex --set global.clusterName=test --set kubex-automation-engine.crdCheck.skip=true --set kubex-autotuner-ui.enabled="$enabled" > "$tmp/$enabled.yaml"
 done
-helm template kubex-autotuner "$chart" -n kubex --set global.clusterName=test --set kubex-automation-engine.crdCheck.skip=true --set kubex-autotuner-ui.access.mode=proxy > "$tmp/ui-names.yaml"
+helm template kubex-autotuner "$chart" -n kubex --set global.clusterName=test --set kubex-automation-engine.crdCheck.skip=true > "$tmp/ui-names.yaml"
 python - "$tmp" <<'PY'
 import pathlib, sys, yaml
 p = pathlib.Path(sys.argv[1])
@@ -45,12 +45,15 @@ ui = {o['kind']: o for o in objects if o['metadata'].get('labels', {}).get('app.
 for kind in ('Deployment', 'Service', 'ServiceAccount'):
     assert ui[kind]['metadata']['name'] == 'kubex-autotuner-ui'
 assert ui['Secret']['metadata']['name'] == 'kubex-autotuner-ui-auth'
+assert ui['Service']['spec']['type'] == 'ClusterIP'
 for o in ui.values():
     assert 'kubex-autotuner-kubex-autotuner-ui' not in o['metadata']['name']
 assert ui['ClusterRole']['metadata']['name'].startswith('kubex-autotuner-ui-')
 assert ui['ClusterRoleBinding']['roleRef']['name'] == ui['ClusterRole']['metadata']['name']
 assert ui['ClusterRoleBinding']['subjects'][0]['name'] == ui['ServiceAccount']['metadata']['name']
 spec = ui['Deployment']['spec']['template']['spec']
+args = spec['containers'][0]['args']
+assert args[args.index('-listen') + 1] == ':8080'
 assert spec['serviceAccountName'] == ui['ServiceAccount']['metadata']['name']
 assert next(v for v in spec['volumes'] if v['name'] == 'auth-token')['secret']['secretName'] == ui['Secret']['metadata']['name']
 assert ui['Service']['spec']['selector'] == ui['Deployment']['spec']['selector']['matchLabels']
