@@ -37,9 +37,17 @@ helm upgrade --install kubex-crds kubex/kubex-crds \
   --create-namespace
 ```
 
-For hybrid deployments use `kubex-automation-stack` with
-`values-autotuner-hybrid.yaml`; do not install both charts as independent
-owners of the exporter and engine.
+For stack integration, install `kubex-automation-stack` with your customer
+values, a stack sizing overlay, and `--set kubex-autotuner.enabled=true`.
+This installs this chart's Prometheus and UI only. The stack disables the
+nested engine and exporter and keeps its own components, independently
+controlled by `kubex-automation-engine.enabled` and `gpu-process-exporter.enabled`.
+Do not install both charts as independent owners of the exporter and engine.
+See [stack installation instructions](../kubex-automation-stack/README.md).
+
+Stack Prometheus overrides use `kubex-autotuner.autotuner-prometheus.*`, replacing
+the stack's old `autotuner-prometheus.*` paths. Standalone paths remain
+`autotuner-prometheus.*`; standalone defaults and behavior are unchanged.
 
 2. Install the standalone chart with one sizing overlay:
 

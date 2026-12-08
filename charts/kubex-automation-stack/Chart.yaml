@@ -25,10 +25,9 @@ dependencies:
     version: "29.37.2"
     repository: https://prometheus-community.github.io/helm-charts
     condition: stack.prometheus.deploy
-  - name: prometheus
-    alias: autotuner-prometheus
-    version: "29.37.2"
-    repository: https://prometheus-community.github.io/helm-charts
+  - name: kubex-autotuner
+    version: "0.1.0"
+    repository: file://../kubex-autotuner
     condition: kubex-autotuner.enabled
   - name: beyla
     version: "1.16.19"

@@ -2,6 +2,12 @@
 
 All notable changes to the kubex-automation-stack chart will be documented in this file.
 
+## Unreleased
+
+- Install `kubex-autotuner` as a dependency instead of duplicating its Prometheus configuration. The existing `kubex-autotuner.enabled` flag now installs Prometheus and UI, still disabled by default.
+- Move stack Prometheus overrides to `kubex-autotuner.autotuner-prometheus.*`, including sizing and OpenShift settings. Standalone paths are unchanged.
+- Keep the engine and exporter stack-owned and independently controlled; disable their nested Autotuner copies. Enterprise Prometheus is unchanged.
+
 ## [1.1.45] - 2026-11-26
 
 ### Changed

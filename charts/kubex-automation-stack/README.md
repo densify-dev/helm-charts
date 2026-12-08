@@ -151,14 +151,28 @@ The following table lists configuration parameters in `values-edit.yaml`.
 | `node-labeler.enabled`                                                           |                    | Enable optional node-labeler subchart to add Kubex Node Group labels to nodes; useful when nodes lack standard cloud provider node pool/group labels (default: `false`) |
 | `kubex-connector.enabled`                                                        |                    | Enable connector subchart (default: `true`) |
 | `kubex-ai-cdi.enabled`                                                           |                    | Enable kubex-ai-cdi subchart (default: `true`) |
-| `kubex-autotuner.enabled`                                                        |                    | Enable the secondary Prometheus used by the Autotuner (default: `false`) |
+| `kubex-autotuner.enabled`                                                        |                    | Install Autotuner Prometheus and UI (default: `false`) |
 | `kubex-automation-engine.enabled`                                                |                    | Enable local optimization and the automation engine (default: `false`) |
 | `kubex-automation-engine.kubex.clusterNameFrom`                                  |                    | Defaults to `configMapKeyRef` on `kubex-stack-runtime/kubex_cluster_name` |
 | `kubex-automation-engine.gateway.configSecretName`                               |                    | Defaults to `densify-api-secret` created by the stack |
 | `kubex-connector.heartbeatSeconds`                                               |                    | Connector heartbeat interval in seconds |
 | `kubex-connector.requestTimeoutSeconds`                                          |                    | Connector request timeout in seconds |
 
-The connector, CDI, forwarder, and Enterprise Prometheus are controlled by their component-specific values. Set `kubex-autotuner.enabled=true` to enable the secondary Prometheus used by the Autotuner. The stack does not install the Autotuner chart, automation engine, or GPU exporter through this flag. Component resources are selected by the `values-xsmall.yaml`, `values-small.yaml`, `values-medium.yaml`, and `values-large.yaml` overlays.
+The connector, CDI, forwarder, and Enterprise Prometheus are controlled by their component-specific values. Set `kubex-autotuner.enabled=true` to install the Autotuner chart's dedicated Prometheus and UI. Its nested engine and exporter are disabled. The stack owns the engine and GPU exporter, independently controlled by `kubex-automation-engine.enabled` and `gpu-process-exporter.enabled`. Component resources are selected by the `values-xsmall.yaml`, `values-small.yaml`, `values-medium.yaml`, and `values-large.yaml` overlays.
+
+When upgrading, move stack overrides from `autotuner-prometheus.*` to `kubex-autotuner.autotuner-prometheus.*`. Standalone Autotuner override paths are unchanged. For example:
+
+```yaml
+kubex-autotuner:
+  enabled: true
+  autotuner-prometheus:
+    server:
+      retention: 15d
+      persistentVolume:
+        size: 50Gi
+```
+
+The dedicated Prometheus inherits its recording rules and scrape configuration from Autotuner. Its resource names, Deployment and Service selectors, and PVC references are unchanged, so this dependency move requires no resource replacement in rendered manifests. Keep the same Helm release and namespace and migrate existing overrides before upgrading. Render checks do not prove live upgrade safety; back up stored metrics and verify PVC reuse during rollout. The OpenShift overlay clears fixed UID/GID settings for nested Prometheus and UI and still disables Enterprise Prometheus.
 
 For the full stack RBAC shape and defaults, refer to `charts/kubex-automation-stack/values.yaml`.
 
@@ -213,7 +227,7 @@ helm install --create-namespace -n kubex \
   kubex kubex/kubex-automation-stack
 ```
 
-To enable the secondary Prometheus for the Autotuner:
+To install Autotuner Prometheus and UI, using the stack-owned exporter and optional engine:
 
 ```shell
 helm install --create-namespace -n kubex \

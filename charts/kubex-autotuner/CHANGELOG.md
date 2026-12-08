@@ -4,6 +4,8 @@ All notable changes to the kubex-autotuner chart will be documented in this file
 
 ## Unreleased
 
+- Supply Prometheus and UI to the automation stack with nested engine and exporter disabled there. Standalone defaults and override paths are unchanged.
+
 - Disable kube-state-metrics and remove its scrape job; use UI 0.9.3.
 
 - Bundle the PR #374 UI chart with authenticated port-forward defaults and shared Prometheus.
