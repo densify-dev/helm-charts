@@ -4,6 +4,9 @@ All notable changes to the Kubex autotuner UI Helm chart will be documented in t
 
 ## [Unreleased]
 
+### Changed
+- Remove the cAdvisor prerequisite. Aggregate GPU coverage now uses `kubex_gpu_container_requests` presence, including zero requests; containers omitted from requests cannot be detected.
+
 ## [0.9.4] - 2026-12-08
 
 ### Fixed
