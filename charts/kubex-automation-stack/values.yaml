@@ -32,8 +32,14 @@ gpu-process-exporter:
   enabled: true
 
 kubex-autotuner:
-  # -- Enable the secondary Prometheus used by the Autotuner
   enabled: false
+  # the following two flags should stay false, even if the autotuner itself is enabled
+  # (provided that the stack sets gpu-process-exporter.enabled and
+  # kubex-automation-engine.enabled to true)
+  gpu-process-exporter:
+    enabled: false
+  kubex-automation-engine:
+    enabled: false
 
 node-labeler:
   enabled: false
@@ -68,157 +74,6 @@ kubex-ai-cdi:
     name: kubex-ai-cdi-sa
   rbac:
     enabled: true
-
-autotuner-prometheus:
-  appScrapeConfigs:
-    vllm:
-      podLabels:
-        app.kubernetes.io/name: vllm
-      containerPortName: http
-  alertmanager:
-    enabled: false
-  prometheus-pushgateway:
-    enabled: false
-  kube-state-metrics:
-    enabled: false
-  prometheus-node-exporter:
-    enabled: false
-  server:
-    fullnameOverride: kubex-autotuner-prometheus-server
-    retention: 336h
-    persistentVolume:
-      enabled: true
-      size: 8Gi
-    resources:
-      requests:
-        cpu: 250m
-        memory: 512Mi
-      limits:
-        memory: 1Gi
-    service:
-      type: ClusterIP
-    global:
-      scrape_interval: 20s
-      scrape_timeout: 10s
-  extraScrapeConfigs: |
-    {{ include "kubex-automation-stack.vllmScrapeConfig" . }}
-  serverFiles:
-    recording_rules.yml:
-      groups:
-        - name: kubex-gpu-container.rules
-          interval: 20s
-          rules:
-            - record: kubex_gpu_container_sm_utilization_percent
-              expr: rate(kubex_gpu_container_sm_utilization_percent_seconds_total[1m])
-        - name: kubex-gpu-5m
-          interval: 20s
-          rules:
-            - record: autotuner:gpu_sm_fraction:5m
-              expr: avg_over_time(kubex_gpu_container_sm_utilization_percent[5m]) / 100
-            - record: autotuner:gpu_memory_bytes:5m
-              expr: max_over_time(kubex_gpu_container_memory_used_bytes[5m])
-        - name: kubex-gpu-1h
-          interval: 20s
-          rules:
-            - record: autotuner:gpu_sm_fraction:1h
-              expr: avg_over_time(kubex_gpu_container_sm_utilization_percent[1h]) / 100
-            - record: autotuner:gpu_memory_bytes:1h
-              expr: max_over_time(kubex_gpu_container_memory_used_bytes[1h])
-        - name: kubex-vllm-5m
-          interval: 5m
-          rules:
-            - record: kubex:replica_vllm_kv_cache_usage:5m
-              expr: |
-                max by (namespace, pod, container, num_gpu_blocks) (
-                  max_over_time(vllm:kv_cache_usage_perc[5m])
-                  * on (namespace, pod) group_left (num_gpu_blocks)
-                    max by (namespace, pod, num_gpu_blocks) (vllm:cache_config_info)
-                  * on (namespace, pod) group_left (container)
-                    (max by (namespace, pod, container) (max_over_time(kubex_gpu_container_memory_total_bytes[5m])) * 0 + 1)
-                )
-            - record: kubex:vllm_kv_cache_usage:5m
-              labels:
-                statistic: max
-              expr: |
-                max by (namespace, owner_kind, owner_name, container, num_gpu_blocks) (
-                  kubex:replica_vllm_kv_cache_usage:5m
-                  * on (namespace, pod) group_left (owner_kind, owner_name)
-                    max by (namespace, pod, owner_kind, owner_name) (kubex_pod_owner)
-                )
-            - record: kubex:vllm_kv_cache_usage:5m
-              labels:
-                statistic: avg
-              expr: |
-                avg by (namespace, owner_kind, owner_name, container, num_gpu_blocks) (
-                  kubex:replica_vllm_kv_cache_usage:5m
-                  * on (namespace, pod) group_left (owner_kind, owner_name)
-                    max by (namespace, pod, owner_kind, owner_name) (kubex_pod_owner)
-                )
-            - record: kubex:vllm_preemptions:5m
-              labels:
-                statistic: sum
-              expr: |
-                sum by (namespace, owner_kind, owner_name, container, num_gpu_blocks) (
-                  increase(vllm:num_preemptions_total[5m20s])
-                  * on (namespace, pod) group_left (num_gpu_blocks)
-                    max by (namespace, pod, num_gpu_blocks) (vllm:cache_config_info)
-                  * on (namespace, pod) group_left (container)
-                    (max by (namespace, pod, container) (max_over_time(kubex_gpu_container_memory_total_bytes[5m])) * 0 + 1)
-                  * on (namespace, pod) group_left (owner_kind, owner_name)
-                    max by (namespace, pod, owner_kind, owner_name) (kubex_pod_owner)
-                )
-            - record: kubex:vllm_cache_config:5m
-              expr: |
-                max by (namespace, owner_kind, owner_name, container,
-                        num_gpu_blocks, block_size, gpu_memory_utilization, kv_cache_memory_bytes) (
-                  max by (namespace, pod, container) (max_over_time(kubex_gpu_container_memory_total_bytes[5m]))
-                  * on (namespace, pod) group_left (num_gpu_blocks, block_size, gpu_memory_utilization, kv_cache_memory_bytes)
-                    max by (namespace, pod, num_gpu_blocks, block_size, gpu_memory_utilization, kv_cache_memory_bytes) (
-                      vllm:cache_config_info
-                    )
-                  * on (namespace, pod) group_left (owner_kind, owner_name)
-                    max by (namespace, pod, owner_kind, owner_name) (kubex_pod_owner)
-                )
-        - name: kubex-vllm-1h
-          interval: 1h
-          rules:
-            - record: kubex:vllm_kv_cache_usage:1h
-              labels:
-                statistic: avg
-              expr: avg_over_time(kubex:vllm_kv_cache_usage:5m{statistic="avg"}[1h] offset 5m)
-            - record: kubex:vllm_kv_cache_usage:1h
-              labels:
-                statistic: max
-              expr: max_over_time(kubex:vllm_kv_cache_usage:5m{statistic="max"}[1h] offset 5m)
-            - record: kubex:vllm_kv_cache_usage:windows1h
-              expr: count_over_time(kubex:vllm_kv_cache_usage:5m[1h] offset 5m)
-    prometheus.yml:
-      rule_files:
-        - /etc/config/recording_rules.yml
-        - /etc/config/alerting_rules.yml
-        - /etc/config/rules
-        - /etc/config/alerts
-      scrape_configs:
-        - job_name: gpu-process-exporter
-          kubernetes_sd_configs:
-            - role: endpoints
-          relabel_configs:
-            - source_labels: [__meta_kubernetes_service_name]
-              action: keep
-              regex: gpu-process-exporter
-            - source_labels: [__meta_kubernetes_namespace]
-              target_label: namespace
-            - source_labels: [__meta_kubernetes_pod_name]
-              target_label: pod
-        - job_name: kubex-automation-engine
-          kubernetes_sd_configs:
-            - role: endpoints
-          relabel_configs:
-            - source_labels: [__meta_kubernetes_service_name]
-              action: keep
-              regex: .*automation-engine.*metrics-service
-            - source_labels: [__meta_kubernetes_namespace]
-              target_label: namespace
 
 #################################################################
 # Kubex Automation Engine
@@ -440,7 +295,7 @@ prometheus:
           target_label: node
       metric_relabel_configs:
         - source_labels: [__name__]
-          regex: '^survey_info|(DCGM_FI_(DEV_(FB_(FREE|USED)|GPU_UTIL|POWER_USAGE)|PROF_(DRAM_ACTIVE|GR_ENGINE_ACTIVE|PIPE_TENSOR_ACTIVE))|kubex_gpu_container_.*|ephemeral_storage_(node_(available|capacity)|container_((rootfs|logs)_used_bytes|volume_usage))|kube_(cronjob_(created|info|labels|next_schedule_time|status_(active|last_schedule_time))|daemonset_(created|labels|status_number_available)|deployment_(created|labels|metadata_generation|spec_strategy_rollingupdate_max_(surge|unavailable))|horizontalpodautoscaler_(info|labels|spec_(max_replicas|min_replicas|target_metric)|status_(condition|current_replicas|target_metric))|job_(created|info|labels|owner|spec_(completions|parallelism)|status_(active|completion_time|start_time))|namespace_(annotations|labels)|node_(info|labels|role|spec_taint|status_(allocatable|capacity))|pod_((init_)?container_(info|resource_(limits|requests)|status_(last_terminated_(exitcode|timestamp)|restarts_total|terminated(?:_reason)?))|created|info|labels|owner|status_(phase|qos_class))|replicaset_(created|labels|owner|spec_replicas)|replicationcontroller_(created|owner|spec_replicas)|resourcequota(?:_created)?|statefulset_(created|labels|replicas))|node_(cpu_(core_throttles_total|seconds_total)|disk_(read_bytes_total|reads_completed_total|writes_completed_total|written_bytes_total)|memory_(Buffers_bytes|Cached_bytes|MemFree_bytes|MemTotal_bytes|SReclaimable_bytes)|network_(receive_(bytes_total|packets_total)|speed_bytes|transmit_(bytes_total|packets_total))|vmstat_oom_kill)|openshift_(clusterresourcequota_(created|labels|namespace_usage|selector|usage)|deploymentconfig_(created|labels|metadata_generation|spec_strategy_rollingupdate_max_(surge|unavailable))))$'
+          regex: '^survey_info|(DCGM_FI_(DEV_(FB_(FREE|USED)|GPU_UTIL|POWER_USAGE)|PROF_(DRAM_ACTIVE|GR_ENGINE_ACTIVE|PIPE_TENSOR_ACTIVE))|kubex_gpu_.*|ephemeral_storage_(node_(available|capacity)|container_((rootfs|logs)_used_bytes|volume_usage))|kube_(cronjob_(created|info|labels|next_schedule_time|status_(active|last_schedule_time))|daemonset_(created|labels|status_number_available)|deployment_(created|labels|metadata_generation|spec_strategy_rollingupdate_max_(surge|unavailable))|horizontalpodautoscaler_(info|labels|spec_(max_replicas|min_replicas|target_metric)|status_(condition|current_replicas|target_metric))|job_(created|info|labels|owner|spec_(completions|parallelism)|status_(active|completion_time|start_time))|namespace_(annotations|labels)|node_(info|labels|role|spec_taint|status_(allocatable|capacity))|pod_((init_)?container_(info|resource_(limits|requests)|status_(last_terminated_(exitcode|timestamp)|restarts_total|terminated(?:_reason)?))|created|info|labels|owner|status_(phase|qos_class))|replicaset_(created|labels|owner|spec_replicas)|replicationcontroller_(created|owner|spec_replicas)|resourcequota(?:_created)?|statefulset_(created|labels|replicas))|node_(cpu_(core_throttles_total|seconds_total)|disk_(read_bytes_total|reads_completed_total|writes_completed_total|written_bytes_total)|memory_(Buffers_bytes|Cached_bytes|MemFree_bytes|MemTotal_bytes|SReclaimable_bytes)|network_(receive_(bytes_total|packets_total)|speed_bytes|transmit_(bytes_total|packets_total))|vmstat_oom_kill)|openshift_(clusterresourcequota_(created|labels|namespace_usage|selector|usage)|deploymentconfig_(created|labels|metadata_generation|spec_strategy_rollingupdate_max_(surge|unavailable))))$'
           action: keep
     kubernetes-service-endpoints-slow:
       enabled: false

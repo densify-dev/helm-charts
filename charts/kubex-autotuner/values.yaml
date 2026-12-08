@@ -70,7 +70,6 @@ autotuner-prometheus:
     enabled: false
   kube-state-metrics:
     enabled: false
-    prometheusScrape: false
   prometheus-node-exporter:
     enabled: false
   server:
@@ -93,9 +92,48 @@ autotuner-prometheus:
   extraScrapeConfigs: |
     {{ include "kubex-autotuner.vllmScrapeConfig" . }}
   scrapeConfigs:
-    kubernetes-service-endpoints:
+    prometheus:
       enabled: false
+    kubernetes-api-servers:
+      enabled: false
+    kubernetes-nodes:
+      enabled: false
+    kubernetes-nodes-cadvisor:
+      enabled: false
+    kubernetes-service-endpoints:
+      enabled: true
+      honor_labels: true
+      kubernetes_sd_configs:
+        - role: endpointslice
+      relabel_configs:
+        # Service labels are stable across autotuner and stack release names.
+        # Selecting the EndpointSlice port also excludes inferred pod ports and gateway metrics.
+        - source_labels: [__meta_kubernetes_service_label_app_kubernetes_io_name, __meta_kubernetes_endpointslice_port_name]
+          action: keep
+          regex: '(gpu-process-exporter|automation-engine|kubex-automation-engine);metrics'
+        - source_labels: [__meta_kubernetes_service_annotation_prometheus_io_scheme]
+          target_label: __scheme__
+          regex: (https?)
+        - source_labels: [__meta_kubernetes_service_annotation_prometheus_io_path]
+          target_label: __metrics_path__
+          regex: (.+)
+        - source_labels: [__meta_kubernetes_namespace]
+          target_label: namespace
+        - source_labels: [__meta_kubernetes_pod_name]
+          target_label: pod
+        - source_labels: [__meta_kubernetes_service_name]
+          target_label: service
+        - source_labels: [__meta_kubernetes_pod_node_name]
+          target_label: node
+      metric_relabel_configs:
+        - source_labels: [__name__]
+          action: keep
+          regex: 'kubex_gpu_.*|kubex_pod_owner'
     kubernetes-service-endpoints-slow:
+      enabled: false
+    prometheus-pushgateway:
+      enabled: false
+    kubernetes-services:
       enabled: false
     kubernetes-pods:
       enabled: false
@@ -109,83 +147,191 @@ autotuner-prometheus:
           rules:
             - record: kubex_gpu_container_sm_utilization_percent
               expr: rate(kubex_gpu_container_sm_utilization_percent_seconds_total[1m])
+
+            # Sum devices at the same evaluation before calculating window statistics.
+            - record: kubex:container_gpu_memory_bytes
+              expr: |
+                sum by (namespace, pod, container, container_id, gpu_model, gpu_allocation_type) (
+                  kubex_gpu_container_memory_bytes{container_id!=""}
+                )
+
+            # Retain deleted pods' recent owners, deduplicate scrape sources, and reject conflicting owners.
+            - record: kubex:pod_owner:recent
+              expr: |
+                max by (namespace, pod, owner_kind, owner_name) (
+                  max_over_time(kubex_pod_owner[5m20s]) == 1
+                )
+                unless on (namespace, pod)
+                  (
+                    count by (namespace, pod) (
+                      max by (namespace, pod, owner_kind, owner_name) (
+                        max_over_time(kubex_pod_owner[5m20s]) == 1
+                      )
+                    ) > 1
+                  )
+
+            # Record the physical GPU size while a container is observed on that device.
+            - record: kubex:container_gpu_device_memory_total_bytes
+              expr: |
+                group by (namespace, pod, container, gpu_model, gpu_allocation_type, node, gpu_uuid) (
+                  kubex_gpu_container_memory_bytes{container_id!=""}
+                )
+                * on (node, gpu_uuid) group_left
+                  min by (node, gpu_uuid) (kubex_gpu_device_memory_total_bytes > 0)
+
         - name: kubex-gpu-5m
           interval: 5m
           rules:
+            - record: kubex:replica_gpu_sm_fraction:5m
+              expr: |
+                sum by (namespace, pod, container, gpu_model, gpu_allocation_type) (
+                  increase(kubex_gpu_container_sm_utilization_percent_seconds_total{container_id!=""}[5m20s])
+                ) / (100 * 320)
+
+            - record: kubex:incarnation_gpu_memory_bytes:5m
+              expr: |
+                avg_over_time(kubex:container_gpu_memory_bytes[5m])
+
+            - record: kubex:incarnation_gpu_memory_scrapes:5m
+              expr: |
+                count_over_time(kubex:container_gpu_memory_bytes[5m])
+
+            # Weight incarnations by observed 20-second totals, not individual device sample counts.
+            - record: kubex:replica_gpu_memory_bytes:5m
+              expr: |
+                sum by (namespace, pod, container, gpu_model, gpu_allocation_type) (
+                  kubex:incarnation_gpu_memory_bytes:5m
+                  * kubex:incarnation_gpu_memory_scrapes:5m
+                )
+                / sum by (namespace, pod, container, gpu_model, gpu_allocation_type) (
+                  kubex:incarnation_gpu_memory_scrapes:5m
+                )
+
             - record: kubex:gpu_sm_fraction:5m
-              labels:
-                statistic: avg
-              expr: avg by (namespace, owner_kind, owner_name, container) ((rate(kubex_gpu_container_sm_utilization_percent_seconds_total[5m]) / 100) * on (namespace, pod) group_left (owner_kind, owner_name) max by (namespace, pod, owner_kind, owner_name) (kubex_pod_owner))
+              labels: {statistic: avg}
+              expr: |
+                avg by (namespace, owner_kind, owner_name, container, gpu_model, gpu_allocation_type) (
+                  kubex:replica_gpu_sm_fraction:5m
+                  * on (namespace, pod) group_left (owner_kind, owner_name)
+                    kubex:pod_owner:recent
+                )
+
             - record: kubex:gpu_sm_fraction:5m
-              labels:
-                statistic: max
-              expr: max by (namespace, owner_kind, owner_name, container) ((rate(kubex_gpu_container_sm_utilization_percent_seconds_total[5m]) / 100) * on (namespace, pod) group_left (owner_kind, owner_name) max by (namespace, pod, owner_kind, owner_name) (kubex_pod_owner))
+              labels: {statistic: max}
+              expr: |
+                max by (namespace, owner_kind, owner_name, container, gpu_model, gpu_allocation_type) (
+                  kubex:replica_gpu_sm_fraction:5m
+                  * on (namespace, pod) group_left (owner_kind, owner_name)
+                    kubex:pod_owner:recent
+                )
+
             - record: kubex:gpu_memory_bytes:5m
-              labels:
-                statistic: avg
-              expr: avg by (namespace, owner_kind, owner_name, container) ((max_over_time(kubex_gpu_container_memory_bytes[5m])) * on (namespace, pod) group_left (owner_kind, owner_name) max by (namespace, pod, owner_kind, owner_name) (kubex_pod_owner))
+              labels: {statistic: avg}
+              expr: |
+                avg by (namespace, owner_kind, owner_name, container, gpu_model, gpu_allocation_type) (
+                  kubex:replica_gpu_memory_bytes:5m
+                  * on (namespace, pod) group_left (owner_kind, owner_name)
+                    kubex:pod_owner:recent
+                )
+
             - record: kubex:gpu_memory_bytes:5m
-              labels:
-                statistic: max
-              expr: max by (namespace, owner_kind, owner_name, container) ((max_over_time(kubex_gpu_container_memory_bytes[5m])) * on (namespace, pod) group_left (owner_kind, owner_name) max by (namespace, pod, owner_kind, owner_name) (kubex_pod_owner))
+              labels: {statistic: max}
+              expr: |
+                max by (namespace, owner_kind, owner_name, container, gpu_model, gpu_allocation_type) (
+                  max by (namespace, pod, container, gpu_model, gpu_allocation_type) (
+                    max_over_time(kubex:container_gpu_memory_bytes[5m])
+                  )
+                  * on (namespace, pod) group_left (owner_kind, owner_name)
+                    kubex:pod_owner:recent
+                )
+
+            # Population spread across replicas' window averages, not across GPUs or time.
+            - record: kubex:gpu_sm_fraction:5m
+              labels: {statistic: stddev}
+              expr: |
+                stddev by (namespace, owner_kind, owner_name, container, gpu_model, gpu_allocation_type) (
+                  kubex:replica_gpu_sm_fraction:5m
+                  * on (namespace, pod) group_left (owner_kind, owner_name)
+                    kubex:pod_owner:recent
+                )
+
+            - record: kubex:gpu_sm_fraction:5m
+              labels: {statistic: stdvar}
+              expr: |
+                stdvar by (namespace, owner_kind, owner_name, container, gpu_model, gpu_allocation_type) (
+                  kubex:replica_gpu_sm_fraction:5m
+                  * on (namespace, pod) group_left (owner_kind, owner_name)
+                    kubex:pod_owner:recent
+                )
+
+            - record: kubex:gpu_memory_bytes:5m
+              labels: {statistic: stddev}
+              expr: |
+                stddev by (namespace, owner_kind, owner_name, container, gpu_model, gpu_allocation_type) (
+                  kubex:replica_gpu_memory_bytes:5m
+                  * on (namespace, pod) group_left (owner_kind, owner_name)
+                    kubex:pod_owner:recent
+                )
+
+            - record: kubex:gpu_memory_bytes:5m
+              labels: {statistic: stdvar}
+              expr: |
+                stdvar by (namespace, owner_kind, owner_name, container, gpu_model, gpu_allocation_type) (
+                  kubex:replica_gpu_memory_bytes:5m
+                  * on (namespace, pod) group_left (owner_kind, owner_name)
+                    kubex:pod_owner:recent
+                )
+
             - record: kubex:gpu_memory_total_bytes:5m
-              expr: min by (namespace, owner_kind, owner_name, container) ((max by (namespace, pod, container, node, gpu_uuid) (kubex_gpu_container_memory_bytes) * 0 + on (node, gpu_uuid) group_left max by (node, gpu_uuid) (kubex_gpu_device_memory_total_bytes)) * on (namespace, pod) group_left (owner_kind, owner_name) max by (namespace, pod, owner_kind, owner_name) (kubex_pod_owner))
+              expr: |
+                min by (namespace, owner_kind, owner_name, container, gpu_model, gpu_allocation_type) (
+                  min_over_time(kubex:container_gpu_device_memory_total_bytes[5m])
+                  * on (namespace, pod) group_left (owner_kind, owner_name)
+                    kubex:pod_owner:recent
+                )
+
         - name: kubex-gpu-1h
           interval: 1h
           rules:
             - record: kubex:gpu_sm_fraction:1h
-              labels:
-                statistic: avg
+              labels: {statistic: avg}
               expr: avg_over_time(kubex:gpu_sm_fraction:5m{statistic="avg"}[1h] offset 5m)
-            - record: kubex:gpu_sm_fraction:windows1h
-              labels:
-                statistic: avg
-              expr: count_over_time(kubex:gpu_sm_fraction:5m{statistic="avg"}[1h] offset 5m)
             - record: kubex:gpu_sm_fraction:1h
-              labels:
-                statistic: max
+              labels: {statistic: max}
               expr: max_over_time(kubex:gpu_sm_fraction:5m{statistic="max"}[1h] offset 5m)
-            - record: kubex:gpu_sm_fraction:windows1h
-              labels:
-                statistic: max
-              expr: count_over_time(kubex:gpu_sm_fraction:5m{statistic="max"}[1h] offset 5m)
             - record: kubex:gpu_memory_bytes:1h
-              labels:
-                statistic: avg
+              labels: {statistic: avg}
               expr: avg_over_time(kubex:gpu_memory_bytes:5m{statistic="avg"}[1h] offset 5m)
-            - record: kubex:gpu_memory_bytes:windows1h
-              labels:
-                statistic: avg
-              expr: count_over_time(kubex:gpu_memory_bytes:5m{statistic="avg"}[1h] offset 5m)
             - record: kubex:gpu_memory_bytes:1h
-              labels:
-                statistic: max
+              labels: {statistic: max}
               expr: max_over_time(kubex:gpu_memory_bytes:5m{statistic="max"}[1h] offset 5m)
+            - record: kubex:gpu_sm_fraction:windows1h
+              expr: count_over_time(kubex:gpu_sm_fraction:5m{statistic=~"avg|max"}[1h] offset 5m)
             - record: kubex:gpu_memory_bytes:windows1h
-              labels:
-                statistic: max
-              expr: count_over_time(kubex:gpu_memory_bytes:5m{statistic="max"}[1h] offset 5m)
+              expr: count_over_time(kubex:gpu_memory_bytes:5m{statistic=~"avg|max"}[1h] offset 5m)
             - record: kubex:gpu_memory_total_bytes:1h
               expr: min_over_time(kubex:gpu_memory_total_bytes:5m[1h] offset 5m)
+
         - name: kubex-vllm-5m
           interval: 5m
           rules:
-            # Each replica's 5-minute peak occupancy, with the container from the exporter and the cache size from vLLM.
-            # Each side of a group_left join has one row per pod, or the whole rule would fail on one ambiguous pod.
+            # Keep cache sizes available for counters from containers that stopped within the window.
+            - record: kubex:vllm_incarnation_cache_size:5m
+              expr: |
+                group by (namespace, pod, container, container_id, num_gpu_blocks) (
+                  present_over_time(vllm:cache_config_info{container_id!="",num_gpu_blocks!=""}[5m20s])
+                )
+
+            # Take the peak per replica and cache size, even if the container restarted within the window.
             - record: kubex:replica_vllm_kv_cache_usage:5m
               expr: |
                 max by (namespace, pod, container, num_gpu_blocks) (
-                  max_over_time(vllm:kv_cache_usage_perc[5m])
-                  * on (namespace, pod) group_left (num_gpu_blocks)
+                  max_over_time(vllm:kv_cache_usage_perc{container_id!=""}[5m])
+                  * on (namespace, pod, container, container_id) group_left (num_gpu_blocks)
                     (
-                      max by (namespace, pod, num_gpu_blocks) (vllm:cache_config_info)
-                      unless on (namespace, pod) (count by (namespace, pod) (vllm:cache_config_info) > 1)
-                    )
-                  * on (namespace, pod) group_left (container)
-                    (
-                      max by (namespace, pod, container) (max_over_time(kubex_gpu_container_memory_total_bytes[5m])) * 0 + 1
-                      unless on (namespace, pod)
-                        (count by (namespace, pod) (max by (namespace, pod, container) (kubex_gpu_container_memory_total_bytes)) > 1)
+                      kubex:vllm_incarnation_cache_size:5m
+                      unless on (namespace, pod, container, container_id)
+                        (count by (namespace, pod, container, container_id) (kubex:vllm_incarnation_cache_size:5m) > 1)
                     )
                 )
 
@@ -197,7 +343,7 @@ autotuner-prometheus:
                 max by (namespace, owner_kind, owner_name, container, num_gpu_blocks) (
                   kubex:replica_vllm_kv_cache_usage:5m
                   * on (namespace, pod) group_left (owner_kind, owner_name)
-                    max by (namespace, pod, owner_kind, owner_name) (kubex_pod_owner)
+                    kubex:pod_owner:recent
                 )
 
             # The replicas' 5-minute peaks, averaged.
@@ -208,30 +354,28 @@ autotuner-prometheus:
                 avg by (namespace, owner_kind, owner_name, container, num_gpu_blocks) (
                   kubex:replica_vllm_kv_cache_usage:5m
                   * on (namespace, pod) group_left (owner_kind, owner_name)
-                    max by (namespace, pod, owner_kind, owner_name) (kubex_pod_owner)
+                    kubex:pod_owner:recent
                 )
 
-            # Preemptions across replicas, read over 10 minutes so a scrape interval up to 5 minutes can't drop one between
-            # two evaluations. Records overlap, which is fine: any preemption stops KV sizing at this cache size.
+            # Record timestamps only for max samples produced in this evaluation.
+            - record: kubex:vllm_kv_cache_usage_timestamp_seconds:5m
+              expr: timestamp(kubex:vllm_kv_cache_usage:5m{statistic="max"}) == time()
+
+            # Preemptions across replicas in the 5 minutes. Any preemption stops KV sizing at this cache size.
             - record: kubex:vllm_preemptions:5m
               labels:
                 statistic: sum
               expr: |
                 sum by (namespace, owner_kind, owner_name, container, num_gpu_blocks) (
-                  increase(vllm:num_preemptions_total[10m])
-                  * on (namespace, pod) group_left (num_gpu_blocks)
+                  increase(vllm:num_preemptions_total{container_id!=""}[5m20s])
+                  * on (namespace, pod, container, container_id) group_left (num_gpu_blocks)
                     (
-                      max by (namespace, pod, num_gpu_blocks) (vllm:cache_config_info)
-                      unless on (namespace, pod) (count by (namespace, pod) (vllm:cache_config_info) > 1)
-                    )
-                  * on (namespace, pod) group_left (container)
-                    (
-                      max by (namespace, pod, container) (max_over_time(kubex_gpu_container_memory_total_bytes[5m])) * 0 + 1
-                      unless on (namespace, pod)
-                        (count by (namespace, pod) (max by (namespace, pod, container) (kubex_gpu_container_memory_total_bytes)) > 1)
+                      kubex:vllm_incarnation_cache_size:5m
+                      unless on (namespace, pod, container, container_id)
+                        (count by (namespace, pod, container, container_id) (kubex:vllm_incarnation_cache_size:5m) > 1)
                     )
                   * on (namespace, pod) group_left (owner_kind, owner_name)
-                    max by (namespace, pod, owner_kind, owner_name) (kubex_pod_owner)
+                    kubex:pod_owner:recent
                 )
 
             # The cache config, valued at the GPU memory the engine sees. kv_cache_memory_bytes other than "None"
@@ -240,26 +384,22 @@ autotuner-prometheus:
               expr: |
                 max by (namespace, owner_kind, owner_name, container,
                         num_gpu_blocks, block_size, gpu_memory_utilization, kv_cache_memory_bytes) (
-                  (
-                    max by (namespace, pod, container) (max_over_time(kubex_gpu_container_memory_total_bytes[5m]))
-                    unless on (namespace, pod)
-                      (count by (namespace, pod) (max by (namespace, pod, container) (kubex_gpu_container_memory_total_bytes)) > 1)
+                  group by (namespace, pod, container, container_id,
+                            num_gpu_blocks, block_size, gpu_memory_utilization, kv_cache_memory_bytes) (
+                    vllm:cache_config_info{container_id!="",num_gpu_blocks!=""}
                   )
-                  * on (namespace, pod) group_left (num_gpu_blocks, block_size, gpu_memory_utilization, kv_cache_memory_bytes)
-                    (
-                      max by (namespace, pod, num_gpu_blocks, block_size, gpu_memory_utilization, kv_cache_memory_bytes) (
-                        vllm:cache_config_info
-                      )
-                      unless on (namespace, pod) (count by (namespace, pod) (vllm:cache_config_info) > 1)
+                  * on (namespace, pod, container, container_id) group_left
+                    max by (namespace, pod, container, container_id) (
+                      max_over_time(kubex_gpu_container_memory_total_bytes{container_id!=""}[5m])
                     )
                   * on (namespace, pod) group_left (owner_kind, owner_name)
-                    max by (namespace, pod, owner_kind, owner_name) (kubex_pod_owner)
+                    kubex:pod_owner:recent
                 )
 
         - name: kubex-vllm-1h
           interval: 1h
           rules:
-            # The mean of the hour's 5m avg records.
+            # Weight each available 5-minute window equally, regardless of replica count.
             - record: kubex:vllm_kv_cache_usage:1h
               labels:
                 statistic: avg
@@ -274,35 +414,10 @@ autotuner-prometheus:
             # 5m records in the hour, per statistic. The controller sums these for history at one cache size.
             - record: kubex:vllm_kv_cache_usage:windows1h
               expr: count_over_time(kubex:vllm_kv_cache_usage:5m[1h] offset 5m)
+
     prometheus.yml:
       rule_files:
         - /etc/config/recording_rules.yml
         - /etc/config/alerting_rules.yml
         - /etc/config/rules
         - /etc/config/alerts
-      scrape_configs:
-        - job_name: gpu-process-exporter
-          honor_labels: true
-          kubernetes_sd_configs:
-            - role: endpoints
-          relabel_configs:
-            - source_labels: [__meta_kubernetes_service_name]
-              action: keep
-              regex: gpu-process-exporter
-            - source_labels: [__meta_kubernetes_namespace]
-              target_label: namespace
-            - source_labels: [__meta_kubernetes_pod_name]
-              target_label: pod
-        - job_name: kubex-automation-engine
-          honor_labels: true
-          kubernetes_sd_configs:
-            - role: endpoints
-          relabel_configs:
-            - source_labels: [__meta_kubernetes_service_name]
-              action: keep
-              regex: .*automation-engine.*metrics-service
-            - source_labels: [__meta_kubernetes_endpoint_port_name]
-              action: keep
-              regex: metrics
-            - source_labels: [__meta_kubernetes_namespace]
-              target_label: namespace

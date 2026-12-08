@@ -182,6 +182,14 @@ true
 {{- end -}}
 
 {{- define "common.checkValues" -}}
+{{- $autotuner := index .Values "kubex-autotuner" -}}
+{{- if $autotuner.enabled -}}
+  {{- range $component := list "gpu-process-exporter" "kubex-automation-engine" -}}
+    {{- if and (index $.Values $component "enabled") (index $autotuner $component "enabled") -}}
+      {{- fail (printf "%s.enabled and kubex-autotuner.%s.enabled cannot both be true when kubex-autotuner.enabled=true." $component $component) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
 {{- $openshiftEnabled := .Values.openshift.enabled -}}
 {{- $deployPrometheus := include "kubex.prometheusDeployed" . | eq "true" -}}
 {{- if and $openshiftEnabled $deployPrometheus -}}

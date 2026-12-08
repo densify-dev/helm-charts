@@ -6,7 +6,7 @@ Kube-state-metrics is disabled; the UI uses cAdvisor for container observations.
 
 Build dependencies from this checkout with `helm dependency build charts/kubex-autotuner`.
 The engine and UI use sibling chart sources, not published archives with matching versions.
-The engine/CRDs are synced from automation-controller main `be6f88d090bc4808844434b4aebaa46637d1eeda`.
+The engine/CRDs are synced from automation-controller main `f9057dd693a19cb2308f6df3e9203ceee8d59499`.
 The UI chart is copied from PR #374 at `80e2ec952a07339795f2964762d4f2d6dc996045`.
 
 The UI uses the bundled Prometheus and defaults to authenticated, loopback-only
@@ -37,9 +37,16 @@ helm upgrade --install kubex-crds kubex/kubex-crds \
   --create-namespace
 ```
 
-For hybrid deployments use `kubex-automation-stack` with
-`values-autotuner-hybrid.yaml`; do not install both charts as independent
-owners of the exporter and engine.
+For stack integration, install `kubex-automation-stack` with customer values, a
+stack sizing overlay, and `--set kubex-autotuner.enabled=true`. This installs
+Autotuner Prometheus and UI. The stack disables the nested engine and exporter
+and controls its own copies through `kubex-automation-engine.enabled` and
+`gpu-process-exporter.enabled`. Do not install both charts as independent owners
+of the exporter and engine. See the [stack installation instructions](../kubex-automation-stack/README.md).
+
+Stack Prometheus overrides use `kubex-autotuner.autotuner-prometheus.*`,
+replacing the old stack `autotuner-prometheus.*` paths. Standalone overrides
+remain `autotuner-prometheus.*`.
 
 2. Install the standalone chart with one sizing overlay:
 

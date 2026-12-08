@@ -28,6 +28,12 @@
       target_label: namespace
     - source_labels: [__meta_kubernetes_pod_name]
       target_label: pod
+    - source_labels: [__meta_kubernetes_pod_container_name]
+      target_label: container
+    - source_labels: [__meta_kubernetes_pod_container_id]
+      regex: '(?:[^:]+://)?([^:]+)'
+      replacement: '$1'
+      target_label: container_id
   metric_relabel_configs:
     - source_labels: [__name__]
       regex: 'vllm:(kv_cache_usage_perc|num_preemptions_total|cache_config_info)'

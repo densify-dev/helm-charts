@@ -1,0 +1,236 @@
+rule_files:
+  - rr.rules.yml
+evaluation_interval: 20s
+group_eval_order:
+  - kubex-gpu-container.rules
+  - kubex-gpu-5m
+  - kubex-gpu-1h
+  - kubex-vllm-5m
+  - kubex-vllm-1h
+
+tests:
+  - name: simultaneous device sums and unequal device coverage
+    interval: 20s
+    input_series:
+      - series: 'kubex_pod_owner{namespace="ns",pod="peaks",owner_kind="Deployment",owner_name="peaks"}'
+        values: '1+0x15'
+      - series: 'kubex_pod_owner{namespace="ns",pod="partial",owner_kind="Deployment",owner_name="partial"}'
+        values: '1+0x15'
+      - series: 'kubex_gpu_container_memory_bytes{namespace="ns",pod="peaks",container="server",container_id="c1",gpu_model="gpu",gpu_allocation_type="full",gpu_uuid="a"}'
+        values: '100 0+0x14'
+      - series: 'kubex_gpu_container_memory_bytes{namespace="ns",pod="peaks",container="server",container_id="c1",gpu_model="gpu",gpu_allocation_type="full",gpu_uuid="b"}'
+        values: '0 100+0x14'
+      - series: 'kubex_gpu_container_memory_bytes{namespace="ns",pod="partial",container="server",container_id="c2",gpu_model="gpu",gpu_allocation_type="full",gpu_uuid="a"}'
+        values: '100+0x15'
+      - series: 'kubex_gpu_container_memory_bytes{namespace="ns",pod="partial",container="server",container_id="c2",gpu_model="gpu",gpu_allocation_type="full",gpu_uuid="b"}'
+        values: '100 100 stale _x13'
+    promql_expr_test:
+      - expr: 'kubex:gpu_memory_bytes:5m{owner_name="peaks"}'
+        eval_time: 5m
+        exp_samples:
+          - labels: 'kubex:gpu_memory_bytes:5m{namespace="ns",owner_kind="Deployment",owner_name="peaks",container="server",gpu_model="gpu",gpu_allocation_type="full",statistic="avg"}'
+            value: 100
+          - labels: 'kubex:gpu_memory_bytes:5m{namespace="ns",owner_kind="Deployment",owner_name="peaks",container="server",gpu_model="gpu",gpu_allocation_type="full",statistic="max"}'
+            value: 100
+          - labels: 'kubex:gpu_memory_bytes:5m{namespace="ns",owner_kind="Deployment",owner_name="peaks",container="server",gpu_model="gpu",gpu_allocation_type="full",statistic="stddev"}'
+            value: 0
+          - labels: 'kubex:gpu_memory_bytes:5m{namespace="ns",owner_kind="Deployment",owner_name="peaks",container="server",gpu_model="gpu",gpu_allocation_type="full",statistic="stdvar"}'
+            value: 0
+      - expr: 'kubex:gpu_memory_bytes:5m{owner_name="partial",statistic="avg"}'
+        eval_time: 5m
+        exp_samples:
+          - labels: 'kubex:gpu_memory_bytes:5m{namespace="ns",owner_kind="Deployment",owner_name="partial",container="server",gpu_model="gpu",gpu_allocation_type="full",statistic="avg"}'
+            value: 106.66666666666667
+
+  - name: population variance across single-GPU replicas
+    interval: 20s
+    input_series:
+      - series: 'kubex_pod_owner{namespace="ns",pod="p1",owner_kind="Deployment",owner_name="app"}'
+        values: '1+0x15'
+      - series: 'kubex_pod_owner{namespace="ns",pod="p2",owner_kind="Deployment",owner_name="app"}'
+        values: '1+0x15'
+      - series: 'kubex_gpu_container_memory_bytes{namespace="ns",pod="p1",container="server",container_id="c1",gpu_model="gpu",gpu_allocation_type="full"}'
+        values: '100+0x15'
+      - series: 'kubex_gpu_container_memory_bytes{namespace="ns",pod="p2",container="server",container_id="c2",gpu_model="gpu",gpu_allocation_type="full"}'
+        values: '300+0x15'
+      - series: 'kubex_gpu_container_sm_utilization_percent_seconds_total{namespace="ns",pod="p1",container="server",container_id="c1",gpu_model="gpu",gpu_allocation_type="full"}'
+        values: '100000+500x15'
+      - series: 'kubex_gpu_container_sm_utilization_percent_seconds_total{namespace="ns",pod="p2",container="server",container_id="c2",gpu_model="gpu",gpu_allocation_type="full"}'
+        values: '100000+1500x15'
+    promql_expr_test:
+      - expr: 'kubex:gpu_memory_bytes:5m'
+        eval_time: 5m
+        exp_samples:
+          - labels: 'kubex:gpu_memory_bytes:5m{namespace="ns",owner_kind="Deployment",owner_name="app",container="server",gpu_model="gpu",gpu_allocation_type="full",statistic="avg"}'
+            value: 200
+          - labels: 'kubex:gpu_memory_bytes:5m{namespace="ns",owner_kind="Deployment",owner_name="app",container="server",gpu_model="gpu",gpu_allocation_type="full",statistic="max"}'
+            value: 300
+          - labels: 'kubex:gpu_memory_bytes:5m{namespace="ns",owner_kind="Deployment",owner_name="app",container="server",gpu_model="gpu",gpu_allocation_type="full",statistic="stddev"}'
+            value: 100
+          - labels: 'kubex:gpu_memory_bytes:5m{namespace="ns",owner_kind="Deployment",owner_name="app",container="server",gpu_model="gpu",gpu_allocation_type="full",statistic="stdvar"}'
+            value: 10000
+      - expr: 'kubex:gpu_sm_fraction:5m'
+        eval_time: 5m
+        exp_samples:
+          - labels: 'kubex:gpu_sm_fraction:5m{namespace="ns",owner_kind="Deployment",owner_name="app",container="server",gpu_model="gpu",gpu_allocation_type="full",statistic="avg"}'
+            value: 0.5
+          - labels: 'kubex:gpu_sm_fraction:5m{namespace="ns",owner_kind="Deployment",owner_name="app",container="server",gpu_model="gpu",gpu_allocation_type="full",statistic="max"}'
+            value: 0.75
+          - labels: 'kubex:gpu_sm_fraction:5m{namespace="ns",owner_kind="Deployment",owner_name="app",container="server",gpu_model="gpu",gpu_allocation_type="full",statistic="stddev"}'
+            value: 0.25
+          - labels: 'kubex:gpu_sm_fraction:5m{namespace="ns",owner_kind="Deployment",owner_name="app",container="server",gpu_model="gpu",gpu_allocation_type="full",statistic="stdvar"}'
+            value: 0.0625
+
+  - name: GPU memory weights sequential incarnations without adding their peaks
+    interval: 20s
+    input_series:
+      - series: 'kubex_pod_owner{namespace="ns",pod="p",owner_kind="Deployment",owner_name="app"}'
+        values: '1+0x15'
+      - series: 'kubex_gpu_container_memory_bytes{namespace="ns",pod="p",container="server",container_id="old",gpu_model="gpu",gpu_allocation_type="full"}'
+        values: '100+0x7 stale'
+      - series: 'kubex_gpu_container_memory_bytes{namespace="ns",pod="p",container="server",container_id="new",gpu_model="gpu",gpu_allocation_type="full"}'
+        values: '_x8 300+0x7'
+    promql_expr_test:
+      - expr: 'kubex:gpu_memory_bytes:5m{statistic="avg"}'
+        eval_time: 5m
+        exp_samples:
+          - labels: 'kubex:gpu_memory_bytes:5m{namespace="ns",owner_kind="Deployment",owner_name="app",container="server",gpu_model="gpu",gpu_allocation_type="full",statistic="avg"}'
+            value: 206.66666666666666
+      - expr: 'kubex:gpu_memory_bytes:5m{statistic="max"}'
+        eval_time: 5m
+        exp_samples:
+          - labels: 'kubex:gpu_memory_bytes:5m{namespace="ns",owner_kind="Deployment",owner_name="app",container="server",gpu_model="gpu",gpu_allocation_type="full",statistic="max"}'
+            value: 300
+
+  - name: restart keeps occupancy and preemptions at their incarnation cache sizes
+    interval: 20s
+    input_series:
+      - series: 'kubex_pod_owner{namespace="ns",pod="p",owner_kind="Deployment",owner_name="app"}'
+        values: '1+0x15'
+      - series: 'vllm:cache_config_info{namespace="ns",pod="p",container="server",container_id="old",num_gpu_blocks="10"}'
+        values: '1+0x7 stale'
+      - series: 'vllm:cache_config_info{namespace="ns",pod="p",container="server",container_id="new",num_gpu_blocks="20"}'
+        values: '_x8 1+0x7'
+      - series: 'vllm:kv_cache_usage_perc{namespace="ns",pod="p",container="server",container_id="old"}'
+        values: '0.8+0x7 stale'
+      - series: 'vllm:kv_cache_usage_perc{namespace="ns",pod="p",container="server",container_id="new"}'
+        values: '_x8 0.4+0x7'
+      - series: 'vllm:num_preemptions_total{namespace="ns",pod="p",container="server",container_id="old"}'
+        values: '100+1x7 stale'
+      - series: 'vllm:num_preemptions_total{namespace="ns",pod="p",container="server",container_id="new"}'
+        values: '_x8 0+1x7'
+      - series: 'kubex_gpu_container_memory_total_bytes{namespace="ns",pod="p",container="server",container_id="old"}'
+        values: '500+0x7 stale'
+      - series: 'kubex_gpu_container_memory_total_bytes{namespace="ns",pod="p",container="server",container_id="new"}'
+        values: '_x8 1000+0x7'
+    promql_expr_test:
+      - expr: 'kubex:vllm_kv_cache_usage:5m{statistic="max"}'
+        eval_time: 5m
+        exp_samples:
+          - labels: 'kubex:vllm_kv_cache_usage:5m{namespace="ns",owner_kind="Deployment",owner_name="app",container="server",num_gpu_blocks="10",statistic="max"}'
+            value: 0.8
+          - labels: 'kubex:vllm_kv_cache_usage:5m{namespace="ns",owner_kind="Deployment",owner_name="app",container="server",num_gpu_blocks="20",statistic="max"}'
+            value: 0.4
+      - expr: 'kubex:vllm_preemptions:5m > bool 0'
+        eval_time: 5m
+        exp_samples:
+          - labels: '{namespace="ns",owner_kind="Deployment",owner_name="app",container="server",num_gpu_blocks="10",statistic="sum"}'
+            value: 1
+          - labels: '{namespace="ns",owner_kind="Deployment",owner_name="app",container="server",num_gpu_blocks="20",statistic="sum"}'
+            value: 1
+      - expr: 'kubex:vllm_cache_config:5m'
+        eval_time: 5m
+        exp_samples:
+          - labels: 'kubex:vllm_cache_config:5m{namespace="ns",owner_kind="Deployment",owner_name="app",container="server",num_gpu_blocks="20"}'
+            value: 1000
+
+  - name: ambiguous cache sizes suppress occupancy and preemptions
+    interval: 20s
+    input_series:
+      - series: 'kubex_pod_owner{namespace="ns",pod="p",owner_kind="Deployment",owner_name="app"}'
+        values: '1+0x15'
+      - series: 'vllm:cache_config_info{namespace="ns",pod="p",container="server",container_id="c",num_gpu_blocks="10"}'
+        values: '1+0x7 stale'
+      - series: 'vllm:cache_config_info{namespace="ns",pod="p",container="server",container_id="c",num_gpu_blocks="20"}'
+        values: '_x8 1+0x7'
+      - series: 'vllm:kv_cache_usage_perc{namespace="ns",pod="p",container="server",container_id="c"}'
+        values: '0.6+0x15'
+      - series: 'vllm:num_preemptions_total{namespace="ns",pod="p",container="server",container_id="c"}'
+        values: '100+1x15'
+    promql_expr_test:
+      - expr: 'kubex:vllm_kv_cache_usage:5m'
+        eval_time: 5m
+        exp_samples: []
+      - expr: 'kubex:vllm_preemptions:5m'
+        eval_time: 5m
+        exp_samples: []
+
+  - name: deleted pod retains deduplicated owner history then expires
+    interval: 20s
+    input_series:
+      - series: 'kubex_pod_owner{namespace="ns",pod="p",owner_kind="Deployment",owner_name="app",job="a"}'
+        values: '1+0x7 stale'
+      - series: 'kubex_pod_owner{namespace="ns",pod="p",owner_kind="Deployment",owner_name="app",job="b"}'
+        values: '1+0x7 stale'
+      - series: 'kubex_pod_owner{namespace="ns",pod="p",owner_kind="Deployment",owner_name="inactive"}'
+        values: '0+0x30'
+      - series: 'vllm:cache_config_info{namespace="ns",pod="p",container="server",container_id="c",num_gpu_blocks="10"}'
+        values: '1+0x7 stale'
+      - series: 'vllm:kv_cache_usage_perc{namespace="ns",pod="p",container="server",container_id="c"}'
+        values: '0.8+0x7 stale'
+      - series: 'vllm:num_preemptions_total{namespace="ns",pod="p",container="server",container_id="c"}'
+        values: '100+1x7 stale'
+      - series: 'kubex_gpu_container_memory_bytes{namespace="ns",pod="p",container="server",container_id="c"}'
+        values: '100+0x7 stale'
+    promql_expr_test:
+      - expr: 'kubex:pod_owner:recent'
+        eval_time: 5m
+        exp_samples:
+          - labels: 'kubex:pod_owner:recent{namespace="ns",pod="p",owner_kind="Deployment",owner_name="app"}'
+            value: 1
+      - expr: 'kubex:vllm_kv_cache_usage:5m{statistic="max"}'
+        eval_time: 5m
+        exp_samples:
+          - labels: 'kubex:vllm_kv_cache_usage:5m{namespace="ns",owner_kind="Deployment",owner_name="app",container="server",num_gpu_blocks="10",statistic="max"}'
+            value: 0.8
+      - expr: 'kubex:vllm_kv_cache_usage_timestamp_seconds:5m'
+        eval_time: 5m
+        exp_samples:
+          - labels: 'kubex:vllm_kv_cache_usage_timestamp_seconds:5m{namespace="ns",owner_kind="Deployment",owner_name="app",container="server",num_gpu_blocks="10",statistic="max"}'
+            value: 300
+      - expr: 'kubex:gpu_memory_bytes:5m{statistic="avg"}'
+        eval_time: 5m
+        exp_samples:
+          - labels: 'kubex:gpu_memory_bytes:5m{namespace="ns",owner_kind="Deployment",owner_name="app",container="server",statistic="avg"}'
+            value: 100
+      - expr: 'kubex:pod_owner:recent'
+        eval_time: 10m
+        exp_samples: []
+      - expr: 'kubex:vllm_kv_cache_usage_timestamp_seconds:5m'
+        eval_time: 10m
+        exp_samples: []
+
+  - name: conflicting owners fail closed instead of producing a many-to-many join
+    interval: 20s
+    input_series:
+      - series: 'kubex_pod_owner{namespace="ns",pod="p",owner_kind="Deployment",owner_name="app"}'
+        values: '1+0x15'
+      - series: 'kubex_pod_owner{namespace="ns",pod="p",owner_kind="Deployment",owner_name="other"}'
+        values: '1+0x15'
+      - series: 'kubex_gpu_container_memory_bytes{namespace="ns",pod="p",container="server",container_id="c"}'
+        values: '100+0x15'
+      - series: 'vllm:cache_config_info{namespace="ns",pod="p",container="server",container_id="c",num_gpu_blocks="10"}'
+        values: '1+0x15'
+      - series: 'vllm:kv_cache_usage_perc{namespace="ns",pod="p",container="server",container_id="c"}'
+        values: '0.8+0x15'
+    promql_expr_test:
+      - expr: 'kubex:pod_owner:recent'
+        eval_time: 5m
+        exp_samples: []
+      - expr: 'kubex:gpu_memory_bytes:5m'
+        eval_time: 5m
+        exp_samples: []
+      - expr: 'kubex:vllm_kv_cache_usage:5m'
+        eval_time: 5m
+        exp_samples: []
+
