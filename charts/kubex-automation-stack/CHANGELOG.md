@@ -9,6 +9,46 @@ All notable changes to the kubex-automation-stack chart will be documented in th
 - Keep the engine and exporter stack-owned and independently controlled, with nested copies disabled. Enterprise Prometheus is unchanged.
 - Add stack rendering checks for component ownership, duplicate resources, sizing, custom overrides, and OpenShift security settings.
 
+---
+
+## [1.1.50] - 2026-12-07
+
+### Changed
+- Removed the requirement for the Kubex instance hostname to end with `.kubex.ai` or `.densify.com`. A non-empty hostname is still required.
+
+---
+
+## [1.1.49] - 2026-12-02
+
+### Changed
+- Updated kubex-connector dependency to 1.19.0.
+- Updated kubex-ai-cdi dependency to 1.19.0.
+- Updated kubex-automation-engine dependency to 1.20.0.
+
+---
+
+## [1.1.48] - 2026-12-02
+
+### Changed
+- Updated container-optimization-data-forwarder dependency to 4.0.21.
+
+### Upgrade notes
+- Kubex and proxy Secret mounts require collector image `4.9.1` or later. Update pinned or mirrored images before upgrading. When using the floating tag `4`, keep the pull policy at `Always` to avoid running a cached older image.
+
+---
+
+## [1.1.47] - 2026-12-01
+
+### Changed
+- Updated k8s-ephemeral-storage-metrics dependency to 1.22.2.
+---
+
+## [1.1.46] - 2026-11-30
+
+### Changed
+- Updated gpu-process-exporter dependency to 1.1.10.
+---
+
 ## [1.1.45] - 2026-11-26
 
 ### Changed

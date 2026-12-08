@@ -16,6 +16,10 @@ The controller first uses the Kubernetes Eviction API. PodDisruptionBudgets are 
 
 This behavior is intentionally disruptive: a PDB rejection no longer blocks restoration indefinitely. Review PDBs and termination grace periods before upgrading if rollback-triggered restarts are not acceptable for a workload.
 
+## KAI snapshot upgrade note
+
+Pre-upgrade rollback snapshots for KAI pods may lack logical GPU resource entries. Snapshot comparisons now include those entries, so affected owners with completed monitoring will not reopen monitoring for replacement pods until a fresh successful snapshot is captured.
+
 ## Scope Mapping
 
 - `RollbackPolicy` is namespaced and applies to workloads within a single namespace.
@@ -38,6 +42,7 @@ This behavior is intentionally disruptive: a PDB rejection no longer blocks rest
 | `spec.backoff.maxAttempts` | none (required) | Maximum number of turns before the controller marks the rollback as permanently failed. |
 | `spec.weight` | `0` | Higher weight wins when multiple rollback policies match. When weights are equal, older policies win. |
 | `spec.enableMonitoringReopen` | `true` | Set to `false` to stop reopening a completed (`monitoringSucceeded`) turn when a newer replacement pod appears carrying the same recommendation and resources. When disabled, only a genuinely new recommendation starts a fresh monitoring turn for an owner that has already succeeded. |
+| `spec.maxRecreationsPerPod` | `2` | Maximum number of pod recreations (evictions, or deletions when a PodDisruptionBudget refuses the eviction) per live pod in one rollback turn. A workload with 3 pods and the default allows 6. When the limit is reached, the controller stops recreating pods, emits a `RollbackRecreationLimitReached` warning event and moves to backoff. Minimum `1`. See [Rollback Backoff](./Rollback-Backoff.md). |
 
 ## `ClusterRollbackPolicy.spec`
 
@@ -55,6 +60,7 @@ This behavior is intentionally disruptive: a PDB rejection no longer blocks rest
 | `spec.backoff.maxAttempts` | none (required) | Maximum number of turns before the controller marks the rollback as permanently failed. |
 | `spec.weight` | `0` | Higher weight wins when multiple rollback policies match. When weights are equal, older policies win. |
 | `spec.enableMonitoringReopen` | `true` | Set to `false` to stop reopening a completed (`monitoringSucceeded`) turn when a newer replacement pod appears carrying the same recommendation and resources. When disabled, only a genuinely new recommendation starts a fresh monitoring turn for an owner that has already succeeded. |
+| `spec.maxRecreationsPerPod` | `2` | Maximum number of pod recreations (evictions, or deletions when a PodDisruptionBudget refuses the eviction) per live pod in one rollback turn. A workload with 3 pods and the default allows 6. When the limit is reached, the controller stops recreating pods, emits a `RollbackRecreationLimitReached` warning event and moves to backoff. Minimum `1`. See [Rollback Backoff](./Rollback-Backoff.md). |
 
 ## Example: Namespaced Rollback Policy
 

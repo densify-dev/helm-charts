@@ -13,7 +13,7 @@ container-optimization-data-forwarder:
     forwarder:
       densify:
         url:
-          host: '<changeme-kubex-host>' # mandatory: <instance>.kubex.ai
+          host: '<changeme-kubex-host>' # mandatory: Kubex instance hostname
     clusters:
       - name: '<changeme-cluster-name>' # mandatory
 
