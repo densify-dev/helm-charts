@@ -1,5 +1,7 @@
 rule_files:
   - rr-hourly.rules.yml
+# promtool evaluates every group at evaluation_interval, regardless of group intervals.
+# Test hourly cadence separately using five-minute records as inputs.
 evaluation_interval: 1h
 group_eval_order:
   - kubex-gpu-1h

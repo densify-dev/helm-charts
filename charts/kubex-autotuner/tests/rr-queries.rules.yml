@@ -1,0 +1,14 @@
+groups:
+  - name: capacity-query-tests
+    interval: 1m
+    rules:
+      - record: test:capacity_history
+        expr: |
+          min by (container) (
+            min_over_time(kubex:gpu_memory_total_bytes:1h{namespace="ns",owner_kind="Deployment",owner_name="app"}[1d])
+          )
+      - record: test:capacity_recent
+        expr: |
+          min by (container) (
+            min_over_time(kubex:gpu_memory_total_bytes:5m{namespace="ns",owner_kind="Deployment",owner_name="app"}[1h5m])
+          )
