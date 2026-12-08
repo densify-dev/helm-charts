@@ -69,9 +69,16 @@ def main():
         "kubex_local_proactive_target_gpus",
         "kubex_local_proactive_compute_demand_gpus",
         "kubex_local_proactive_memory_demand_bytes",
+        "kubex_local_proactive_target_gpus_extra",
+        "kubex_local_proactive_other",
     ):
         assert re.fullmatch(metric_rule["regex"], metric)
-    for metric in ("process_cpu_seconds_total", "go_goroutines", "vllm:kv_cache_usage_perc", "other_kubex_gpu_metric"):
+    for metric in (
+        "process_cpu_seconds_total",
+        "go_goroutines",
+        "vllm:kv_cache_usage_perc",
+        "other_kubex_gpu_metric",
+    ):
         assert not re.fullmatch(metric_rule["regex"], metric)
     print("PASS: chart release names, metrics ports, scraped metric allowlist, and no duplicate jobs")
 
