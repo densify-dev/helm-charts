@@ -21,6 +21,8 @@ for enabled in (True, False):
     assert bool(ui) == enabled
     if enabled:
         assert ui[0]['metadata']['name'] == 'kubex-autotuner-ui'
+        assert ui[0]['spec']['template']['spec']['containers'][0]['image'] == 'densify/autotuner-ui:0.9.3'
+    assert not any(o['metadata'].get('labels', {}).get('app.kubernetes.io/name') == 'kube-state-metrics' for o in objects)
     engine = next(o for o in deployments if o['metadata']['name'] == 'kubex-automation-engine')
     spec = engine['spec']['template']['spec']
     assert len(spec['containers']) == 1
@@ -33,6 +35,7 @@ for enabled in (True, False):
     assert empty['data']['recommendations.json'] == '{"results":[]}'
     cm = next(o for o in objects if o['kind'] == 'ConfigMap' and 'prometheus.yml' in o.get('data', {}))
     config = yaml.safe_load(cm['data']['prometheus.yml'])
+    assert not any(job['job_name'] == 'kube-state-metrics' for job in config['scrape_configs'])
     for job in config['scrape_configs']:
         if job['job_name'] in ('gpu-process-exporter', 'kubex-automation-engine'):
             assert job['honor_labels']

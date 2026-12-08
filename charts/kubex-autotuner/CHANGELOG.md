@@ -4,6 +4,8 @@ All notable changes to the kubex-autotuner chart will be documented in this file
 
 ## Unreleased
 
+- Disable kube-state-metrics and remove its scrape job; use UI 0.9.3.
+
 - Bundle the PR #374 UI chart with authenticated port-forward defaults and shared Prometheus.
 - Sync engine and CRDs to 1.20.0; build the engine/UI dependencies from local sources.
 - Preserve workload scrape labels, collect pod lifecycle metrics, and add GPU history rules.

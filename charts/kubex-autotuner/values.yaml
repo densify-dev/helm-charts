@@ -69,9 +69,8 @@ autotuner-prometheus:
   prometheus-pushgateway:
     enabled: false
   kube-state-metrics:
-    fullnameOverride: kubex-autotuner-kube-state-metrics
-    enabled: true
-    prometheusScrape: true
+    enabled: false
+    prometheusScrape: false
   prometheus-node-exporter:
     enabled: false
   server:
@@ -282,10 +281,6 @@ autotuner-prometheus:
         - /etc/config/rules
         - /etc/config/alerts
       scrape_configs:
-        - job_name: kube-state-metrics
-          honor_labels: true
-          static_configs:
-            - targets: [kubex-autotuner-kube-state-metrics:8080]
         - job_name: gpu-process-exporter
           honor_labels: true
           kubernetes_sd_configs:

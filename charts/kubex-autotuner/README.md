@@ -1,7 +1,8 @@
 # Kubex Autotuner
 
 The standalone chart installs local GPU process telemetry, a dedicated
-Prometheus, kube-state-metrics, the Kubex automation engine, and the read-only UI.
+Prometheus, the Kubex automation engine, and the read-only UI.
+Kube-state-metrics is disabled; the UI uses cAdvisor for container observations.
 
 Build dependencies from this checkout with `helm dependency build charts/kubex-autotuner`.
 The engine and UI use sibling chart sources, not published archives with matching versions.

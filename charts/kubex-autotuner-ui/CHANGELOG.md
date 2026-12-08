@@ -4,6 +4,11 @@ All notable changes to the Kubex autotuner UI Helm chart will be documented in t
 
 ## [Unreleased]
 
+## [0.9.3] - 2026-12-08
+
+### Changed
+- Update the default UI image to 0.9.3.
+
 ## [0.9.2] - 2026-12-07
 
 ### Changed
