@@ -4,6 +4,10 @@ All notable changes to the Kubex autotuner UI Helm chart will be documented in t
 
 ## [Unreleased]
 
+### Fixed
+- Show compute and memory capacity covered by the retained recommended GPU fractions in the configuration table, rather than latest sizing inputs.
+- Show known recommended memory-limit enforcement when converting a whole GPU to NvFractions or HAMi-core, instead of "Collecting".
+
 ## [0.9.3] - 2026-12-07
 
 ### Fixed
