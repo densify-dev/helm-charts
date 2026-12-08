@@ -36,7 +36,7 @@
       target_label: container_id
   metric_relabel_configs:
     - source_labels: [__name__]
-      regex: 'vllm:(kv_cache_usage_perc|num_preemptions_total|cache_config_info)'
+      regex: 'vllm:(kv_cache_usage_perc|num_preemptions_total|cache_config_info|num_requests_running)'
       action: keep
 {{- end }}
 {{- end }}
