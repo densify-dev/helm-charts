@@ -128,7 +128,7 @@ autotuner-prometheus:
       metric_relabel_configs:
         - source_labels: [__name__]
           action: keep
-          regex: 'kubex_gpu_.*|kubex_pod_owner'
+          regex: 'kubex_gpu_.*|kubex_pod_owner|kubex_local_proactive_(target_gpus|compute_demand_gpus|memory_demand_bytes)'
     kubernetes-service-endpoints-slow:
       enabled: false
     prometheus-pushgateway:

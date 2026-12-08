@@ -60,9 +60,24 @@ def main():
     metric_rule, = job["metric_relabel_configs"]
     assert metric_rule["action"] == "keep"
     assert metric_rule["source_labels"] == ["__name__"]
-    for metric in ("kubex_gpu_container_memory_bytes", "kubex_gpu_device_memory_total_bytes", "kubex_pod_owner"):
+    for metric in (
+        "kubex_gpu_container_memory_bytes",
+        "kubex_gpu_device_memory_total_bytes",
+        "kubex_pod_owner",
+        "kubex_local_proactive_target_gpus",
+        "kubex_local_proactive_compute_demand_gpus",
+        "kubex_local_proactive_memory_demand_bytes",
+    ):
         assert re.fullmatch(metric_rule["regex"], metric)
-    for metric in ("process_cpu_seconds_total", "go_goroutines", "vllm:kv_cache_usage_perc", "kubex_pod_owner_extra", "other_kubex_gpu_metric"):
+    for metric in (
+        "process_cpu_seconds_total",
+        "go_goroutines",
+        "vllm:kv_cache_usage_perc",
+        "kubex_pod_owner_extra",
+        "other_kubex_gpu_metric",
+        "kubex_local_proactive_target_gpus_extra",
+        "kubex_local_proactive_other",
+    ):
         assert not re.fullmatch(metric_rule["regex"], metric)
     print("PASS: chart release names, metrics ports, scraped metric allowlist, and no duplicate jobs")
 
