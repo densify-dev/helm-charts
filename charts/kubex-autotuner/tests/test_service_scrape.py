@@ -11,6 +11,7 @@ def main():
     values = yaml.safe_load((charts / "kubex-autotuner/values.yaml").read_text())
     prometheus = values["autotuner-prometheus"]
     job = prometheus["scrapeConfigs"]["kubernetes-service-endpoints"]
+    assert prometheus["scrapeConfigs"]["kubernetes-nodes-cadvisor"]["enabled"] is False
     assert job["enabled"] and job["honor_labels"]
     assert job["kubernetes_sd_configs"] == [{"role": "endpointslice"}]
     assert "scrape_configs" not in prometheus["serverFiles"]["prometheus.yml"]
@@ -60,9 +61,17 @@ def main():
     metric_rule, = job["metric_relabel_configs"]
     assert metric_rule["action"] == "keep"
     assert metric_rule["source_labels"] == ["__name__"]
-    for metric in ("kubex_gpu_container_memory_bytes", "kubex_gpu_device_memory_total_bytes", "kubex_pod_owner"):
+    for metric in (
+        "kubex_gpu_container_memory_bytes",
+        "kubex_gpu_device_memory_total_bytes",
+        "kubex_pod_owner",
+        "kubex_pod_owner_extra",
+        "kubex_local_proactive_target_gpus",
+        "kubex_local_proactive_compute_demand_gpus",
+        "kubex_local_proactive_memory_demand_bytes",
+    ):
         assert re.fullmatch(metric_rule["regex"], metric)
-    for metric in ("process_cpu_seconds_total", "go_goroutines", "vllm:kv_cache_usage_perc", "kubex_pod_owner_extra", "other_kubex_gpu_metric"):
+    for metric in ("process_cpu_seconds_total", "go_goroutines", "vllm:kv_cache_usage_perc", "other_kubex_gpu_metric"):
         assert not re.fullmatch(metric_rule["regex"], metric)
     print("PASS: chart release names, metrics ports, scraped metric allowlist, and no duplicate jobs")
 
