@@ -12,6 +12,29 @@ def helm(*args):
     return subprocess.check_output(["helm", *map(str, args)], text=True)
 
 
+def check_kv_grants(docs, namespaces):
+    engine = next(d for d in docs if d["kind"] == "Deployment"
+                  and d["metadata"]["name"] == "kubex-automation-engine")
+    account = engine["spec"]["template"]["spec"]["serviceAccountName"]
+    subject = {"kind": "ServiceAccount", "name": account,
+               "namespace": engine["metadata"].get("namespace", "default")}
+    for resource, verb in (("pods/log", "get"), ("pods/exec", "create")):
+        roles = [d for d in docs if d["kind"] in ("Role", "ClusterRole")
+                 and any(resource in r.get("resources", []) for r in d.get("rules", []))]
+        assert len(roles) == len(namespaces), (resource, namespaces)
+        assert {d["metadata"].get("namespace") for d in roles} == set(namespaces), resource
+        for role in roles:
+            assert role["kind"] == ("ClusterRole" if namespaces == [None] else "Role")
+            assert role["rules"] == [{"apiGroups": [""], "resources": [resource], "verbs": [verb]}]
+            bindings = [d for d in docs
+                        if d["kind"] == role["kind"] + "Binding"
+                        and d["metadata"].get("namespace") == role["metadata"].get("namespace")
+                        and d["roleRef"] == {"apiGroup": "rbac.authorization.k8s.io",
+                                             "kind": role["kind"], "name": role["metadata"]["name"]}]
+            assert len(bindings) == 1, resource
+            assert bindings[0]["subjects"] == [subject], resource
+
+
 chart = Path("charts/kubex-autotuner")
 fixture = chart / "values-edit.yaml"
 for profile in ("xsmall", "small", "medium", "large"):
@@ -40,12 +63,32 @@ for profile in ("xsmall", "small", "medium", "large"):
         assert controller["image"] == "densify/automation-controller:1.21.0-beta1"
         roles = [d for d in docs if d["kind"] in ("Role", "ClusterRole")]
         rules = [r for d in roles for r in d.get("rules", [])]
-        assert not any(set(r.get("resources", [])) & {"pods/log", "pods/exec"} for r in rules)
+        check_kv_grants(docs, [None])
         for resource in ("localproactivepolicies", "localproactivepolicies/status",
                          "localproactivepolicies/finalizers"):
             assert any(resource in r.get("resources", []) for r in rules), resource
         empty = next(d for d in docs if d["metadata"]["name"] == "kubex-autotuner-empty-recommendations")
         assert '{"results":[]}' in empty["data"].values()
+
+for namespaces in ([], ["inference", "inference-canary"]):
+    overrides = {"kubex-automation-engine": {"rbac": {"vllm": {
+        "podLogs": {"enabled": bool(namespaces), "namespaces": namespaces},
+        "podExec": {"enabled": bool(namespaces), "allNamespaces": False,
+                    "namespaces": namespaces},
+    }}}}
+    with tempfile.TemporaryDirectory() as dest:
+        values = Path(dest) / "values.yaml"
+        values.write_text(yaml.safe_dump(overrides))
+        docs = [d for d in yaml.safe_load_all(helm(
+            "template", "autotuner", chart, "--namespace", "autotuner-test",
+            "-f", fixture, "-f", values)) if d]
+        check_kv_grants(docs, namespaces)
+
+standalone = [d for d in yaml.safe_load_all(helm(
+    "template", "engine", "charts/kubex-automation-engine",
+    "--set", "fullnameOverride=kubex-automation-engine",
+    "-f", "charts/kubex-automation-engine/values-edit.yaml")) if d]
+check_kv_grants(standalone, [])
 
 with tempfile.TemporaryDirectory() as dest:
     for source in ("charts/kubex-crds", chart):
@@ -60,4 +103,4 @@ with tempfile.TemporaryDirectory() as dest:
             if source.is_file():
                 name = "kubex-autotuner/charts/" + str(source.relative_to("charts"))
                 assert archive.extractfile(name).read() == source.read_bytes(), name
-print("All eight profiles and release packages passed")
+print("All eight profiles, KV-cache RBAC overrides, standalone defaults and release packages passed")

@@ -23,6 +23,14 @@ kubex-autotuner-ui:
 
 kubex-automation-engine:
   enabled: true
+  # Enable Log/Exec KV-cache sources with cluster-wide access to pod logs and exec.
+  rbac:
+    vllm:
+      podLogs:
+        enabled: true
+      podExec:
+        enabled: true
+        allNamespaces: true
   selfAutomation:
     enabled: false
   crdCheck:

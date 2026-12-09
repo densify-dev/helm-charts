@@ -16,7 +16,7 @@ All notable changes to the kubex-autotuner chart will be documented in this file
 - Preserve workload scrape labels, collect pod lifecycle metrics, and add GPU history rules.
 - Disable engine self-automation in the standalone stack.
 - Sync the vLLM KV cache recording rules with automation-controller PR 271 (hack/prometheus-rules/vllm-kv-cache-rules.yaml there): ambiguous pods are left out of the joins, and preemptions are read over 10 minutes.
-- Remove ineffective Log/Exec permission switches; these KV-cache sources are not enabled by this chart.
+- Enable Log/Exec KV-cache sources by default through engine RBAC overrides, granting `get` on `pods/log` and `create` on `pods/exec` cluster-wide. Both remain disabled in the standalone engine chart.
 - Inherit the UI's authenticated pod port-forward default without a UI Service; disable the UI in the OpenShift profile pending support.
 - Add offline publication lint values while keeping production CRD checks enabled.
 - Release kubex-crds 1.21.0 with LocalProactivePolicy and require that version in the engine.

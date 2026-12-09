@@ -95,8 +95,10 @@ spec:
                               enabled:
                                 default: false
                                 description: |-
-                                  enabled turns KV cache sizing on. KV cache sizing is not implemented yet, so containers of the engine are skipped
-                                  with reason vllm-kv-sizing either way.
+                                  enabled turns KV cache sizing on. When false, containers of the engine are skipped.
+                                  When true, memory requests and limits size KV cache occupancy with their own statistic, percentile and headroom.
+                                  A container sized this way must set --max-model-len in its pod spec, or it is skipped with max-model-len-unknown,
+                                  and under KAI HamiCore it must run with HAMi-core, or it is skipped with vllm-whole-gpu.
                                 type: boolean
                               engine:
                                 default: VLLM
@@ -105,6 +107,161 @@ spec:
                                 enum:
                                 - VLLM
                                 type: string
+                              kvCacheBytes:
+                                default: {}
+                                description: |-
+                                  kvCacheBytes says where the bytes of one KV cache block come from. No setting is required: the default
+                                  sources need no permission and no network. A workload that sets --kv-cache-memory-bytes needs none of
+                                  them, because its cache doesn't follow the fraction and its memory bytes size it.
+                                properties:
+                                  crossCheckTolerancePercent:
+                                    default: 2
+                                    description: |-
+                                      crossCheckTolerancePercent is how far two sources may differ, on top of each source's own precision, before
+                                      the container is skipped with kv-bytes-disagree. 0 asks for agreement within the sources' own precision.
+                                    format: int32
+                                    maximum: 100
+                                    minimum: 0
+                                    type: integer
+                                  exec:
+                                    default: {}
+                                    description: exec holds where the Exec source
+                                      looks for config.json in the vLLM container.
+                                    properties:
+                                      configPaths:
+                                        description: |-
+                                          configPaths are tried in order. {org} and {name} are the two parts of the model ID, and a shell glob is allowed.
+                                          A path has to be absolute and, once filled, hold only letters, digits, . _ / - @ + = , : and the * ? [ ]
+                                          globs. Any other path is skipped. Empty uses
+                                          /root/.cache/huggingface/hub/models--{org}--{name}/snapshots/*/config.json, then /model/config.json.
+                                        items:
+                                          maxLength: 512
+                                          type: string
+                                        maxItems: 16
+                                        type: array
+                                    type: object
+                                  fullAttention:
+                                    description: |-
+                                      fullAttention says every model the policy selects is single-group full attention, the only layout the
+                                      KV floor is right for. It lets a target sized from kvBytesPerBlock be applied when no Table or Exec answer
+                                      confirms the layout, as with an empty sources list. A Table or Exec read of the model that finds another
+                                      layout still keeps the target off. Don't set it for sliding-window, hybrid or MLA models.
+                                    type: boolean
+                                  geometryConfigMap:
+                                    default: kubex-vllm-kv-geometry
+                                    description: |-
+                                      geometryConfigMap names a ConfigMap in the controller's namespace with user rows for the Table source,
+                                      in a models.yaml key. Its rows win over the built-in table. A missing ConfigMap is not an error.
+                                    type: string
+                                  kvBytesPerBlock:
+                                    description: |-
+                                      kvBytesPerBlock is the Override source: the size of one KV cache block across all layers, in bytes. It
+                                      applies to every workload the policy selects, so it suits a policy per model.
+                                    format: int64
+                                    minimum: 1
+                                    type: integer
+                                  log:
+                                    default: {}
+                                    description: log holds the patterns of the Log
+                                      source, so a new vLLM wording needs no release.
+                                    properties:
+                                      extensibleKVBytes:
+                                        description: |-
+                                          extensibleKVBytes matches the line where vLLM's extensible KV cache settles its size after warmup, with the
+                                          block count and the GiB as its two groups. The kvBytes line is only an estimate for that cache. Empty uses
+                                          "([\\d,]+) KV cache blocks \\(([\\d.]+) GiB\\) fit".
+                                        maxLength: 512
+                                        type: string
+                                        x-kubernetes-validations:
+                                        - message: must be a valid RE2 regular expression
+                                          rule: self == '' || ''.matches(self) ||
+                                            !''.matches(self)
+                                      extensibleWarmup:
+                                        description: |-
+                                          extensibleWarmup matches the same line's GiB free, committed to the cache and kept for transient activations,
+                                          as its three groups. With kvBytes it gives the memory outside the cache, which tightens the floor. Empty uses
+                                          "Memory after warmup: ([\\d.]+) GiB free, ([\\d.]+) GiB committed to the KV cache, ([\\d.]+) GiB kept for
+                                          transient activations".
+                                        maxLength: 512
+                                        type: string
+                                        x-kubernetes-validations:
+                                        - message: must be a valid RE2 regular expression
+                                          rule: self == '' || ''.matches(self) ||
+                                            !''.matches(self)
+                                      kvBytes:
+                                        description: |-
+                                          kvBytes matches the KV cache memory vLLM logs at startup, with the GiB as its one group. Empty uses
+                                          "Available KV cache memory: ([\\d.]+) GiB".
+                                        maxLength: 512
+                                        type: string
+                                        x-kubernetes-validations:
+                                        - message: must be a valid RE2 regular expression
+                                          rule: self == '' || ''.matches(self) ||
+                                            !''.matches(self)
+                                      weightBytes:
+                                        description: |-
+                                          weightBytes matches the model weights vLLM logs at startup, with the GiB as its one group. It is recorded, not
+                                          used for B. Empty uses "Model loading took ([\\d.]+) GiB".
+                                        maxLength: 512
+                                        type: string
+                                        x-kubernetes-validations:
+                                        - message: must be a valid RE2 regular expression
+                                          rule: self == '' || ''.matches(self) ||
+                                            !''.matches(self)
+                                    type: object
+                                  metricLabels:
+                                    description: |-
+                                      metricLabels are labels of vllm:cache_config_info that hold the profiled KV cache bytes, for the
+                                      MetricLabel source. vLLM has none today. kv_cache_memory_bytes is not one: it pins the cache.
+                                    items:
+                                      type: string
+                                    type: array
+                                    x-kubernetes-list-type: set
+                                  sources:
+                                    description: |-
+                                      sources lists the sources to try, in priority order. Unset, every source is tried, in the order Override,
+                                      MetricLabel, Table, Calibration, Log, Exec, and Log and Exec are skipped quietly where the controller has no
+                                      RBAC grant for them (Helm rbac.vllm). A listed source without its grant is skipped with a warning. List the
+                                      sources to turn one off. An empty list turns discovery off: kvBytesPerBlock gives B, and fullAttention
+                                      lets a target sized from it be applied. None of the sources needs the network.
+
+                                      The field has no omitempty, so an empty list written from Go stays empty instead of reading as unset; an
+                                      unset one is sent as null, which the API server drops.
+                                    items:
+                                      description: KVCacheBytesSource is one way to
+                                        learn the bytes of one KV cache block.
+                                      enum:
+                                      - Override
+                                      - MetricLabel
+                                      - Table
+                                      - Calibration
+                                      - Log
+                                      - Exec
+                                      type: string
+                                    maxItems: 6
+                                    type: array
+                                    x-kubernetes-list-type: atomic
+                                    x-kubernetes-validations:
+                                    - message: each source can be listed once
+                                      rule: self.all(x, self.exists_one(y, y == x))
+                                type: object
+                                x-kubernetes-validations:
+                                - message: an empty sources list turns discovery off,
+                                    so kvBytesPerBlock must be set
+                                  rule: '!has(self.sources) || size(self.sources)
+                                    > 0 || (has(self.kvBytesPerBlock) && self.kvBytesPerBlock
+                                    > 0)'
+                                - message: fullAttention vouches for kvBytesPerBlock,
+                                    so kvBytesPerBlock must be set
+                                  rule: '!has(self.fullAttention) || !self.fullAttention
+                                    || (has(self.kvBytesPerBlock) && self.kvBytesPerBlock
+                                    > 0)'
+                                - message: fullAttention comes with the Override source,
+                                    so a sources list that names others must include
+                                    Override
+                                  rule: '!has(self.fullAttention) || !self.fullAttention
+                                    || !has(self.sources) || size(self.sources) ==
+                                    0 || self.sources.exists(x, x == ''Override'')'
                             type: object
                           limits:
                             default: {}

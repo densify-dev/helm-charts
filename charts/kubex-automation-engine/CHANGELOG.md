@@ -10,6 +10,7 @@ All notable changes to the Kubex Automation Engine Helm chart will be documented
 - Support standalone gateway-free deployment without a gateway Secret volume or stub URL. Accept `global.clusterName` as a cluster-name fallback and let umbrella charts set CRD retry instructions through `crdCheck.retryChart`.
 
 ### Added
+- Optional `rbac.vllm.podLogs` and `rbac.vllm.podExec` grants support the Log and Exec KV-cache sources. Both are disabled by default in this chart; Autotuner enables them cluster-wide. List namespaces to narrow the grants, and set `podExec.allNamespaces: false` for scoped Exec.
 - A `LimitRangeFiltered` Warning event on the workload when the policy reconciler finds a recommended value that would violate a namespace `LimitRange`. The recommendation keeps the value, and pod admission decides after the strategy floor and ceiling clamp it. The event names the container, resource, recommended value and LimitRange. Values dropped later at pod admission or in-place resize show only in the filter summary (`limit-range-violated`).
 
 ### Fixed

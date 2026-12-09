@@ -57,6 +57,29 @@
             "podDisruptionBudgets": {"type": "boolean"},
             "clusterAutoscalers": {"type": "boolean"}
           }
+        },
+        "vllm": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "podLogs": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "enabled": {"type": "boolean"},
+                "namespaces": {"type": "array", "items": {"type": "string", "minLength": 1}}
+              }
+            },
+            "podExec": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "enabled": {"type": "boolean"},
+                "allNamespaces": {"type": "boolean"},
+                "namespaces": {"type": "array", "items": {"type": "string", "minLength": 1}}
+              }
+            }
+          }
         }
       }
     },
