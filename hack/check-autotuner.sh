@@ -5,14 +5,14 @@ chart=charts/kubex-autotuner
 helm dependency build "$chart"
 stack=charts/kubex-automation-stack
 helm dependency build "$stack"
-helm lint "$chart" --set global.clusterName=test --set kubex-automation-engine.crdCheck.skip=true
+helm lint "$chart" --set global.clusterName=test --set kubex-automation-engine.kubex.clusterName=test --set kubex-automation-engine.crdCheck.skip=true
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 chmod 700 "$tmp"
 for enabled in true false; do
-  helm template check "$chart" -n kubex --set global.clusterName=test --set kubex-automation-engine.crdCheck.skip=true --set kubex-autotuner-ui.enabled="$enabled" > "$tmp/$enabled.yaml"
+  helm template check "$chart" -n kubex --set global.clusterName=test --set kubex-automation-engine.kubex.clusterName=test --set kubex-automation-engine.crdCheck.skip=true --set kubex-autotuner-ui.enabled="$enabled" > "$tmp/$enabled.yaml"
 done
-helm template kubex-autotuner "$chart" -n kubex --set global.clusterName=test --set kubex-automation-engine.crdCheck.skip=true > "$tmp/ui-names.yaml"
+helm template kubex-autotuner "$chart" -n kubex --set global.clusterName=test --set kubex-automation-engine.kubex.clusterName=test --set kubex-automation-engine.crdCheck.skip=true > "$tmp/ui-names.yaml"
 stack_args=(--set stack.densify.username=test --set stack.densify.encrypted_password=test
   --set container-optimization-data-forwarder.config.forwarder.densify.url.host=test.kubex.ai
   --set 'container-optimization-data-forwarder.config.clusters[0].name=test')
@@ -45,6 +45,7 @@ for component in gpu-process-exporter kubex-automation-engine; do
     --set kubex-automation-engine.crdCheck.skip=true \
     --set kubex-autotuner.kubex-automation-engine.crdCheck.skip=true \
     --set kubex-autotuner.global.clusterName=test \
+    --set kubex-autotuner.kubex-automation-engine.kubex.clusterName=test \
     > "$tmp/duplicate-$component.yaml" 2> "$tmp/duplicate-$component.err"; then
     echo "Expected duplicate $component ownership to fail" >&2
     exit 1
@@ -92,7 +93,7 @@ for scenario in ('default', 'disabled', 'enabled', 'no-exporter', 'engine', 'cus
         env = {e['name']: e for e in spec['containers'][0]['env']}
         assert env['CLUSTER_NAME']['valueFrom']['configMapKeyRef'] == {'name': 'kubex-stack-runtime', 'key': 'kubex_cluster_name'}
         assert env['GATEWAY_URL']['value'] == 'http://localhost:8181'
-        # The stack pins the published engine 1.19.0; standalone uses the local engine chart.
+        # The stack pins the published engine 1.20.0; standalone uses the local engine chart.
         gateway = next(c for c in spec['containers'] if any(e['name'] == 'DENSIFY_USERNAME' for e in c.get('env', [])))
         gateway_env = {e['name']: e for e in gateway['env']}
         for key, secret_key in (('DENSIFY_USERNAME', 'username'), ('DENSIFY_EPASSWORD', 'epassword'), ('DENSIFY_URL', 'url')):
@@ -111,7 +112,7 @@ for scenario in ('default', 'disabled', 'enabled', 'no-exporter', 'engine', 'cus
     else:
         assert config['recording_rules.yml'] == expected_config['recording_rules.yml']
         vllm = next(j for j in config['prometheus.yml']['scrape_configs'] if j['job_name'] == 'vllm')
-        assert any(r.get('regex') == 'custom-vllm' for r in vllm['relabel_configs'])
+        assert any(r.get('regex') == 'true;custom-vllm' for r in vllm['relabel_configs'])
         assert any(r.get('regex') == 'custom-http' for r in vllm['relabel_configs'])
     sizes = {'xsmall': ('100m', '256Mi', '512Mi', '10Gi', '15d'),
              'small': ('250m', '512Mi', '1Gi', '50Gi', '15d'),
@@ -145,14 +146,16 @@ for enabled in (True, False):
     assert bool(ui) == enabled
     if enabled:
         assert ui[0]['metadata']['name'] == 'kubex-autotuner-ui'
-        assert ui[0]['spec']['template']['spec']['containers'][0]['image'] == 'densify/autotuner-ui:0.9.3'
+        assert ui[0]['spec']['template']['spec']['containers'][0]['image'] == 'densify/autotuner-ui:0.9.5'
     assert not any(o['metadata'].get('labels', {}).get('app.kubernetes.io/name') == 'kube-state-metrics' for o in objects)
     engine = next(o for o in deployments if o['metadata']['name'] == 'kubex-automation-engine')
     spec = engine['spec']['template']['spec']
     assert len(spec['containers']) == 1
     env = {e['name']: e.get('value') for e in spec['containers'][0]['env']}
     assert env['CLUSTER_NAME'] == 'test'
-    assert env['USE_GATEWAY_API'] == 'false' and env['GATEWAY_URL'] == ''
+    assert 'USE_GATEWAY_API' not in env
+    assert env['GATEWAY_URL'] == 'http://kubex-stub.kubex.svc.cluster.local:8080'
+    assert env['RECOMMENDATIONS_PATH'] == '/etc/automation-controller/recommendations/recommendations.json'
     assert not any(v['name'] == 'densify-config' for v in spec['volumes'])
     assert not any(o['kind'] == 'ProactivePolicy' for o in objects)
     empty = next(o for o in objects if o['kind'] == 'ConfigMap' and o['metadata']['name'] == 'kubex-autotuner-empty-recommendations')

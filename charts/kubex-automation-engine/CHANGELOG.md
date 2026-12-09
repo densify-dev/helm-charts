@@ -2,6 +2,11 @@
 
 All notable changes to the Kubex Automation Engine Helm chart will be documented in this file.
 
+## [1.21.0] - 2026-12-09
+
+### Changed
+- Release chart 1.21.0 with controller image `densify/automation-controller:1.21.0-beta1`.
+
 ## [1.20.0] - 2026-12-02
 
 ### Breaking
