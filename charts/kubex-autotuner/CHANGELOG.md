@@ -12,11 +12,14 @@ All notable changes to the kubex-autotuner chart will be documented in this file
 - Disable kube-state-metrics and remove its scrape job; use UI 0.9.5.
 
 - Bundle the PR #374 UI chart with authenticated port-forward defaults and shared Prometheus.
-- Use engine chart 1.21.0 with CRD minimum version 1.20.0; build the engine/UI dependencies from local sources.
+- Use engine chart 1.21.0 with CRD minimum version 1.21.0; build the engine/UI dependencies from local sources.
 - Preserve workload scrape labels, collect pod lifecycle metrics, and add GPU history rules.
 - Disable engine self-automation in the standalone stack.
 - Sync the vLLM KV cache recording rules with automation-controller PR 271 (hack/prometheus-rules/vllm-kv-cache-rules.yaml there): ambiguous pods are left out of the joins, and preemptions are read over 10 minutes.
-- Grant the engine pods/log and pods/exec in every namespace for the Log and Exec KV cache sources (rbac.vllm).
+- Remove ineffective Log/Exec permission switches; these KV-cache sources are not enabled by this chart.
+- Inherit the UI's authenticated pod port-forward default without a UI Service; disable the UI in the OpenShift profile pending support.
+- Add offline publication lint values while keeping production CRD checks enabled.
+- Release kubex-crds 1.21.0 with LocalProactivePolicy and require that version in the engine.
 
 ## [0.1.0] - 2026-12-02
 

@@ -53,6 +53,7 @@ rules:
   - globalconfigurations
   - gpuconsolidationpolicies
   - gpureactivepolicies
+  - localproactivepolicies
   - objectpatches
   - podaffinitypolicies
   - containerargspolicies

@@ -6,6 +6,14 @@ All notable changes to the Kubex Automation Engine Helm chart will be documented
 
 ### Changed
 - Release chart 1.21.0 with controller image `densify/automation-controller:1.21.0-beta1`.
+- Require kubex-crds 1.21.0 for the LocalProactivePolicy API.
+- Support standalone gateway-free deployment without a gateway Secret volume or stub URL. Accept `global.clusterName` as a cluster-name fallback and let umbrella charts set CRD retry instructions through `crdCheck.retryChart`.
+
+### Added
+- A `LimitRangeFiltered` Warning event on the workload when the policy reconciler finds a recommended value that would violate a namespace `LimitRange`. The recommendation keeps the value, and pod admission decides after the strategy floor and ceiling clamp it. The event names the container, resource, recommended value and LimitRange. Values dropped later at pod admission or in-place resize show only in the filter summary (`limit-range-violated`).
+
+### Fixed
+- A workload whose namespace has a LimitRange no longer fails to create pods when the policy's resources violate that LimitRange. The `limit-range-violated` filter now also runs at admission and in-place resize against the LimitRanges that exist at that moment and the final, bounds-clamped value, so a violating value is skipped and the pod keeps its own resources. The filter now checks `min` and `max` on both requests and limits, and `maxLimitRequestRatio`, as the API server's LimitRanger does.
 
 ## [1.20.0] - 2026-12-02
 
@@ -23,6 +31,7 @@ All notable changes to the Kubex Automation Engine Helm chart will be documented
 - NvFractions resizes always write `gpu-fraction.limit`, including fixed allocations where request equals limit. Existing matching Pods with an omitted limit are not evicted solely to add the annotation.
 - GPU automation now requires explicit selected request and limit targets per container, with no omitted-target fallback to the other member, live Pod, or workload template. Native NVIDIA and KAI HAMi-core require equal logical targets; NvFractions allows separate values satisfying `0 < request <= limit < 1`. After bounds, each changing member must be enabled or the entire GPU pair is blocked. Unchanged members must remain explicit but need no direction enabled; unrelated CPU and memory changes can still proceed. Static policy admission remains backend-neutral, but each container entry with `requests.gpu` must specify `limits.gpu` in the same entry; another entry or policy cannot supply the required limit. Proactive and GPU reactive recommendations emit equal explicit pairs. GPU request and limit actions are independently disabled by default. Legacy Helm `policy.policies` now renders explicit GPU limit permissions and bounds through `gpu.limits` or its `gpu.limit` alias, alongside `gpu.requests` / `gpu.request`. Omitted limits remain disabled.
 - The container LimitRange filter now also applies when a pod is created and to in-place resizes, and the resource quota pre-check counts quotas set on the plain `cpu`, `memory` and `ephemeral-storage` keys.
+- The gateway sidecar now reads its Kubex credentials from files mounted from the gateway Secret, not from environment variables. No container in the chart receives a Secret value through `secretKeyRef` any more, so the chart meets DISA Kubernetes STIG rule V-242415. The Secret name and its `username`, `epassword` and `DENSIFY_BASE_URL` keys are unchanged, so no values change on upgrade. The `url` key is no longer created or read. See [External Credential Secret](./docs/Configuration-Reference.md#external-credential-secret).
 
 ### Fixed
 - Rollback no longer evicts the same pods over and over when a filter or strategy setting (VPA, HPA, a disabled resize direction, the minimum change threshold, `skip-containers`) holds part of the rollback target back: while a workload is rolling back, its saved rollback values are applied without those checks. See [Rollback Backoff](./docs/Rollback-Backoff.md).

@@ -1,0 +1,10 @@
+# Offline publication lint only.
+crdCheck:
+  skip: true
+kubex:
+  clusterName: lint-test
+  url:
+    host: lint-test.kubex.ai
+kubexCredentials:
+  username: lint-test
+  epassword: lint-test

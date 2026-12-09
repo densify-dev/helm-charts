@@ -18,21 +18,11 @@ gpu-process-exporter:
 kubex-autotuner-ui:
   enabled: true
   fullnameOverride: kubex-autotuner-ui
-  access:
-    mode: proxy
   prometheus:
     url: http://kubex-autotuner-prometheus-server
 
 kubex-automation-engine:
   enabled: true
-  # Grants for the Log and Exec sources of LocalProactivePolicy KV cache sizing (vLLM bytes per block).
-  rbac:
-    vllm:
-      podLogs:
-        enabled: true
-      podExec:
-        enabled: true
-        allNamespaces: true
   selfAutomation:
     enabled: false
   crdCheck:
