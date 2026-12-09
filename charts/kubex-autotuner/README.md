@@ -80,10 +80,11 @@ The available overlays are `values-xsmall.yaml`, `values-small.yaml`,
 `values-medium.yaml`, and `values-large.yaml`. They size the dedicated
 Prometheus resources, retention, and persistent volume.
 
-To select vLLM pods by additional labels, add all required labels under
-`autotuner-prometheus.appScrapeConfigs.vllm.podLabels`. Every configured label
-must be present and match. Values are treated as literals and escaped for
-Prometheus RE2; do not pre-escape them.
+To discover vLLM pods using alternative labeling schemes, configure labels under
+`autotuner-prometheus.appScrapeConfigs.vllm.podLabels`. A pod is selected when
+any one configured label is present and matches its value. Values are treated
+as literals and escaped for Prometheus RE2; do not pre-escape them. Use labels
+that identify vLLM workloads, since each entry independently enables discovery.
 
 ```yaml
 autotuner-prometheus:
@@ -91,7 +92,7 @@ autotuner-prometheus:
     vllm:
       podLabels:
         app.kubernetes.io/name: vllm
-        workload.example.com/tenant: team-a[blue]
+        app: vllm
       containerPortName: http
 ```
 
