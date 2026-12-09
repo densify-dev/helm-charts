@@ -15,43 +15,6 @@
 {{- end -}}
 {{- end -}}
 
-{{- define "kubex-automation-stack.vllmScrapeConfig" -}}
-{{- $appScrapeConfigs := .Values.appScrapeConfigs | default dict -}}
-{{- $vllm := $appScrapeConfigs.vllm | default dict -}}
-{{- $podLabels := $vllm.podLabels | default dict -}}
-{{- if gt (len $podLabels) 0 }}
-- job_name: vllm
-  kubernetes_sd_configs:
-    - role: pod
-  relabel_configs:
-    {{- $seenLabels := dict }}
-    {{- range $label, $value := $podLabels }}
-    {{- $metaLabel := regexReplaceAll "[^A-Za-z0-9_]" $label "_" }}
-    {{- if hasKey $seenLabels $metaLabel }}{{ fail (printf "vLLM pod label %s normalizes to duplicate discovery label name %s" $label $metaLabel) }}{{ end }}
-    {{- $_ := set $seenLabels $metaLabel true }}
-    - source_labels: [{{ printf "__meta_kubernetes_pod_labelpresent_%s" $metaLabel | quote }}]
-      regex: 'true'
-      action: keep
-    - source_labels: [{{ printf "__meta_kubernetes_pod_label_%s" $metaLabel | quote }}]
-      regex: {{ regexQuoteMeta (toString $value) | quote }}
-      action: keep
-    {{- end }}
-    {{- with $vllm.containerPortName }}
-    - source_labels: [__meta_kubernetes_pod_container_port_name]
-      regex: {{ regexQuoteMeta (toString .) | quote }}
-      action: keep
-    {{- end }}
-    - source_labels: [__meta_kubernetes_namespace]
-      target_label: namespace
-    - source_labels: [__meta_kubernetes_pod_name]
-      target_label: pod
-  metric_relabel_configs:
-    - source_labels: [__name__]
-      regex: 'vllm:(kv_cache_usage_perc|num_preemptions_total|cache_config_info)'
-      action: keep
-{{- end }}
-{{- end -}}
-
 {{- define "kubex-automation-stack.beylaServiceAccountName" -}}
 {{- if .Values.beyla.serviceAccount.create -}}
 {{- default (include "kubex-automation-stack.beylaFullname" .) .Values.beyla.serviceAccount.name -}}
@@ -172,26 +135,9 @@ default
 {{- end }}
 {{- end -}}
 
-{{- define "kubex.prometheusDeployed" -}}
-{{- $prometheus := .Values.stack.prometheus | default dict -}}
-{{- if hasKey $prometheus "deploy" -}}
-{{- $prometheus.deploy -}}
-{{- else -}}
-true
-{{- end -}}
-{{- end -}}
-
 {{- define "common.checkValues" -}}
-{{- $autotuner := index .Values "kubex-autotuner" -}}
-{{- if $autotuner.enabled -}}
-  {{- range $component := list "gpu-process-exporter" "kubex-automation-engine" -}}
-    {{- if and (index $.Values $component "enabled") (index $autotuner $component "enabled") -}}
-      {{- fail (printf "%s.enabled and kubex-autotuner.%s.enabled cannot both be true when kubex-autotuner.enabled=true." $component $component) -}}
-    {{- end -}}
-  {{- end -}}
-{{- end -}}
 {{- $openshiftEnabled := .Values.openshift.enabled -}}
-{{- $deployPrometheus := include "kubex.prometheusDeployed" . | eq "true" -}}
+{{- $deployPrometheus := .Values.stack.prometheus.deploy -}}
 {{- if and $openshiftEnabled $deployPrometheus -}}
   {{- fail "OpenShift mode requires stack.prometheus.deploy=false. Use the OpenShift overlay values file for OpenShift installs." -}}
 {{- end -}}

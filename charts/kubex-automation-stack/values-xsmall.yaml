@@ -80,15 +80,3 @@ k8s-ephemeral-storage-metrics:
       memory: "64Mi"
     limits:
       memory: "256Mi"
-kubex-autotuner:
-  autotuner-prometheus:
-    server:
-      resources:
-        requests:
-          cpu: 100m
-          memory: 256Mi
-        limits:
-          memory: 512Mi
-      persistentVolume:
-        size: 10Gi
-      retention: 15d

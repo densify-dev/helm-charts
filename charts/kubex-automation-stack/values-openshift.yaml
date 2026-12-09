@@ -5,23 +5,6 @@ stack:
   prometheus:
     deploy: false
 
-kubex-autotuner:
-  openshift:
-    enabled: true
-  kubex-automation-engine:
-    enabled: false
-  gpu-process-exporter:
-    enabled: false
-  kubex-autotuner-ui:
-    podSecurityContext:
-      runAsUser: null
-      runAsGroup: null
-      fsGroup: null
-  autotuner-prometheus:
-    server:
-      # OpenShift assigns UID/GID through the SCC.
-      securityContext: null
-
 container-optimization-data-forwarder:
   assignedUIDs: true
   job:
