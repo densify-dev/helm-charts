@@ -24,6 +24,11 @@ dependencies:
     version: "29.37.2"
     repository: https://prometheus-community.github.io/helm-charts
     condition: stack.prometheus.deploy
+  - name: kubex-autotuner
+    version: "1.0.0-rc1"
+    # TODO: change to official repo when released
+    repository: file://../kubex-autotuner
+    condition: kubex-autotuner.enabled
   - name: beyla
     version: "1.16.19"
     repository: https://grafana.github.io/helm-charts
