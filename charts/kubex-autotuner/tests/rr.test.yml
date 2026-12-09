@@ -1,5 +1,6 @@
 rule_files:
   - rr.rules.yml
+  - rr-hourly.rules.yml
 evaluation_interval: 20s
 group_eval_order:
   - kubex-gpu-container.rules

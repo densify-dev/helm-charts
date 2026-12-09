@@ -12,13 +12,15 @@
     {{- $metaLabel := regexReplaceAll "[^A-Za-z0-9_]" $label "_" }}
     {{- if hasKey $seenLabels $metaLabel }}{{ fail (printf "vLLM pod label %s normalizes to duplicate discovery label name %s" $label $metaLabel) }}{{ end }}
     {{- $_ := set $seenLabels $metaLabel true }}
-    - source_labels: [{{ printf "__meta_kubernetes_pod_labelpresent_%s" $metaLabel | quote }}]
+    - source_labels: [{{ printf "__meta_kubernetes_pod_labelpresent_%s" $metaLabel | quote }}, {{ printf "__meta_kubernetes_pod_label_%s" $metaLabel | quote }}]
+      regex: {{ printf "true;%s" (regexQuoteMeta (toString $value)) | quote }}
+      target_label: __tmp_kubex_vllm_match
+      replacement: 'true'
+      action: replace
+    {{- end }}
+    - source_labels: [__tmp_kubex_vllm_match]
       regex: 'true'
       action: keep
-    - source_labels: [{{ printf "__meta_kubernetes_pod_label_%s" $metaLabel | quote }}]
-      regex: {{ regexQuoteMeta (toString $value) | quote }}
-      action: keep
-    {{- end }}
     {{- with $vllm.containerPortName }}
     - source_labels: [__meta_kubernetes_pod_container_port_name]
       regex: {{ regexQuoteMeta (toString .) | quote }}
@@ -36,7 +38,7 @@
       target_label: container_id
   metric_relabel_configs:
     - source_labels: [__name__]
-      regex: 'vllm:(kv_cache_usage_perc|num_preemptions_total|cache_config_info)'
+      regex: 'vllm:(kv_cache_usage_perc|num_preemptions_total|cache_config_info|num_requests_running)'
       action: keep
 {{- end }}
 {{- end }}
