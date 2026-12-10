@@ -4,6 +4,9 @@ All notable changes to the Kubex autotuner UI Helm chart will be documented in t
 
 ## [Unreleased]
 
+### Added
+- Overview shows which GPUs the controller tunes, against its GPU limit. It also lists containers skipped because of the GPU limit and marks them in the table. The container page explains when a container was skipped because of the GPU limit.
+
 ## [0.9.5] - 2026-12-08
 
 ### Changed
