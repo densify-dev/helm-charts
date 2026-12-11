@@ -60,7 +60,15 @@ for profile in ("xsmall", "small", "medium", "large"):
         assert env["CLUSTER_NAME"] == "lint-test"
         assert env["GATEWAY_URL"] == "" and env["USE_GATEWAY_API"] == "false"
         assert not any(v["name"] == "densify-config" for v in pod["volumes"])
-        assert controller["image"] == "densify/automation-controller:1.21.0-beta1"
+        assert controller["image"] == "densify/automation-controller:1.21.0-beta5"
+        service_account_env = next(e for e in controller["env"]
+                                   if e["name"] == "POD_SERVICE_ACCOUNT")
+        assert service_account_env["valueFrom"]["fieldRef"]["fieldPath"] == "spec.serviceAccountName"
+        webhook = next(d for d in docs if d["kind"] == "ValidatingWebhookConfiguration")
+        global_config_webhook = next(w for w in webhook["webhooks"]
+                                     if w["name"] == "vglobalconfiguration-v1alpha1.kb.io")
+        assert any("globalconfigurations/status" in r["resources"]
+                   for r in global_config_webhook["rules"])
         roles = [d for d in docs if d["kind"] in ("Role", "ClusterRole")]
         rules = [r for d in roles for r in d.get("rules", [])]
         check_kv_grants(docs, [None])

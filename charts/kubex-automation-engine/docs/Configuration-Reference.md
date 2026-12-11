@@ -213,6 +213,21 @@ secondaryCluster:
 | `cleanup.securityContext` | chart default | Container security context for the pre-delete cleanup job |
 | `cleanup.resources` | requests `cpu: 10m`, `memory: 32Mi`; limits `memory: 64Mi` | Resource requests and limits for the pre-delete cleanup job |
 
+### vLLM KV cache discovery permissions
+
+| Value | Default | Purpose |
+| --- | --- | --- |
+| `rbac.vllm.podLogs.enabled` | `false` | Grant `get` on `pods/log` for the Log source |
+| `rbac.vllm.podLogs.namespaces` | `[]` | Namespaces for the enabled log grant; empty grants cluster-wide access |
+| `rbac.vllm.podExec.enabled` | `false` | Grant `create` on `pods/exec` for the Exec source |
+| `rbac.vllm.podExec.namespaces` | `[]` | Namespaces for the enabled exec grant when `allNamespaces` is `false` |
+| `rbac.vllm.podExec.allNamespaces` | `true` | Grant exec cluster-wide when enabled; set `false` and list namespaces to restrict access |
+
+These grants require `rbac.create: true`. Neither is enabled by default, but
+external RBAC can still permit Log or Exec discovery. See the
+[RBAC guide](./RBAC-Guide.md#optional-vllm-log-and-exec-permissions) for a
+namespace-restricted example.
+
 ### Build Information Metrics
 
 The controller and the gateway sidecar each expose a build information gauge with a constant value of `1`:
