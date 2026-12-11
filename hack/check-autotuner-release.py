@@ -60,7 +60,7 @@ for profile in ("xsmall", "small", "medium", "large"):
         assert env["CLUSTER_NAME"] == "lint-test"
         assert env["GATEWAY_URL"] == "" and env["USE_GATEWAY_API"] == "false"
         assert not any(v["name"] == "densify-config" for v in pod["volumes"])
-        assert controller["image"] == "densify/automation-controller:1.21.0-beta5"
+        assert controller["image"] == "densify/automation-controller:1.21.0-beta6"
         service_account_env = next(e for e in controller["env"]
                                    if e["name"] == "POD_SERVICE_ACCOUNT")
         assert service_account_env["valueFrom"]["fieldRef"]["fieldPath"] == "spec.serviceAccountName"
