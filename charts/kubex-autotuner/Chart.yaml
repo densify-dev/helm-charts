@@ -19,7 +19,7 @@ dependencies:
     repository: file://../kubex-automation-engine
     condition: kubex-automation-engine.enabled
   - name: kubex-autotuner-ui
-    version: "0.9.5"
+    version: "0.9.6"
     repository: file://../kubex-autotuner-ui
     condition: kubex-autotuner-ui.enabled
   - name: prometheus

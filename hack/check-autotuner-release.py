@@ -52,6 +52,16 @@ for profile in ("xsmall", "small", "medium", "large"):
             deployment = next(d for d in ui if d["kind"] == "Deployment")
             container = deployment["spec"]["template"]["spec"]["containers"][0]
             assert "127.0.0.1:8080" in container["args"]
+            assert container["image"] == "densify/autotuner-ui:0.9.6"
+            role = next(d for d in ui if d["kind"] == "ClusterRole")
+            for group, resources in (
+                ("batch", ["jobs", "cronjobs"]),
+                ("argoproj.io", ["rollouts", "analysisruns"]),
+                ("core.strimzi.io", ["strimzipodsets"]),
+                ("kubeai.org", ["models"]),
+            ):
+                assert {"apiGroups": [group], "resources": resources,
+                        "verbs": ["list"]} in role["rules"], group
         engine = next(d for d in docs if d["kind"] == "Deployment"
                       and d["metadata"]["name"] == "kubex-automation-engine")
         pod = engine["spec"]["template"]["spec"]
