@@ -785,6 +785,79 @@ spec:
                 x-kubernetes-list-map-keys:
                 - type
                 x-kubernetes-list-type: map
+              localProactiveGPUEligibility:
+                description: localProactiveGPUEligibility reports the last cluster-wide
+                  GPU assessment.
+                properties:
+                  affectedContainers:
+                    format: int64
+                    minimum: 0
+                    type: integer
+                  affectedWorkloads:
+                    format: int64
+                    minimum: 0
+                    type: integer
+                  assessmentTime:
+                    description: assessmentTime records the latest attempt, including
+                      incomplete or failed attempts.
+                    format: date-time
+                    type: string
+                  lastSuccessfulAssessmentTime:
+                    format: date-time
+                    type: string
+                  limit:
+                    format: int32
+                    maximum: 8
+                    minimum: 0
+                    type: integer
+                  reservedCount:
+                    format: int32
+                    maximum: 8
+                    minimum: 0
+                    type: integer
+                  state:
+                    enum:
+                    - Current
+                    - Unknown
+                    type: string
+                required:
+                - affectedContainers
+                - affectedWorkloads
+                - assessmentTime
+                - limit
+                - reservedCount
+                - state
+                type: object
+              localProactiveGPUs:
+                description: LocalProactiveGPUs reserves at most eight physical GPUs
+                  cluster-wide.
+                items:
+                  description: |-
+                    GlobalConfigurationStatus defines the observed state of GlobalConfiguration.
+                    LocalProactiveGPUSelection is a durable physical GPU reservation.
+                  properties:
+                    absentSince:
+                      format: date-time
+                      type: string
+                    instance:
+                      type: string
+                    job:
+                      type: string
+                    lastChecked:
+                      format: date-time
+                      type: string
+                    node:
+                      description: Node is the node that last reported the GPU.
+                      type: string
+                    uuid:
+                      type: string
+                  required:
+                  - instance
+                  - job
+                  - uuid
+                  type: object
+                maxItems: 8
+                type: array
               observedGeneration:
                 description: observedGeneration is the latest resource generation
                   processed by the controller.

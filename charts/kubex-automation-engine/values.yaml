@@ -5,6 +5,8 @@ crdCheck:
   # Minimum version of the kubex-crds chart required before this chart can be installed/upgraded.
   # Bump this whenever a new CRD field or schema change is required.
   minCRDsHelmVersion: "1.20.0"
+  # Chart shown in retry instructions; umbrella charts override this.
+  retryChart: kubex/kubex-automation-engine
 # -- Whether to create the kubex-gateway-config Secret automatically
 createSecrets: true
 
@@ -350,6 +352,23 @@ rbac:
     podDisruptionBudgets: true
     # -- Allow patching OpenShift ClusterAutoscalers
     clusterAutoscalers: true
+  # Grants for the Log and Exec KV cache bytes-per-block sources of LocalProactivePolicy, off by default. A policy
+  # that leaves sources unset uses Log and Exec wherever these grants allow, and skips them quietly elsewhere;
+  # sources: [] turns discovery off and needs kvBytesPerBlock set. With namespaces empty the pods/log grant is
+  # cluster-wide; otherwise a Role and RoleBinding go in each namespace listed.
+  vllm:
+    podLogs:
+      # -- Allow reading vLLM pod logs, for the Log source. Read-only, but logs can hold whatever a workload prints
+      enabled: false
+      # -- Namespaces to grant pods/log in; empty grants it cluster-wide
+      namespaces: []
+    podExec:
+      # -- Allow exec in vLLM pods, for the Exec source. Runs commands as the container's user, close to admin
+      enabled: false
+      # -- Namespaces to grant pods/exec in. Required unless allNamespaces is true
+      namespaces: []
+      # -- Grant pods/exec in every namespace instead of the listed ones. Set false and list namespaces to narrow it
+      allNamespaces: true
 
 # CRD installation
 crds: {}

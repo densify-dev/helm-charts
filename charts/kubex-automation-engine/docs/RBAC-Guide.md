@@ -84,6 +84,38 @@ Forbidden or Unauthorized target access sets `Error`, `Ready=False`, with reason
 See [Object Patches](Object-Patches.md) for namespaced HPA/PDB and cluster-scoped
 OpenShift ClusterAutoscaler examples.
 
+## Optional vLLM log and exec permissions
+
+Both KV cache discovery grants are disabled by default. `rbac.vllm.podLogs.enabled`
+grants `get` on `pods/log`; `rbac.vllm.podExec.enabled` grants `create` on
+`pods/exec`. Logs can contain sensitive workload output, and exec runs commands
+as the container's user.
+
+To enable both only in the `inference` namespace:
+
+```yaml
+rbac:
+  vllm:
+    podLogs:
+      enabled: true
+      namespaces: [inference]
+    podExec:
+      enabled: true
+      allNamespaces: false
+      namespaces: [inference]
+```
+
+An empty `podLogs.namespaces` list grants log access cluster-wide when enabled.
+`podExec.allNamespaces` defaults to `true`, so enabling Exec alone grants access
+cluster-wide. To restrict Exec, set `allNamespaces: false` and provide a nonempty
+namespace list. The chart rejects an enabled Exec grant with neither scope, or
+with both `allNamespaces: true` and a namespace list.
+
+With `kvCacheBytes.sources` unset, LocalProactivePolicy skips Log and Exec quietly
+where RBAC denies access. Explicitly listing a denied source produces a warning.
+Disabling a Helm grant does not revoke external RBAC permissions.
+`rbac.create: false` suppresses both chart-managed grants.
+
 ## Webhook Permissions
 
 The webhook primarily serves admission requests. It relies on the deployed service account and the webhook registration objects created by the chart.

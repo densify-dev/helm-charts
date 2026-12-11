@@ -181,6 +181,7 @@ webhooks:
     - UPDATE
     resources:
     - globalconfigurations
+    - globalconfigurations/status
   sideEffects: None
   timeoutSeconds: {{ .Values.webhook.timeoutSeconds }}
 - admissionReviewVersions:
