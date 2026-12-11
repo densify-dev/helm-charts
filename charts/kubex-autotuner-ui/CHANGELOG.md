@@ -4,6 +4,30 @@ All notable changes to the Kubex autotuner UI Helm chart will be documented in t
 
 ## [Unreleased]
 
+## [0.9.6] - 2026-12-11
+
+### Added
+- Show tuned GPUs against the controller GPU limit, list containers skipped because of that limit, and explain skips in container details.
+- Add Average / Peak controls for usage graphs, including live KV-cache occupancy, with peak-preserving curves and coverage-weighted summaries.
+- Show published-target memory-sizing provenance separately from the latest calculation outcome, issues and KV bytes-per-block sources.
+- Plot vLLM estimated memory usage from timestamp-matched controller baselines and occupied KV bytes, leaving unsupported intervals unknown.
+
+### Changed
+- Separate calculated compute and memory demand, published allocation targets and applied settings. Plot historical settings as step lines and use published allocation targets for recommended memory requests and limits.
+- Move graph legends below plots, show inspected values inline with timestamp guides, and display memory in GiB. Remove floating tooltips, footer diagnostics and redundant labels.
+- Compact KV-cache sizing details above the resizing-policy settings, show configured minimum history, and remove routine coverage notices and configuration disclaimers.
+- Use consistent animated history, KV-cache data and analysis waiting states across views. Keep retained targets and the latest run's diagnosis visible during recalculation.
+- Extend read-only chart RBAC to get the controller's named `global-config` GlobalConfiguration for GPU-limit reporting.
+
+### Fixed
+- Preserve observed telemetry for removed replicas, restarted containers and recreated same-name workloads, including deleted KubeAI Model Pods. Historical name matching does not verify ownership.
+- Preserve supported vLLM memory estimates across recalculation, runtime replacement and controller restarts without backfilling missing calibration evidence.
+- Deduplicate equivalent GPU scrape sources, retain recommendation history during allocation gaps, and connect graph lines across missing observations and timestamp buckets.
+- Keep history readiness fresh with batched coverage queries. Advance to "Waiting for analysis" when sufficient history is available without inventing numeric KV-cache coverage.
+- Explain GPU eligibility, `above-one-gpu`, `no-usage` and missing-recording-history diagnostics instead of showing unrecognized issues.
+- Preserve each signal's percentile and headroom for KV-cache sizing, and reject conflicting controller producers and policies rather than combining their targets or diagnostics.
+- Keep the logout button right-aligned and the container detail header styled while data is loading.
+
 ## [0.9.5] - 2026-12-08
 
 ### Changed
