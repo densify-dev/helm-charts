@@ -5,7 +5,7 @@ All notable changes to the Kubex Automation Engine Helm chart will be documented
 ## [1.21.0] - 2026-12-09
 
 ### Changed
-- Release chart 1.21.0 with controller image `densify/automation-controller:1.21.0-beta1`.
+- Release chart 1.21.0 with controller image `densify/automation-controller:1.21.0`.
 - Require kubex-crds 1.21.0 for the LocalProactivePolicy API.
 - Support standalone gateway-free deployment without a gateway Secret volume or stub URL. Accept `global.clusterName` as a cluster-name fallback and let umbrella charts set CRD retry instructions through `crdCheck.retryChart`.
 
