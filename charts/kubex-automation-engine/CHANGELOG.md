@@ -2,6 +2,25 @@
 
 All notable changes to the Kubex Automation Engine Helm chart will be documented in this file.
 
+## [1.21.0] - 2026-12-11
+
+### Breaking
+- **[Time-slicing-only KAI compute mode](./BREAKING.md#upgrading-to-1210-or-later-time-slicing-only-kai-compute-mode)**: Migrate `spec.kai.gpuComputeMode: sm-sharing` on AutomationStrategy and ClusterAutomationStrategy resources before upgrading. Only `time-slicing` remains accepted.
+
+### Added
+- LocalProactivePolicy GPU autotuning derives GPU request and limit recommendations from workload metrics (must be used with [Kubex Autotuner](https://autotuner.kubex.ai)).
+- vLLM GPU memory sizing uses KV cache occupancy, model requirements and configurable headroom (must be used with [Kubex Autotuner](https://autotuner.kubex.ai)).
+- A shared allowance of eight physical GPUs per cluster across all LocalProactivePolicies.
+- Optional `rbac.vllm.podLogs` and `rbac.vllm.podExec` grants support KV cache discovery. Both default to disabled.
+
+### Fixed
+- Pod admission and in-place resize check current LimitRanges against final, strategy-bounded values, including request/limit ratios and pod totals. A `LimitRangeFiltered` Warning event identifies raw recommendations that violate namespace constraints.
+
+### Security
+- Update `github.com/moby/spdystream` from v0.5.0 to v0.5.1 to fix CVE-2026-35469.
+
+---
+
 ## [1.20.0] - 2026-12-02
 
 ### Breaking
@@ -18,6 +37,7 @@ All notable changes to the Kubex Automation Engine Helm chart will be documented
 - NvFractions resizes always write `gpu-fraction.limit`, including fixed allocations where request equals limit. Existing matching Pods with an omitted limit are not evicted solely to add the annotation.
 - GPU automation now requires explicit selected request and limit targets per container, with no omitted-target fallback to the other member, live Pod, or workload template. Native NVIDIA and KAI HAMi-core require equal logical targets; NvFractions allows separate values satisfying `0 < request <= limit < 1`. After bounds, each changing member must be enabled or the entire GPU pair is blocked. Unchanged members must remain explicit but need no direction enabled; unrelated CPU and memory changes can still proceed. Static policy admission remains backend-neutral, but each container entry with `requests.gpu` must specify `limits.gpu` in the same entry; another entry or policy cannot supply the required limit. Proactive and GPU reactive recommendations emit equal explicit pairs. GPU request and limit actions are independently disabled by default. Legacy Helm `policy.policies` now renders explicit GPU limit permissions and bounds through `gpu.limits` or its `gpu.limit` alias, alongside `gpu.requests` / `gpu.request`. Omitted limits remain disabled.
 - The container LimitRange filter now also applies when a pod is created and to in-place resizes, and the resource quota pre-check counts quotas set on the plain `cpu`, `memory` and `ephemeral-storage` keys.
+- The gateway sidecar now reads its Kubex credentials from files mounted from the gateway Secret, not from environment variables. No container in the chart receives a Secret value through `secretKeyRef` any more, so the chart meets DISA Kubernetes STIG rule V-242415. The Secret name and its `username`, `epassword` and `DENSIFY_BASE_URL` keys are unchanged, so no values change on upgrade. The `url` key is no longer created or read. See [External Credential Secret](./docs/Configuration-Reference.md#external-credential-secret).
 
 ### Fixed
 - Rollback no longer evicts the same pods over and over when a filter or strategy setting (VPA, HPA, a disabled resize direction, the minimum change threshold, `skip-containers`) holds part of the rollback target back: while a workload is rolling back, its saved rollback values are applied without those checks. See [Rollback Backoff](./docs/Rollback-Backoff.md).
