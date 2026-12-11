@@ -5,7 +5,7 @@ All notable changes to the kubex-autotuner chart will be documented in this file
 ## [1.0.0-rc1] - 2026-12-09
 
 ### Changed
-- Bundle engine chart 1.21.0 with controller image `densify/automation-controller:1.21.0-beta6` and UI chart/image 0.9.6.
+- Bundle engine chart 1.21.0 with controller image `densify/automation-controller:1.21.0` and UI chart/image 0.9.6.
 
 - Match vLLM discovery pod labels with OR semantics. Any configured key/value pair selects a pod; values remain literal and the configured port filter still applies.
 

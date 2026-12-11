@@ -41,9 +41,6 @@ All notable changes to the Kubex autotuner UI Helm chart will be documented in t
 
 ## [0.9.3] - 2026-12-07
 
-### Changed
-- Update the default UI image to 0.9.3.
-
 ### Fixed
 - Restore recommendation history coverage across workload recreation by matching namespace and workload name rather than requiring UID-backed history.
 
@@ -57,7 +54,6 @@ All notable changes to the Kubex autotuner UI Helm chart will be documented in t
 - Include zero-Pod Models without inventing container metadata; extend read-only RBAC for supported controllers.
 
 ### Changed
-- Update the default UI image to 0.9.2.
 - Remove the UI's kube-state-metrics requirement. Live aggregate GPU coverage now uses cAdvisor `container_memory_working_set_bytes` presence and runtime container IDs.
 
 ### Fixed
