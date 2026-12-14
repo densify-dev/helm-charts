@@ -2,6 +2,11 @@
 
 All notable changes to the Kubex Automation Engine Helm chart will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- With KV cache sizing off, vLLM containers are sized from compute utilization and GPU memory bytes like any other container, instead of being skipped with `vllm-kv-sizing`. In `Apply` mode, policies with `kvCacheSizing.enabled: false`, set or left at the default, start resizing their vLLM workloads after the upgrade. Use `RecommendOnly` or narrow the policy's scope first to review the targets.
+
 ## [1.21.0] - 2026-12-11
 
 ### Breaking
