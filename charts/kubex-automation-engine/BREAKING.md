@@ -1,5 +1,9 @@
 # Breaking Changes
 
+## Upgrading to 1.21.0 or later: time-slicing-only KAI compute mode
+
+`spec.kai.gpuComputeMode` no longer accepts `sm-sharing` on `AutomationStrategy` or `ClusterAutomationStrategy`. Only `time-slicing` remains accepted. Existing strategies using `sm-sharing` must be migrated before upgrading so subsequent resource updates pass validation.
+
 ## Upgrading to 1.20.0 or later: explicit GPU request/limit pairs and permissions
 
 GPU requests and limits are independently opt-in on `AutomationStrategy` and `ClusterAutomationStrategy`. Both default to disabled. Enabling request changes no longer authorizes limit changes. Update policy targets and strategy permissions together before relying on GPU automation after upgrading.

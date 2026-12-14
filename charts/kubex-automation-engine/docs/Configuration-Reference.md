@@ -82,11 +82,11 @@ Controllers evaluate the resource configuration, not the presence of work at the
 | `kubex.clusterName` | Cluster identifier presented to Kubex |
 | `kubexCredentials.username` | Required when `createSecrets=true` |
 | `kubexCredentials.epassword` | Required when `createSecrets=true` |
-| `gateway.configSecretName` | Required when `createSecrets=false` |
+| `gateway.configSecretName` | Required when `createSecrets=false` and `gateway.enabled=true` |
 
 ## External Credential Secret
 
-If you want to manage the Kubex credential secret outside Helm, disable Helm secret creation and point the gateway sidecar at a pre-created secret:
+With `gateway.enabled=true`, if you want to manage the Kubex credential secret outside Helm, disable Helm secret creation and point the gateway sidecar at a pre-created secret:
 
 ```yaml
 createSecrets: false
@@ -95,13 +95,23 @@ gateway:
   configSecretName: kubex-gateway-config
 ```
 
-Use `gateway.configSecretName` to reference the Secret name. This is the only chart value used to locate an externally managed gateway secret when `createSecrets=false`.
+Use `gateway.configSecretName` to reference the Secret name. This is the only chart value used to locate an externally managed gateway secret when `createSecrets=false` and the gateway is enabled.
+
+For a credential-free, gateway-free installation, set both `gateway.enabled=false` and `createSecrets=false`. No external gateway Secret or Kubex hostname is needed. Disabling the gateway alone does not disable Secret creation or credential validation. See the [gateway-free example](./Getting-Started.md#for-standalone-installation).
 
 The Secret must:
 
 - exist in the same namespace as the Helm release
 - use the exact key names shown below
 - keep the legacy `DENSIFY_BASE_URL` key because the current gateway image still expects it
+
+The chart mounts these keys into the gateway sidecar as files under `/densify/config/api`, and the gateway reads them from there. No Secret value is injected into a container environment variable, which is what DISA Kubernetes STIG rule V-242415 requires.
+
+| Secret key | Mounted file | Gateway setting |
+| --- | --- | --- |
+| `username` | `DENSIFY_USERNAME` | Kubex username |
+| `epassword` | `DENSIFY_EPASSWORD` | Encrypted Kubex password |
+| `DENSIFY_BASE_URL` | `DENSIFY_BASE_URL` | Kubex base URL, including the scheme |
 
 Example:
 
@@ -115,15 +125,16 @@ type: Opaque
 stringData:
   username: "<kubex-username>"
   epassword: "<kubex-encrypted-password>"
-  url: "<instance>.kubex.ai"
   DENSIFY_BASE_URL: "https://<instance>.kubex.ai"
 ```
+
+The `url` key that earlier chart versions required is no longer read. An existing Secret that still has it keeps working.
 
 Keep `kubex.url.host` set in your values file so the release configuration still documents the target Kubex instance, even when the secret is managed outside Helm.
 
 For non-TLS upstream endpoints, set `kubex.url.scheme` to `http`.
 
-Note: `kubexCredentials.userSecretName` is currently not consumed by this chart. When `createSecrets=false`, set `gateway.configSecretName` instead.
+Note: `kubexCredentials.userSecretName` is currently not consumed by this chart. When `createSecrets=false` and the gateway is enabled, set `gateway.configSecretName` instead.
 
 ## Secondary/DR Cluster Mode
 
@@ -201,6 +212,21 @@ secondaryCluster:
 | `cleanup.podSecurityContext` | `{}` | Optional pod security context for the pre-delete cleanup job |
 | `cleanup.securityContext` | chart default | Container security context for the pre-delete cleanup job |
 | `cleanup.resources` | requests `cpu: 10m`, `memory: 32Mi`; limits `memory: 64Mi` | Resource requests and limits for the pre-delete cleanup job |
+
+### vLLM KV cache discovery permissions
+
+| Value | Default | Purpose |
+| --- | --- | --- |
+| `rbac.vllm.podLogs.enabled` | `false` | Grant `get` on `pods/log` for the Log source |
+| `rbac.vllm.podLogs.namespaces` | `[]` | Namespaces for the enabled log grant; empty grants cluster-wide access |
+| `rbac.vllm.podExec.enabled` | `false` | Grant `create` on `pods/exec` for the Exec source |
+| `rbac.vllm.podExec.namespaces` | `[]` | Namespaces for the enabled exec grant when `allNamespaces` is `false` |
+| `rbac.vllm.podExec.allNamespaces` | `true` | Grant exec cluster-wide when enabled; set `false` and list namespaces to restrict access |
+
+These grants require `rbac.create: true`. Neither is enabled by default, but
+external RBAC can still permit Log or Exec discovery. See the
+[RBAC guide](./RBAC-Guide.md#optional-vllm-log-and-exec-permissions) for a
+namespace-restricted example.
 
 ### Build Information Metrics
 
