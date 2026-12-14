@@ -1,3 +1,7 @@
+{{- define "kubex-automation-engine.gatewayEnabled" -}}
+{{- if .Values.gateway.enabled -}}true{{- else -}}false{{- end -}}
+{{- end -}}
+
 {{/*
 Validate kubexCredentials.epassword is provided if createSecrets is true
 */}}
