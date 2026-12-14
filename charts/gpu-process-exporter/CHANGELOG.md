@@ -2,6 +2,16 @@
 
 All notable changes to the gpu-process-exporter Helm chart will be documented in this file.
 
+## [1.1.11] - 2026-12-14
+
+### Added
+- Added configurable `priorityClassName` to the DaemonSet pod template.
+
+### Removed
+- Removed `topologySpreadConstraints` from the DaemonSet template, values, and schema, as topology spread constraints are not applicable to DaemonSets.
+
+---
+
 ## [1.1.10] - 2026-11-30
 
 ### Changed

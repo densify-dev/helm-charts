@@ -64,6 +64,10 @@ The following table lists configuration parameters in values.yaml and their defa
 | `service.annotations` |  | Additional annotations to add to the Service. |  |
 | `hostProcMount` |  | Host path mounted into the exporter as `/host/proc`. See [here](#kind-clusters-and-proprietary-driver). | `/proc` |
 | `nvmlSearchPath` |  | Override path used by the exporter to find NVML shared libraries. See [here](#non-standard-nvml-so-files-location). |  |
+| `nodeSelector` |  | Node selector labels for DaemonSet pod assignment. | `kubernetes.io/os: linux`, `nvidia.com/gpu.present: "true"` |
+| `tolerations` |  | Tolerations for DaemonSet pod assignment. | `nvidia.com/gpu` and `kubernetes.io/arch` `NoSchedule` |
+| `affinity` |  | Affinity rules for DaemonSet pod assignment. | `{}` |
+| `priorityClassName` |  | PriorityClass name to assign to DaemonSet pods. | `""` |
 
 ### Kind clusters and proprietary driver
 

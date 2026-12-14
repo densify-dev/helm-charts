@@ -259,15 +259,11 @@
       ],
       "additionalProperties": true
     },
-    "topologySpreadConstraints": {
+    "priorityClassName": {
       "type": [
-        "array",
+        "string",
         "null"
-      ],
-      "items": {
-        "type": "object",
-        "additionalProperties": true
-      }
+      ]
     }
   },
   "additionalProperties": true
