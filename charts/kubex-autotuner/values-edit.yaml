@@ -1,0 +1,7 @@
+# Offline publication lint only.
+global:
+  clusterName: lint-test
+
+kubex-automation-engine:
+  crdCheck:
+    skip: true

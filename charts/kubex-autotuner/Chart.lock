@@ -1,0 +1,15 @@
+dependencies:
+- name: gpu-process-exporter
+  repository: https://densify-dev.github.io/helm-charts
+  version: 1.1.10
+- name: kubex-automation-engine
+  repository: https://densify-dev.github.io/helm-charts
+  version: 1.21.0
+- name: kubex-autotuner-ui
+  repository: https://densify-dev.github.io/helm-charts
+  version: 0.9.6
+- name: prometheus
+  repository: https://prometheus-community.github.io/helm-charts
+  version: 29.37.2
+digest: sha256:6d9013990f7374239708186acef0262ea1312f8353b1d244f785b95345a2c0a2
+generated: "2026-12-14T17:19:07.64227979Z"

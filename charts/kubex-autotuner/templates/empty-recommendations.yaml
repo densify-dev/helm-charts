@@ -1,0 +1,12 @@
+{{- $engine := index .Values "kubex-automation-engine" -}}
+{{- if and $engine.enabled $engine.namespaceOverride (ne $engine.namespaceOverride .Release.Namespace) -}}
+{{- fail "kubex-automation-engine.namespaceOverride must be empty or equal to the release namespace" -}}
+{{- end -}}
+{{- if and $engine.enabled $engine.localRecommendations.enabled (eq $engine.localRecommendations.configMapName "kubex-autotuner-empty-recommendations") }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kubex-autotuner-empty-recommendations
+data:
+  {{ $engine.localRecommendations.fileName | default "recommendations.json" | quote }}: '{"results":[]}'
+{{- end }}

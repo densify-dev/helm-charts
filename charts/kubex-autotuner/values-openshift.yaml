@@ -1,0 +1,22 @@
+# OpenShift profile for the standalone Kubex Autotuner.
+# Combine this file with one sizing overlay and customer values.
+
+openshift:
+  enabled: true
+
+gpu-process-exporter:
+  enabled: true
+
+# UI support on OpenShift is deferred.
+kubex-autotuner-ui:
+  enabled: false
+
+kubex-automation-engine:
+  openshift:
+    enabled: true
+
+autotuner-prometheus:
+  server:
+    # OpenShift assigns an allowed UID/GID through the SCC. Do not request
+    # the chart's fixed Kubernetes UID/GID values.
+    securityContext: null
