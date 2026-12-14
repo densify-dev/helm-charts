@@ -11,7 +11,7 @@ keywords:
   - vllm
 dependencies:
   - name: gpu-process-exporter
-    version: "1.1.9"
+    version: "1.1.10"
     repository: https://densify-dev.github.io/helm-charts
     condition: gpu-process-exporter.enabled
   - name: kubex-automation-engine
