@@ -4,12 +4,12 @@ dependencies:
   version: 1.1.10
 - name: kubex-automation-engine
   repository: https://densify-dev.github.io/helm-charts
-  version: 1.21.0
+  version: 1.21.1
 - name: kubex-autotuner-ui
   repository: https://densify-dev.github.io/helm-charts
   version: 0.9.6
 - name: prometheus
   repository: https://prometheus-community.github.io/helm-charts
   version: 29.37.2
-digest: sha256:6d9013990f7374239708186acef0262ea1312f8353b1d244f785b95345a2c0a2
-generated: "2026-12-14T17:19:07.64227979Z"
+digest: sha256:bf85048203e5cfd9d7c91ab5e4ea814f1e74a9e0ce52d12e359fb898fe6dbcda
+generated: "2026-12-14T20:43:24.877053187Z"
