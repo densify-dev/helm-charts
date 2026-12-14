@@ -163,7 +163,7 @@ with tempfile.TemporaryDirectory() as dest:
         helm("package", source, "--destination", dest)
     with tarfile.open(Path(dest) / "kubex-crds-1.21.0.tgz") as archive:
         assert any(n.endswith("rightsizing.kubex.ai_localproactivepolicies.yaml") for n in archive.getnames())
-    with tarfile.open(Path(dest) / "kubex-autotuner-1.0.0-rc1.tgz") as archive:
+    with tarfile.open(Path(dest) / "kubex-autotuner-1.0.0.tgz") as archive:
         prefix = "kubex-autotuner/charts/kubex-automation-engine/"
         assert yaml.safe_load(archive.extractfile(prefix + "Chart.yaml"))["version"] == "1.21.0"
         assert yaml.safe_load(archive.extractfile(prefix + "values.yaml"))["crdCheck"]["minCRDsHelmVersion"] == "1.21.0"

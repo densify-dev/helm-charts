@@ -2,7 +2,7 @@
 
 All notable changes to the kubex-autotuner chart will be documented in this file.
 
-## [1.0.0-rc1] - 2026-12-09
+## [1.0.0] - 2026-12-09
 
 ### Changed
 - Bundle engine chart 1.21.0 with controller image `densify/automation-controller:1.21.0` and UI chart/image 0.9.6.
