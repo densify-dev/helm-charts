@@ -94,6 +94,17 @@ spec:
         {{- end }}
       {{- end }}
       {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.priorityClassName }}
+      priorityClassName: {{ . | quote }}
+      {{- end }}
+      {{- with .Values.topologySpreadConstraints }}
+      topologySpreadConstraints:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
@@ -102,11 +113,23 @@ spec:
       tolerations:
         {{- toYaml . | nindent 6 }}
       {{- end }}
-      {{- if and $relayEnabled .Values.relay.tlsCaSecretName }}
+      {{- if $relayEnabled }}
       volumes:
+      # The relay reads each file under /densify/config/api as the setting named after the file,
+      # so the credentials reach it as files and never as environment variables.
+      - name: relay-credentials
+        secret:
+          secretName: {{ $useForwarderSecretRef | ternary $forwarderSecretName "densify-api-secret" | quote }}
+          items:
+          - key: {{ $useForwarderSecretRef | ternary .Values.forwarderCredentialsSecretRef.usernameKey "username" | quote }}
+            path: DENSIFY_USERNAME
+          - key: {{ $useForwarderSecretRef | ternary .Values.forwarderCredentialsSecretRef.epasswordKey "epassword" | quote }}
+            path: DENSIFY_EPASSWORD
+      {{- if .Values.relay.tlsCaSecretName }}
       - name: relay-ca
         secret:
           secretName: {{ .Values.relay.tlsCaSecretName }}
+      {{- end }}
       {{- end }}
       containers:
       - name: {{ include "kubex-connector.name" . }}
@@ -234,30 +257,6 @@ spec:
           {{- else }}
           value: {{ printf "https://%s" (include "kubex-connector.kubexHost" .) | quote }}
           {{- end }}
-        - name: DENSIFY_USERNAME
-          {{- if $useForwarderSecretRef }}
-          valueFrom:
-            secretKeyRef:
-              name: {{ $forwarderSecretName | quote }}
-              key: {{ .Values.forwarderCredentialsSecretRef.usernameKey | quote }}
-          {{- else }}
-          valueFrom:
-            secretKeyRef:
-              name: densify-api-secret
-              key: username
-          {{- end }}
-        - name: DENSIFY_EPASSWORD
-          {{- if $useForwarderSecretRef }}
-          valueFrom:
-            secretKeyRef:
-              name: {{ $forwarderSecretName | quote }}
-              key: {{ .Values.forwarderCredentialsSecretRef.epasswordKey | quote }}
-          {{- else }}
-          valueFrom:
-            secretKeyRef:
-              name: densify-api-secret
-              key: epassword
-          {{- end }}
         {{- if and .Values.relay.tlsCaSecretName .Values.relay.tlsCaKey }}
         - name: SSL_CERT_FILE
           value: /etc/relay-ca/{{ .Values.relay.tlsCaKey }}
@@ -266,8 +265,11 @@ spec:
         - name: {{ .name }}
           value: {{ .value | quote }}
         {{- end }}
-        {{- if .Values.relay.tlsCaSecretName }}
         volumeMounts:
+        - name: relay-credentials
+          mountPath: /densify/config/api
+          readOnly: true
+        {{- if .Values.relay.tlsCaSecretName }}
         - name: relay-ca
           mountPath: /etc/relay-ca
           readOnly: true

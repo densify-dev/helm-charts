@@ -3,6 +3,13 @@
 
 All notable changes to the Kubex Connector Helm chart will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- Optional pod `affinity`, `priorityClassName`, and `topologySpreadConstraints` scheduling controls.
+
+---
+
 ## [1.16.0] - 2026-11-13
 
 ### Changed

@@ -155,6 +155,7 @@ prometheus:
   prometheus-pushgateway:
     enabled: false 
   kube-state-metrics:
+    fullnameOverride: kubex-kube-state-metrics
     prometheusScrape: false
     tolerations:
       - key: "kubernetes.io/arch"
@@ -188,6 +189,7 @@ prometheus:
       - resourcequotas
       - statefulsets
   prometheus-node-exporter:
+    fullnameOverride: kubex-prometheus-node-exporter
     prometheusScrape: false
     service:
       port: 9191

@@ -268,7 +268,7 @@ For additional automation engine configuration options, refer to the [Kubex Auto
 ## Limitations
 
 * Supported architectures: amd64 (x64), arm64
-* Release name: the helm chart release name **must** be set to `kubex` to ensure interdependencies are met
+* Release name: must be a valid Kubernetes DNS-1035 label (lowercase alphanumeric characters or `-`, starting with a letter and ending with an alphanumeric character; no `.`), up to 46 characters with the default components enabled (or up to 29 characters when `kubex-automation-engine.enabled=true` without setting `kubex-automation-engine.fullnameOverride`)
 
 ## Further Details
 
