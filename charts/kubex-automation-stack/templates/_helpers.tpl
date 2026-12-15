@@ -136,7 +136,10 @@ default
 {{- end -}}
 
 {{- define "common.checkValues" -}}
-{{- $autotuner := index .Values "kubex-autotuner" -}}
+{{- $autotuner := index .Values "kubex-autotuner" | default dict -}}
+{{- if not (hasKey $autotuner "enabled") -}}
+  {{- fail "kubex-autotuner.enabled is missing. For upgrades from 1.1.53, retry the original upgrade command with --reset-then-reuse-values instead of --reuse-values." -}}
+{{- end -}}
 {{- if $autotuner.enabled -}}
   {{- range $component := list "gpu-process-exporter" "kubex-automation-engine" -}}
     {{- if (index $autotuner $component "enabled") -}}
@@ -151,10 +154,10 @@ default
 {{- $deployPrometheus := .Values.stack.prometheus.deploy -}}
 {{- $engine := index .Values "kubex-automation-engine" -}}
 {{- $autotunerPrometheus := and $autotuner.enabled (index $autotuner "autotuner-prometheus" "enabled") -}}
-{{- if and $engine.enabled $engine.globalConfiguration.enabled $autotuner.enabled (not $autotunerPrometheus) (eq $engine.globalConfiguration.prometheus.url "http://kubex-stack-prometheus") -}}
+{{- if and $engine.enabled $engine.globalConfiguration.enabled $autotuner.enabled (not $autotunerPrometheus) (or (empty (trim $engine.globalConfiguration.prometheus.url)) (eq $engine.globalConfiguration.prometheus.url "http://kubex-stack-prometheus")) -}}
   {{- fail "kubex-automation-engine.globalConfiguration.prometheus.url must be overridden with an Autotuner-compatible endpoint when Autotuner Prometheus is disabled." -}}
 {{- end -}}
-{{- if and $engine.enabled $engine.globalConfiguration.enabled (not (or $deployPrometheus $autotunerPrometheus)) (eq $engine.globalConfiguration.prometheus.url "http://kubex-stack-prometheus") -}}
+{{- if and $engine.enabled $engine.globalConfiguration.enabled (not (or $deployPrometheus $autotunerPrometheus)) (or (empty (trim $engine.globalConfiguration.prometheus.url)) (eq $engine.globalConfiguration.prometheus.url "http://kubex-stack-prometheus")) -}}
   {{- fail "kubex-automation-engine.globalConfiguration.prometheus.url must be overridden when no managed Prometheus provider is enabled." -}}
 {{- end -}}
 {{- $ui := index $autotuner "kubex-autotuner-ui" -}}
