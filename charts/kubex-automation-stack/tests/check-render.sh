@@ -171,10 +171,12 @@ cases = [
     ([e], True, "enterprise", True, False, None),
     ([e, a], True, "autotuner", True, True, None),
     ([e, a, no_enterprise], True, "autotuner", False, True, None),
-    ([e, a, no_auto], True, "enterprise", True, False, None),
+    ([e, a, no_auto, url_flag], True, "enterprise", True, False, external),
+    ([e, a, no_auto, no_enterprise, url_flag], True, None, False, False, external),
     ([e, no_enterprise, no_auto, url_flag], True, None, False, False, external),
     ([e, a, url_flag], True, "autotuner", True, True, external),
 ]
+render([e, a, no_auto], error=f"{engine}.globalConfiguration.prometheus.url")
 for overlays in [[], ["values-openshift.yaml"]]:
     render([e, no_enterprise], overlays=overlays,
            error=f"{engine}.globalConfiguration.prometheus.url")
@@ -182,8 +184,12 @@ for overlays in [[], ["values-openshift.yaml"]]:
            error=f"{engine}.globalConfiguration.prometheus.url")
     for flags in [[e, no_enterprise, url_flag],
                   [e, no_enterprise, f"{engine}.globalConfiguration.enabled=false"],
+                  [e, a, no_auto, f"{engine}.globalConfiguration.enabled=false"],
+                  [e, a, no_auto, no_enterprise, f"{engine}.globalConfiguration.enabled=false"],
                   [no_enterprise]]:
-        render(flags, overlays=overlays)
+        resources = render(flags, overlays=overlays)
+        if f"{engine}.globalConfiguration.enabled=false" in flags:
+            assert not any(r["kind"] == "GlobalConfiguration" for r in resources)
 count = 0
 for release, namespace in [("kubex", "validation"), ("other", "other-validation")]:
     for size in [None, "xsmall", "small", "medium", "large"]:

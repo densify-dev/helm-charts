@@ -170,7 +170,9 @@ All stack dependencies come from published Helm repositories. For a source check
 
 The engine defaults to `http://kubex-stack-prometheus`. This stack-owned Service selects Autotuner Prometheus when both `kubex-autotuner.enabled` and `kubex-autotuner.autotuner-prometheus.enabled` are true. Otherwise it selects Enterprise Prometheus when `stack.prometheus.deploy=true`. Both existing Prometheus Services keep their names and can coexist. The forwarder continues using Enterprise Prometheus, or its configured external endpoint.
 
-Explicit `kubex-automation-engine.globalConfiguration.prometheus.url` overrides always win, including HTTPS, ports and paths. When neither managed Prometheus is deployed, the routing Service is omitted. Supply an explicit engine URL in that case, including on OpenShift without Autotuner Prometheus. The engine does not inherit the forwarder's Thanos endpoint or credentials.
+Explicit `kubex-automation-engine.globalConfiguration.prometheus.url` overrides always win, including HTTPS, ports and paths. When Autotuner is enabled without its bundled Prometheus, chart-managed GlobalConfiguration requires an explicit engine URL, even if Enterprise Prometheus is deployed. That endpoint must scrape Autotuner's required GPU and vLLM inputs and run its five-minute and hourly recording rules. Enterprise Prometheus does not provide these rules by default. With `kubex-automation-engine.globalConfiguration.enabled=false`, configure the compatible endpoint in your externally managed GlobalConfiguration instead.
+
+When neither managed Prometheus is deployed, the routing Service is omitted. Supply an explicit engine URL in that case, including on OpenShift without Autotuner Prometheus. The engine does not inherit the forwarder's Thanos endpoint or credentials.
 
 Optional Log/Exec KV discovery permissions belong under the stack engine's `kubex-automation-engine.rbac.vllm`, not the disabled nested engine. Both grants are off by default. To limit access to workload namespaces:
 
