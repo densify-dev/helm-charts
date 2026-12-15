@@ -2,6 +2,13 @@
 
 All notable changes to the kubex-automation-stack chart will be documented in this file.
 
+## [1.1.53] - 2026-12-15
+
+### Changed
+- Updated kubex-connector dependency to 1.20.0.
+- Updated kubex-ai-cdi dependency to 1.20.0.
+---
+
 ## [1.1.52] - 2026-12-15
 
 ### Changed
