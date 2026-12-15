@@ -2,6 +2,15 @@
 
 All notable changes to the kubex-automation-stack chart will be documented in this file.
 
+## [1.1.51] - 2026-12-15
+
+### Changed
+- Updated container-optimization-data-forwarder dependency to 4.0.22.
+- Updated kubex-automation-engine dependency to 1.21.1.
+- Updated gpu-process-exporter dependency to 1.1.12.
+- Updated node-labeler dependency to 0.1.4.
+---
+
 ## [1.1.50] - 2026-12-07
 
 ### Changed
