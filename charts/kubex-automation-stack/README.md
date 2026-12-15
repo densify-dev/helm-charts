@@ -189,6 +189,20 @@ kubex-automation-engine:
 
 Pod logs may expose sensitive data; pod exec runs commands as the container user. Empty `podLogs.namespaces` grants cluster-wide log access. The engine defaults `podExec.allNamespaces` to `true`, so set it to `false` when specifying namespaces. Without these grants, configure policies to use permitted discovery sources or provide `kvBytesPerBlock` explicitly.
 
+### Upgrading to 1.1.52
+
+When upgrading from 1.1.51, use `--reset-then-reuse-values`, not `--reuse-values`.
+This applies the new Autotuner opt-out and Prometheus routing defaults, then
+preserves your existing overrides. `--reuse-values` skips those new defaults and
+can install Autotuner and its nested engine and exporter without an opt-in.
+Requires Helm 3.14 or later. For the release `kubex` in namespace `kubex`:
+
+```shell
+helm upgrade kubex kubex/kubex-automation-stack \
+  --namespace kubex --version 1.1.52 \
+  --reset-then-reuse-values
+```
+
 Keep the same Helm release and namespace. Before upgrading, back up metrics and
 render the chart to verify that the Prometheus PVC name and volume reference
 remain unchanged. Do not shrink an existing PVC through a sizing overlay. Render
