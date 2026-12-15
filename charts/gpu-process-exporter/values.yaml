@@ -1,6 +1,6 @@
 image:
   repository: densify/gpu-process-exporter
-  tag: "1.1.6"
+  tag: "1.1.7"
   pullPolicy: Always
 
 serviceAccount:
@@ -32,6 +32,8 @@ resources:
 hostProcMount: null
 
 nvmlSearchPath: null
+
+reportZeroMediaUtilization: false
 
 nodeSelector:
   kubernetes.io/os: linux
