@@ -49,4 +49,4 @@ tolerations:
 
 affinity: {}
 
-topologySpreadConstraints: []
+priorityClassName: ""

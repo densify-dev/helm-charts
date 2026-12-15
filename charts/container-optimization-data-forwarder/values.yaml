@@ -176,7 +176,11 @@ tolerations:
     operator: "Exists"
     effect: "NoSchedule"
 
+affinity: {}
+
 topologySpreadConstraints: []
+
+priorityClassName: ""
 
 # Optional: Additional labels and annotations to add to CronJob and Job resources
 extraLabels: {}
