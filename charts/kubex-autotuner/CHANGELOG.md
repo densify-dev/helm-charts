@@ -2,6 +2,12 @@
 
 All notable changes to the kubex-autotuner chart will be documented in this file.
 
+## [1.0.3] - 2026-12-15
+
+### Added
+
+- `kubex:vllm_kv_cache_coverage` recording rules (`:5m` and `:windows1h`): one record per container for each 5 minutes with KV cache occupancy at any cache size, without a statistic. The automation engine counts a vLLM container's history from them, so a resize, which changes the cache size, no longer restarts it. Older engines ignore them.
+
 ## [1.0.2] - 2026-12-15
 
 ### Added
