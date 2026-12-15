@@ -2,7 +2,7 @@ enabled: false
 
 image:
   repository: densify/kubex-ai-cdi
-  tag: 1.19.0
+  tag: 1.20.0
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []
@@ -229,6 +229,32 @@ securityContext:
   fsGroup: null
 
 nodeSelector: {}
+
+# Optional Kubernetes scheduling controls. Referenced node labels and the
+# PriorityClass must already exist in the target cluster.
+affinity: {}
+
+priorityClassName: ""
+# Example scheduling configuration:
+# affinity:
+#   nodeAffinity:
+#     requiredDuringSchedulingIgnoredDuringExecution:
+#       nodeSelectorTerms:
+#         - matchExpressions:
+#             - key: kubex.densify.com/workload
+#               operator: In
+#               values: [cdi]
+#     preferredDuringSchedulingIgnoredDuringExecution:
+#       - weight: 100
+#         preference:
+#           matchExpressions:
+#             - key: topology.kubernetes.io/zone
+#               operator: In
+#               values: [zone-a]
+# priorityClassName: kubex-cdi
+
+# Optional topology spread constraints for distributing CDI pods.
+topologySpreadConstraints: []
 
 tolerations: []
 

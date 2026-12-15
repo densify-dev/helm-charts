@@ -30,6 +30,37 @@ Each value sets both the container port and the matching listen address (`CONNEC
 
 The chart also creates the Service `<fullname>-metrics-service` (type `ClusterIP`), which exposes the `metrics` port and, when the relay runs, the `relay-metrics` port. Its EndpointSlices are named `<fullname>-metrics-service-<suffix>`, for scrape configs that discover targets through endpoints.
 
+## Scheduling
+
+Use `affinity` to provide Kubernetes pod affinity or anti-affinity rules, including `nodeAffinity` rules for required or preferred node labels. Use `priorityClassName` to assign an existing Kubernetes PriorityClass to the pod. Both values default to unset, so existing scheduling behavior is unchanged. The chart does not create the referenced nodes, labels, or PriorityClass.
+
+```yaml
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubex.densify.com/workload
+              operator: In
+              values: [connector]
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        preference:
+          matchExpressions:
+            - key: topology.kubernetes.io/zone
+              operator: In
+              values: [zone-a]
+priorityClassName: kubex-connector
+
+topologySpreadConstraints:
+  - maxSkew: 1
+    topologyKey: topology.kubernetes.io/zone
+    whenUnsatisfiable: DoNotSchedule
+    labelSelector:
+      matchLabels:
+        app.kubernetes.io/name: kubex-connector
+```
+
 ## Deploy
 
 ```bash
@@ -47,3 +78,14 @@ helm upgrade --install kubex-connector ./charts/kubex-connector \
 kubectl --context <KUBEX_CUSTOMER_CONTEXT> -n kubex-ai get pods
 kubectl --context <KUBEX_CUSTOMER_CONTEXT> -n kubex-ai logs deploy/kubex-connector-deployment
 ```
+
+## Relay credentials
+
+The relay sidecar authenticates to Kubex with a username and an encrypted password. The chart mounts them into the relay container as files under `/densify/config/api`, and the relay reads them from there. No Secret value is injected into a container environment variable, which is what DISA Kubernetes STIG rule V-242415 requires.
+
+| Mounted file | Default source | With `forwarderCredentialsSecretRef.name` set |
+| --- | --- | --- |
+| `DENSIFY_USERNAME` | Key `username` of Secret `densify-api-secret` | Key `forwarderCredentialsSecretRef.usernameKey` of that Secret |
+| `DENSIFY_EPASSWORD` | Key `epassword` of Secret `densify-api-secret` | Key `forwarderCredentialsSecretRef.epasswordKey` of that Secret |
+
+The Secret must exist in the release namespace. The files are mounted only when the relay sidecar runs, that is when `relay.enabled` is true and `env.CONNECTOR_PROXY_WS_URL` is not set.
