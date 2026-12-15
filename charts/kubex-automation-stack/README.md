@@ -67,7 +67,7 @@ helm upgrade --install kubex-crds kubex/kubex-crds \
   --create-namespace
 ```
 
-The engine requires `kubex-crds >= 1.21.1` in the same namespace before the stack creates automation-engine resources, including LocalProactivePolicy. Keep the engine's CRD compatibility check enabled for installations and upgrades.
+Install `kubex-crds >= 1.21.1` in the same namespace before enabling or upgrading the engine.
 
 6. If your cluster is not OpenShift, run this command:
 
@@ -83,40 +83,30 @@ helm install --create-namespace -n kubex -f values-edit.yaml -f <sizing file> -f
 
 To override any OpenShift defaults, add another values file or `--set` options after the OpenShift overlay.
 
-## Upgrade guidance
+## Upgrading
 
-### Upgrading to 1.1.48 or later
+Requires Helm 3.14 or later. Keep your existing release name and namespace, replacing `kubex` below if needed. Use `--reset-then-reuse-values`, not `--reuse-values`, to apply new chart defaults alongside saved overrides.
 
-Kubex and proxy credential Secret mounts require collector image `4.9.1` or later. Before upgrading, update any pins set through `image`, `images.dataCollection.tag`, or `images.dataCollection.specificTag` under `container-optimization-data-forwarder`, and refresh any registry mirror. With the floating tag `4`, keep the pull policy at `Always` so nodes do not reuse an older cached image.
-
-The forwarder’s Secret volumes request file mode `0400`. Kubernetes adds group read when applying `fsGroup`, giving non-root containers access with effective mode `0440`. With `container-optimization-data-forwarder.assignedUIDs: true`, the cluster must assign an `fsGroup` that the containers can use to read the files.
-
-If upgrading from a chart version earlier than `1.0.12`, also follow both legacy upgrade sections below. The [`values-upgrade-pre-1.1.9.yaml`](https://raw.githubusercontent.com/densify-dev/helm-charts/master/charts/kubex-automation-stack/values-upgrade-pre-1.1.9.yaml) overlay is only needed when the release being upgraded is from before `1.1.9`. Apply the `1.0.12` Prometheus configuration guidance first, then apply the `1.1.9` resource naming guidance. If upgrading from `1.0.12` through `1.1.8`, also follow the `1.1.9` section.
-
-## Upgrading from pre-1.1.9 releases
-
-When upgrading a release originally installed with a chart version earlier than `1.1.9` to the latest chart, note that the default resource names have changed to prevent `kubex-kubex-*`. Helm will recreate resources whose names change. Completed `kubex-kubex-stack-*` Job pods remain until Kubernetes removes them through the configured history or TTL settings.
-
-When upgrading with `--reset-then-reuse-values`, add the upgrade overlay because Helm may retain the old values:
+Before upgrading, back up metrics and verify that the Prometheus PVC name and volume reference remain unchanged. Do not shrink existing PVCs through a sizing overlay. If the engine is enabled, follow the [CRD prerequisite](#installation) first.
 
 ```shell
-helm upgrade -n kubex --reset-then-reuse-values \
-  -f https://raw.githubusercontent.com/densify-dev/helm-charts/master/charts/kubex-automation-stack/values-upgrade-pre-1.1.9.yaml \
-  kubex kubex/kubex-automation-stack
+helm repo update
+helm upgrade kubex kubex/kubex-automation-stack \
+  --namespace kubex --reset-then-reuse-values
 ```
 
-## Upgrading from versions earlier than 1.0.12
+Add any updated override files with `-f`. On OpenShift, download and reapply the current [values-openshift.yaml](https://raw.githubusercontent.com/densify-dev/helm-charts/master/charts/kubex-automation-stack/values-openshift.yaml) before site-specific overrides, for example `-f values-openshift.yaml -f values-edit.yaml`.
 
-When upgrading from a chart version earlier than `1.0.12` to the latest chart, the bundled Prometheus jobs must use `prometheus.scrapeConfigs` instead of the legacy `prometheus.serverFiles.prometheus.yml.scrape_configs` path. If the old values are reused during upgrade, Prometheus can receive both copies and fail because of duplicate scrape job names.
+For older releases, download the applicable migration overlays and append them with `-f` after other values files, in this order:
 
-Add both upgrade overlays at the end of the command when upgrading from a version earlier than `1.0.12`:
+- From before `1.0.12`: apply [values-upgrade-pre-1.0.12.yaml](https://raw.githubusercontent.com/densify-dev/helm-charts/master/charts/kubex-automation-stack/values-upgrade-pre-1.0.12.yaml), then [values-upgrade-pre-1.1.9.yaml](https://raw.githubusercontent.com/densify-dev/helm-charts/master/charts/kubex-automation-stack/values-upgrade-pre-1.1.9.yaml). The first clears legacy `prometheus.serverFiles.prometheus.yml.scrape_configs` to prevent duplicate scrape jobs.
+- From `1.0.12` through `1.1.8`: apply only `values-upgrade-pre-1.1.9.yaml`.
 
-```shell
-helm upgrade -n kubex --reset-then-reuse-values \
-  -f https://raw.githubusercontent.com/densify-dev/helm-charts/master/charts/kubex-automation-stack/values-upgrade-pre-1.0.12.yaml \
-  -f https://raw.githubusercontent.com/densify-dev/helm-charts/master/charts/kubex-automation-stack/values-upgrade-pre-1.1.9.yaml \
-  kubex kubex/kubex-automation-stack
-```
+The `values-upgrade-pre-1.1.9.yaml` overlay changes component resource names; renamed resources are recreated. If you override `kubex-connector.forwarderConfigMap.name` or `kubex-ai-cdi.worker.clusterNameConfigMap.name`, update those overrides to `kubex-stack-runtime`.
+
+Kubex and proxy credential Secret mounts require collector image `4.9.1` or later. Update any pins set through `image`, `images.dataCollection.tag`, or `images.dataCollection.specificTag` under `container-optimization-data-forwarder`, and refresh registry mirrors. With floating tag `4`, keep the pull policy at `Always`. With `container-optimization-data-forwarder.assignedUIDs: true`, the cluster must assign an `fsGroup` that lets containers read the credential files.
+
+If migrating a standalone automation engine into this stack, uninstall it first, install or upgrade `kubex-crds >= 1.21.1` in the stack namespace, then upgrade the stack with `kubex-automation-engine.enabled=true`.
 
 ## Sizing
 
@@ -164,76 +154,13 @@ The following table lists configuration parameters in `values-edit.yaml`.
 | `kubex-connector.heartbeatSeconds`                                               |                    | Connector heartbeat interval in seconds |
 | `kubex-connector.requestTimeoutSeconds`                                          |                    | Connector request timeout in seconds |
 
-The connector, CDI, forwarder, and Enterprise Prometheus are controlled by their component-specific values. Set both `kubex-autotuner.enabled=true` and `kubex-automation-engine.enabled=true` to install Autotuner with its controller. Its nested engine and exporter must remain disabled. The stack owns the engine and GPU exporter, independently controlled by `kubex-automation-engine.enabled` and `gpu-process-exporter.enabled`. Component resources are selected by the `values-xsmall.yaml`, `values-small.yaml`, `values-medium.yaml`, and `values-large.yaml` overlays.
+Set both `kubex-autotuner.enabled=true` and `kubex-automation-engine.enabled=true` to enable Autotuner. Leave its nested engine and exporter disabled, as configured by default. Component resources are selected by the sizing overlays.
 
-All stack dependencies come from published Helm repositories. For a source checkout, run `helm dependency build charts/kubex-automation-stack`; sibling chart sources are not required.
+Without managed Prometheus, set explicit `kubex-automation-engine.globalConfiguration.prometheus.url` and, if the UI is enabled, `kubex-autotuner.kubex-autotuner-ui.prometheus.url` in [values.yaml](values.yaml). When Autotuner's bundled Prometheus is disabled, supply an explicit engine endpoint that scrapes its required GPU/vLLM inputs and runs its five-minute and hourly recording rules. Enterprise Prometheus does not supply these rules by default. If `kubex-automation-engine.globalConfiguration.enabled=false`, configure that endpoint in the externally managed [GlobalConfiguration](../kubex-automation-engine/docs/Global-Configuration.md) instead.
 
-The engine defaults to `http://kubex-stack-prometheus`. This stack-owned Service selects Autotuner Prometheus when both `kubex-autotuner.enabled` and `kubex-autotuner.autotuner-prometheus.enabled` are true. Otherwise it selects Enterprise Prometheus when `stack.prometheus.deploy=true`. Both existing Prometheus Services keep their names and can coexist. The forwarder continues using Enterprise Prometheus, or its configured external endpoint.
-
-Explicit `kubex-automation-engine.globalConfiguration.prometheus.url` overrides always win, including HTTPS, ports and paths. When Autotuner is enabled without its bundled Prometheus, chart-managed GlobalConfiguration requires an explicit engine URL, even if Enterprise Prometheus is deployed. That endpoint must scrape Autotuner's required GPU and vLLM inputs and run its five-minute and hourly recording rules. Enterprise Prometheus does not provide these rules by default. With `kubex-automation-engine.globalConfiguration.enabled=false`, configure the compatible endpoint in your externally managed GlobalConfiguration instead.
-
-When neither managed Prometheus is deployed, the routing Service is omitted. Supply an explicit engine URL in that case, including on OpenShift without Autotuner Prometheus. The engine does not inherit the forwarder's Thanos endpoint or credentials.
-
-Optional Log/Exec KV discovery permissions belong under the stack engine's `kubex-automation-engine.rbac.vllm`, not the disabled nested engine. Both grants are off by default. To limit access to workload namespaces:
-
-```yaml
-kubex-automation-engine:
-  rbac:
-    vllm:
-      podLogs:
-        enabled: true
-        namespaces: [gpu-workloads]
-      podExec:
-        enabled: true
-        allNamespaces: false
-        namespaces: [gpu-workloads]
-```
-
-Pod logs may expose sensitive data; pod exec runs commands as the container user. Empty `podLogs.namespaces` grants cluster-wide log access. The engine defaults `podExec.allNamespaces` to `true`, so set it to `false` when specifying namespaces. Without these grants, configure policies to use permitted discovery sources or provide `kvBytesPerBlock` explicitly.
-
-### Upgrading to 1.1.52
-
-When upgrading from 1.1.51, use `--reset-then-reuse-values`, not `--reuse-values`.
-This applies the new Autotuner opt-out and Prometheus routing defaults, then
-preserves your existing overrides. `--reuse-values` skips those new defaults and
-can install Autotuner and its nested engine and exporter without an opt-in.
-Requires Helm 3.14 or later. For the release `kubex` in namespace `kubex`:
-
-```shell
-helm upgrade kubex kubex/kubex-automation-stack \
-  --namespace kubex --version 1.1.52 \
-  --reset-then-reuse-values
-```
-
-For OpenShift, reapply the current `values-openshift.yaml` before any site-specific
-override files so older saved values pick up the engine's OpenShift mode:
-
-```shell
-helm upgrade kubex kubex/kubex-automation-stack \
-  --namespace kubex --version 1.1.52 \
-  --reset-then-reuse-values \
-  -f values-openshift.yaml -f values-edit.yaml
-```
-
-Keep the same Helm release and namespace. Before upgrading, back up metrics and
-render the chart to verify that the Prometheus PVC name and volume reference
-remain unchanged. Do not shrink an existing PVC through a sizing overlay. Render
-checks do not prove live upgrade safety.
-
-The OpenShift overlay enables OpenShift mode on the stack engine, clears fixed UID/GID settings for nested Prometheus and UI, keeps the exporter and its SCC stack-owned, and disables Enterprise Prometheus.
-
-For the full stack RBAC shape and defaults, refer to `charts/kubex-automation-stack/values.yaml`.
-
-For a guided explanation of the stack-managed CDI RBAC model, see [docs/RBAC-Guide.md](docs/RBAC-Guide.md).
+For RBAC settings, see the [stack RBAC guide](docs/RBAC-Guide.md) and the [engine RBAC guide](../kubex-automation-engine/docs/RBAC-Guide.md) for optional log/exec discovery permissions.
 
 ## Enabling Kubex Automation Engine
-
-> **Runtime defaults (1.1.0):** the stack-managed runtime ConfigMap is
-> `kubex-stack-runtime`. Default stack installs are updated automatically because
-> the stack also updates the connector, CDI, and automation-engine subchart
-> wiring. If you explicitly override `kubex-connector.forwarderConfigMap.name`
-> or `kubex-ai-cdi.worker.clusterNameConfigMap.name`, update those overrides to
-> `kubex-stack-runtime`.
 
 The Kubex Automation Engine provides automated workload rightsizing based on Kubex recommendations. It is disabled by default to support backward compatibility with customers who may have previously installed it separately.
 
@@ -274,25 +201,6 @@ helm install --create-namespace -n kubex \
   --set kubex-automation-engine.enabled=true \
   kubex kubex/kubex-automation-stack
 ```
-
-To install the Autotuner subchart:
-
-```shell
-helm install --create-namespace -n kubex \
-  -f values-edit.yaml \
-  -f <sizing file> \
-  --set kubex-autotuner.enabled=true \
-  --set kubex-automation-engine.enabled=true \
-  kubex kubex/kubex-automation-stack
-```
-
-### For Existing Installations
-
-For customers who previously installed kubex-automation-engine separately, you can continue to use the standalone installation without changes. To migrate to the stack-integrated version:
-
-1. Uninstall the standalone kubex-automation-engine
-2. Install or upgrade the `kubex-crds` chart
-3. Upgrade the kubex-automation-stack with the automation engine enabled
 
 ### Using a Pre-Created Kubex API Secret
 
@@ -387,17 +295,7 @@ This chart consists of the following subcharts:
 
 * [Kubex Automation Engine](../kubex-automation-engine) - Optional automated workload rightsizing engine that applies Kubex recommendations to optimize resource allocation. Disabled by default. Can be enabled for new installations as part of the stack or installed separately for backward compatibility with existing deployments.
 
-* [Kubex Autotuner](../kubex-autotuner) - Optional dedicated Prometheus and UI for local GPU and vLLM optimization. Disabled by default; enable with both `kubex-autotuner.enabled=true` and `kubex-automation-engine.enabled=true`. Uses the stack-owned automation engine and GPU exporter rather than installing duplicate copies.
-
-## Render regression checks
-
-With Helm 3.20.2, Python 3 and PyYAML installed, run after building dependencies:
-
-```shell
-bash charts/kubex-automation-stack/tests/check-render.sh
-```
-
-The script checks routing, ownership, URL overrides, sizing and OpenShift overlays, CRD requirements and opt-in engine RBAC. It skips the live CRD lookup only for offline renders.
+* [Kubex Autotuner](../kubex-autotuner) - Optional Prometheus and UI for GPU and vLLM optimization. Disabled by default.
 
 ## Documentation
 
