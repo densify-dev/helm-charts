@@ -38,6 +38,9 @@ kubex-autotuner:
     enabled: false
   kubex-automation-engine:
     enabled: false
+  kubex-autotuner-ui:
+    prometheus:
+      url: http://kubex-stack-prometheus
   autotuner-prometheus:
     server:
       podLabels:

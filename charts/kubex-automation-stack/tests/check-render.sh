@@ -83,7 +83,7 @@ def check(flags, enabled, provider, enterprise, auto, release, namespace, overla
     assert "kubex-autotuner-ui" not in services, "port-forward UI must not expose a Service"
     if ui:
         args = ui[0]["spec"]["template"]["spec"]["containers"][0]["args"]
-        assert args[args.index("-prometheus-url") + 1] == "http://kubex-autotuner-prometheus-server"
+        assert args[args.index("-prometheus-url") + 1] == f"http://{route_name}"
         assert args[args.index("-listen") + 1] == "127.0.0.1:8080"
     if auto:
         prometheus = next(r for r in resources if r["kind"] == "ConfigMap"
