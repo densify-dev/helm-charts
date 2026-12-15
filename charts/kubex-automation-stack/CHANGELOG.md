@@ -12,6 +12,7 @@ All notable changes to the kubex-automation-stack chart will be documented in th
 ### Fixed
 - Reject Autotuner configurations without the stack engine. Engine 1.21.1 requires kubex-crds >= 1.21.1 and supports LocalProactivePolicy.
 - Restore the explicit Enterprise Prometheus deployment default and remove the unused stack vLLM scrape helper.
+- Enable the stack engine's OpenShift mode so SCC admission can assign its UID/GID.
 
 ---
 

@@ -51,6 +51,12 @@ def check(flags, enabled, provider, enterprise, auto, release, namespace, overla
     configs = [r for r in resources if r["kind"] == "GlobalConfiguration"]
     assert len(configs) == int(enabled)
     if enabled:
+        if "values-openshift.yaml" in overlays:
+            pod = engines[0]["spec"]["template"]["spec"]
+            contexts = [pod.get("securityContext", {})] + [
+                c.get("securityContext", {}) for c in pod["containers"]]
+            assert all(not {"runAsUser", "runAsGroup", "fsGroup"}.intersection(context)
+                       for context in contexts), "OpenShift must assign engine UID/GID"
         assert configs[0]["spec"]["prometheus"]["url"] == (url or f"http://{route_name}")
         rules = [rule for r in resources if r["kind"] == "ClusterRole"
                  and r["metadata"].get("labels", {}).get("app.kubernetes.io/name") == "automation-engine"

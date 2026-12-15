@@ -194,8 +194,7 @@ render the chart to verify that the Prometheus PVC name and volume reference
 remain unchanged. Do not shrink an existing PVC through a sizing overlay. Render
 checks do not prove live upgrade safety.
 
-The OpenShift overlay clears fixed UID/GID settings for nested Prometheus and UI,
-keeps the exporter and its SCC stack-owned, and disables Enterprise Prometheus.
+The OpenShift overlay enables OpenShift mode on the stack engine, clears fixed UID/GID settings for nested Prometheus and UI, keeps the exporter and its SCC stack-owned, and disables Enterprise Prometheus.
 
 For the full stack RBAC shape and defaults, refer to `charts/kubex-automation-stack/values.yaml`.
 

@@ -5,6 +5,10 @@ stack:
   prometheus:
     deploy: false
 
+kubex-automation-engine:
+  openshift:
+    enabled: true
+
 kubex-autotuner:
   openshift:
     enabled: true
