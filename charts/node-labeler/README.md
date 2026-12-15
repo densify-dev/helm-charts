@@ -42,4 +42,9 @@ helm upgrade node-labeler ./charts/node-labeler -n kubex
 | `metrics.bindAddress` | string | `:8443` | Metrics bind address |
 | `healthProbe.bindAddress` | string | `:8081` | Health/readiness probe bind address |
 | `resources` | object | see `values.yaml` | Pod resource requests/limits |
+| `nodeSelector` | object | `{}` | Node selector labels for pod assignment |
+| `affinity` | object | `{}` | Affinity rules for pod assignment |
+| `tolerations` | list | see `values.yaml` | Tolerations for pod assignment |
+| `topologySpreadConstraints` | list | `[]` | Topology spread constraints for pod assignment |
+| `priorityClassName` | string | `""` | PriorityClass name to assign to controller pods |
 | `extraArgs` | list | `[]` | Extra manager CLI args |

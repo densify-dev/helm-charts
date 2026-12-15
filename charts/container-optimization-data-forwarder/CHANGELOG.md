@@ -2,6 +2,13 @@
 
 All notable changes to the container-optimization-data-forwarder Helm chart will be documented in this file.
 
+## [4.0.22] - 2026-12-14
+
+### Added
+- Added configurable `affinity` and `priorityClassName` to the Job and CronJob pod templates.
+
+---
+
 ## [4.0.21] - 2026-12-02
 
 ### Changed

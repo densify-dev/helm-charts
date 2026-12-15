@@ -35,9 +35,8 @@ spec:
       affinity:
         {{- toYaml .Values.affinity | nindent 8 }}
 {{- end }}
-{{- if .Values.topologySpreadConstraints }}
-      topologySpreadConstraints:
-        {{- toYaml .Values.topologySpreadConstraints | nindent 8 }}
+{{- if .Values.priorityClassName }}
+      priorityClassName: {{ .Values.priorityClassName | quote }}
 {{- end }}
       serviceAccountName: {{ include "gpu-process-exporter.serviceAccountName" . }}
       containers:
@@ -61,6 +60,8 @@ spec:
             {{- end }}
             - name: SCRAPE_INTERVAL
               value: {{ include "gpu-process-exporter.prometheusScrapeInterval" . | quote }}
+            - name: REPORT_ZERO_MEDIA_UTILIZATION
+              value: {{ include "gpu-process-exporter.reportZeroMediaUtilization" . | quote }}
           ports:
             - containerPort: {{ include "gpu-process-exporter.port" . }}
               name: metrics

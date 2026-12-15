@@ -26,20 +26,22 @@ stack:
   densify:
     createSecret: true
   prometheus:
-    # deploy: true
+    deploy: true
 
 gpu-process-exporter:
   enabled: true
 
 kubex-autotuner:
   enabled: false
-  # the following two flags should stay false, even if the autotuner itself is enabled
-  # (provided that the stack sets gpu-process-exporter.enabled and
-  # kubex-automation-engine.enabled to true)
+  # The stack owns the engine and GPU exporter. Keep these nested copies disabled.
   gpu-process-exporter:
     enabled: false
   kubex-automation-engine:
     enabled: false
+  autotuner-prometheus:
+    server:
+      podLabels:
+        kubex.ai/stack-prometheus: autotuner
 
 node-labeler:
   enabled: false
@@ -114,7 +116,9 @@ kubex-automation-engine:
     configSecretName: densify-api-secret
   globalConfiguration:
     prometheus:
-      url: "http://kubex-autotuner-prometheus-server.kubex.svc"
+      # Routes to Autotuner Prometheus when available, otherwise Enterprise Prometheus.
+      # Set an explicit URL when neither managed Prometheus is deployed.
+      url: "http://kubex-stack-prometheus"
 
 container-optimization-data-forwarder:
   nameOverride: stack
@@ -199,6 +203,8 @@ prometheus:
       - operator: Exists
   server:
     fullnameOverride: kubex-prometheus-server
+    podLabels:
+      kubex.ai/stack-prometheus: enterprise
     tolerations:
       - key: "kubernetes.io/arch"
         operator: "Exists"

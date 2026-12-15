@@ -32,3 +32,7 @@ rules:
   - apiGroups: ["rightsizing.kubex.ai"]
     resources: ["automationstrategies"]
     verbs: ["get"]
+  - apiGroups: ["rightsizing.kubex.ai"]
+    resources: ["globalconfigurations"]
+    resourceNames: ["global-config"]
+    verbs: ["get"]

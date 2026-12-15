@@ -70,6 +70,12 @@ Create the host proc mount to use by the container
 {{- default "/proc" .Values.hostProcMount }}
 {{- end }}
 {{/*
+Whether to report zero utilization counters for media engines
+*/}}
+{{- define "gpu-process-exporter.reportZeroMediaUtilization" -}}
+{{- default false .Values.reportZeroMediaUtilization }}
+{{- end }}
+{{/*
 Create chart name and version as used by the chart label.
 */}}
 {{- define "gpu-process-exporter.chart" -}}

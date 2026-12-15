@@ -7,6 +7,10 @@ openshift:
 gpu-process-exporter:
   enabled: true
 
+# UI support on OpenShift is deferred.
+kubex-autotuner-ui:
+  enabled: false
+
 kubex-automation-engine:
   openshift:
     enabled: true

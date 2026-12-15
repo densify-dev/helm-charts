@@ -2,13 +2,26 @@
 
 All notable changes to the kubex-automation-stack chart will be documented in this file.
 
-## Unreleased
+## [1.1.52] - Unreleased
 
-- Install `kubex-autotuner` 1.0.0-rc1 as a local chart dependency instead of duplicating its Prometheus configuration. The existing `kubex-autotuner.enabled` flag installs Prometheus and UI, still disabled by default.
-- Move stack Prometheus overrides to `kubex-autotuner.autotuner-prometheus.*`, including all sizing and OpenShift profiles. Standalone override paths are unchanged.
-- Keep the engine and exporter stack-owned and independently controlled, with nested copies disabled. Enterprise Prometheus is unchanged.
-- Add stack rendering checks for component ownership, duplicate resources, sizing, custom overrides, and OpenShift security settings.
+### Added
+- Optional published Autotuner 1.0.0 dependency with sizing and OpenShift overlays. The stack owns the engine and GPU exporter; nested copies must stay disabled.
+- Engine Prometheus routing Service selects Autotuner Prometheus when enabled, otherwise Enterprise Prometheus. Existing Services and the forwarder's endpoint remain unchanged; explicit engine URLs take precedence.
+- Render regression checks for routing, ownership, overlays, CRD compatibility and opt-in KV discovery RBAC.
 
+### Fixed
+- Reject Autotuner configurations without the stack engine. Engine 1.21.1 requires kubex-crds >= 1.21.1 and supports LocalProactivePolicy.
+- Restore the explicit Enterprise Prometheus deployment default and remove the unused stack vLLM scrape helper.
+
+---
+
+## [1.1.51] - 2026-12-15
+
+### Changed
+- Updated container-optimization-data-forwarder dependency to 4.0.22.
+- Updated kubex-automation-engine dependency to 1.21.1.
+- Updated gpu-process-exporter dependency to 1.1.12.
+- Updated node-labeler dependency to 0.1.4.
 ---
 
 ## [1.1.50] - 2026-12-07

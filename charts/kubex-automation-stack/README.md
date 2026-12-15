@@ -67,7 +67,7 @@ helm upgrade --install kubex-crds kubex/kubex-crds \
   --create-namespace
 ```
 
-The `kubex-crds` chart must be installed before the stack creates automation-engine resources.
+The engine requires `kubex-crds >= 1.21.1` in the same namespace before the stack creates automation-engine resources, including LocalProactivePolicy. Keep the engine's CRD compatibility check enabled for installations and upgrades.
 
 6. If your cluster is not OpenShift, run this command:
 
@@ -164,16 +164,35 @@ The following table lists configuration parameters in `values-edit.yaml`.
 | `kubex-connector.heartbeatSeconds`                                               |                    | Connector heartbeat interval in seconds |
 | `kubex-connector.requestTimeoutSeconds`                                          |                    | Connector request timeout in seconds |
 
-The connector, CDI, forwarder, and Enterprise Prometheus are controlled by their component-specific values. Set `kubex-autotuner.enabled=true` to install the Autotuner subchart. Its nested engine and exporter are disabled. The stack owns the engine and GPU exporter, independently controlled by `kubex-automation-engine.enabled` and `gpu-process-exporter.enabled`. Component resources are selected by the `values-xsmall.yaml`, `values-small.yaml`, `values-medium.yaml`, and `values-large.yaml` overlays.
+The connector, CDI, forwarder, and Enterprise Prometheus are controlled by their component-specific values. Set both `kubex-autotuner.enabled=true` and `kubex-automation-engine.enabled=true` to install Autotuner with its controller. Its nested engine and exporter must remain disabled. The stack owns the engine and GPU exporter, independently controlled by `kubex-automation-engine.enabled` and `gpu-process-exporter.enabled`. Component resources are selected by the `values-xsmall.yaml`, `values-small.yaml`, `values-medium.yaml`, and `values-large.yaml` overlays.
 
-Build local dependencies in order: run `helm dependency build charts/kubex-autotuner`,
-then `helm dependency build charts/kubex-automation-stack`.
+All stack dependencies come from published Helm repositories. For a source checkout, run `helm dependency build charts/kubex-automation-stack`; sibling chart sources are not required.
+
+The engine defaults to `http://kubex-stack-prometheus`. This stack-owned Service selects Autotuner Prometheus when both `kubex-autotuner.enabled` and `kubex-autotuner.autotuner-prometheus.enabled` are true. Otherwise it selects Enterprise Prometheus when `stack.prometheus.deploy=true`. Both existing Prometheus Services keep their names and can coexist. The forwarder continues using Enterprise Prometheus, or its configured external endpoint.
+
+Explicit `kubex-automation-engine.globalConfiguration.prometheus.url` overrides always win, including HTTPS, ports and paths. When neither managed Prometheus is deployed, the routing Service is omitted. Supply an explicit engine URL in that case, including on OpenShift without Autotuner Prometheus. The engine does not inherit the forwarder's Thanos endpoint or credentials.
+
+Optional Log/Exec KV discovery permissions belong under the stack engine's `kubex-automation-engine.rbac.vllm`, not the disabled nested engine. Both grants are off by default. To limit access to workload namespaces:
+
+```yaml
+kubex-automation-engine:
+  rbac:
+    vllm:
+      podLogs:
+        enabled: true
+        namespaces: [gpu-workloads]
+      podExec:
+        enabled: true
+        allNamespaces: false
+        namespaces: [gpu-workloads]
+```
+
+Pod logs may expose sensitive data; pod exec runs commands as the container user. Empty `podLogs.namespaces` grants cluster-wide log access. The engine defaults `podExec.allNamespaces` to `true`, so set it to `false` when specifying namespaces. Without these grants, configure policies to use permitted discovery sources or provide `kvBytesPerBlock` explicitly.
 
 Keep the same Helm release and namespace. Before upgrading, back up metrics and
 render the chart to verify that the Prometheus PVC name and volume reference
 remain unchanged. Do not shrink an existing PVC through a sizing overlay. Render
-checks do not prove live upgrade safety. To roll back to a chart with the old
-Prometheus alias, restore the old override paths along with the chart version.
+checks do not prove live upgrade safety.
 
 The OpenShift overlay clears fixed UID/GID settings for nested Prometheus and UI,
 keeps the exporter and its SCC stack-owned, and disables Enterprise Prometheus.
@@ -238,6 +257,7 @@ helm install --create-namespace -n kubex \
   -f values-edit.yaml \
   -f <sizing file> \
   --set kubex-autotuner.enabled=true \
+  --set kubex-automation-engine.enabled=true \
   kubex kubex/kubex-automation-stack
 ```
 
@@ -342,7 +362,17 @@ This chart consists of the following subcharts:
 
 * [Kubex Automation Engine](../kubex-automation-engine) - Optional automated workload rightsizing engine that applies Kubex recommendations to optimize resource allocation. Disabled by default. Can be enabled for new installations as part of the stack or installed separately for backward compatibility with existing deployments.
 
-* [Kubex Autotuner](../kubex-autotuner) - Optional dedicated Prometheus and UI for local GPU and vLLM optimization. Disabled by default; enable with `kubex-autotuner.enabled=true`. Uses the stack-owned automation engine and GPU exporter rather than installing duplicate copies.
+* [Kubex Autotuner](../kubex-autotuner) - Optional dedicated Prometheus and UI for local GPU and vLLM optimization. Disabled by default; enable with both `kubex-autotuner.enabled=true` and `kubex-automation-engine.enabled=true`. Uses the stack-owned automation engine and GPU exporter rather than installing duplicate copies.
+
+## Render regression checks
+
+With Helm 3.20.2, Python 3 and PyYAML installed, run after building dependencies:
+
+```shell
+bash charts/kubex-automation-stack/tests/check-render.sh
+```
+
+The script checks routing, ownership, URL overrides, sizing and OpenShift overlays, CRD requirements and opt-in engine RBAC. It skips the live CRD lookup only for offline renders.
 
 ## Documentation
 

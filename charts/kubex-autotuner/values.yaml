@@ -8,8 +8,6 @@ openshift:
 
 gpu-process-exporter:
   enabled: true
-  image:
-    tag: "1.1.6"
   nameOverride: gpu-process-exporter
   prometheusScrape:
     annotate: false
@@ -18,14 +16,12 @@ gpu-process-exporter:
 kubex-autotuner-ui:
   enabled: true
   fullnameOverride: kubex-autotuner-ui
-  access:
-    mode: proxy
   prometheus:
     url: http://kubex-autotuner-prometheus-server
 
 kubex-automation-engine:
   enabled: true
-  # Grants for the Log and Exec sources of LocalProactivePolicy KV cache sizing (vLLM bytes per block).
+  # Enable Log/Exec KV-cache sources with cluster-wide access to pod logs and exec.
   rbac:
     vllm:
       podLogs:

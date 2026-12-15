@@ -1,7 +1,50 @@
 {
   "$schema": "https://json-schema.org/draft-07/schema#",
   "type": "object",
+  "anyOf": [
+    {
+      "required": ["global"],
+      "properties": {
+        "global": {
+          "required": ["clusterName"],
+          "properties": {
+            "clusterName": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    },
+    {
+      "required": ["kubex"],
+      "properties": {
+        "kubex": {
+          "required": ["clusterName"],
+          "properties": {
+            "clusterName": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    },
+    {
+      "required": ["kubex"],
+      "properties": {
+        "kubex": {
+          "required": ["clusterNameFrom"],
+          "properties": {
+            "clusterNameFrom": {"type": "object"}
+          }
+        }
+      }
+    }
+  ],
   "properties": {
+    "global": {
+      "type": "object",
+      "properties": {
+        "clusterName": {
+          "type": "string"
+        }
+      }
+    },
     "rbac": {
       "type": "object",
       "properties": {
@@ -13,6 +56,29 @@
             "horizontalPodAutoscalers": {"type": "boolean"},
             "podDisruptionBudgets": {"type": "boolean"},
             "clusterAutoscalers": {"type": "boolean"}
+          }
+        },
+        "vllm": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "podLogs": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "enabled": {"type": "boolean"},
+                "namespaces": {"type": "array", "items": {"type": "string", "minLength": 1}}
+              }
+            },
+            "podExec": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "enabled": {"type": "boolean"},
+                "allNamespaces": {"type": "boolean"},
+                "namespaces": {"type": "array", "items": {"type": "string", "minLength": 1}}
+              }
+            }
           }
         }
       }
@@ -118,32 +184,7 @@
         "requestTimeout": {
           "type": "string"
         }
-      },
-      "allOf": [
-        {
-          "if": {
-            "anyOf": [
-              {
-                "not": {"required": ["clusterNameFrom"]}
-              },
-              {
-                "properties": {
-                  "clusterNameFrom": {"type": "null"}
-                }
-              }
-            ]
-          },
-          "then": {
-            "required": ["clusterName"],
-            "properties": {
-              "clusterName": {
-                "type": "string",
-                "minLength": 1
-              }
-            }
-          }
-        }
-      ]
+      }
     },
     "kubexCredentials": {
       "type": "object",

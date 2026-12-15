@@ -2,26 +2,30 @@
 
 All notable changes to the kubex-autotuner chart will be documented in this file.
 
-## [1.0.0-rc1] - 2026-12-09
+## [1.0.2] - 2026-12-15
+
+### Added
+
+- Added `gpu-process-exporter.reportZeroMediaUtilization` value (default `false`) to configure the `REPORT_ZERO_MEDIA_UTILIZATION` environment variable in the `gpu-process-exporter` subchart.
 
 ### Changed
-- Bundle engine chart 1.21.0 with controller image `densify/automation-controller:1.21.0-beta1` and UI chart/image 0.9.5.
 
-- Match vLLM discovery pod labels with OR semantics. Any configured key/value pair selects a pod; values remain literal and the configured port filter still applies.
+- Updated gpu-process-exporter dependency to 1.1.11.
 
-- Supply Prometheus and UI to the automation stack, with nested engine and exporter disabled there. Standalone defaults and override paths are unchanged.
+## [1.0.1] - 2026-12-14
 
-- Disable kube-state-metrics and remove its scrape job; use UI 0.9.5.
+### Changed
 
-- Bundle the PR #374 UI chart with authenticated port-forward defaults and shared Prometheus.
-- Use engine chart 1.21.0 with CRD minimum version 1.20.0; build the engine/UI dependencies from local sources.
-- Preserve workload scrape labels, collect pod lifecycle metrics, and add GPU history rules.
-- Disable engine self-automation in the standalone stack.
-- Sync the vLLM KV cache recording rules with automation-controller PR 271 (hack/prometheus-rules/vllm-kv-cache-rules.yaml there): ambiguous pods are left out of the joins, and preemptions are read over 10 minutes.
-- Grant the engine pods/log and pods/exec in every namespace for the Log and Exec KV cache sources (rbac.vllm).
+- Updated the kubex-automation-engine dependency to 1.21.1.
+
+## [1.0.0] - 2026-12-14
+
+### Changed
+
+- Initial release of the Kubex Autotuner chart with Utilization and KV-cache GPU fractions rightsizing
 
 ## [0.1.0] - 2026-12-02
 
 ### Added
-- Initial release of the Kubex Autotuner chart.
+- Pre-release of the Kubex Autotuner chart.
 ---
