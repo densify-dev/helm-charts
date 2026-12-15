@@ -2,7 +2,7 @@ apiVersion: v1
 entries:
   container-optimization-data-forwarder:
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.338286817Z"
+    created: "2026-12-15T01:56:56.435103456Z"
     description: Kubex Data Collector
     digest: c9328231e8bff1b6671cfa61a2e72abd9008603d3757c8381b5ab109d609e29d
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -20,7 +20,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/container-optimization-data-forwarder-4.0.21.tgz
     version: 4.0.21
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.337493682Z"
+    created: "2026-12-15T01:56:56.433942653Z"
     description: Kubex Data Collector
     digest: 30e1f4ba3be6233625ec12b8d8235fac5aecc4713b993f48338b95e998395d07
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -38,7 +38,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/container-optimization-data-forwarder-4.0.20.tgz
     version: 4.0.20
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.335349675Z"
+    created: "2026-12-15T01:56:56.432889821Z"
     description: Kubex Data Collector
     digest: 512ec3a7b1a03068988a033828e0fde11606584c0fa936a6c7b61202451e7d5f
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -56,7 +56,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/container-optimization-data-forwarder-4.0.19.tgz
     version: 4.0.19
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.334573034Z"
+    created: "2026-12-15T01:56:56.432307964Z"
     description: Kubex Data Collector
     digest: 1e9fd38088fdd884d5d05365787c216d474b84a5346f7b6f5c431d6e2db953c8
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -74,7 +74,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/container-optimization-data-forwarder-4.0.18.tgz
     version: 4.0.18
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.333811987Z"
+    created: "2026-12-15T01:56:56.431760105Z"
     description: Kubex Data Collector
     digest: 35501b10d909d43f1299e3b8044ec00266d4c0c6ed63d2762a560d3a9f2bd4cd
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -92,7 +92,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/container-optimization-data-forwarder-4.0.17.tgz
     version: 4.0.17
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.333099998Z"
+    created: "2026-12-15T01:56:56.431190928Z"
     description: Kubex Data Collector
     digest: 6a1087fdc929a9a509d9c83cd4eb4460a8c855eccc49de89559e511b8499bf4f
     icon: https://www.kubex.ai/wp-content/uploads/kubex-by-densify-logo.png
@@ -110,7 +110,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/container-optimization-data-forwarder-4.0.16.tgz
     version: 4.0.16
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.332356071Z"
+    created: "2026-12-15T01:56:56.430244299Z"
     description: Kubex Data Collector
     digest: ac345be141f9e9f396f7c7dde5f7e94da7d70064f1cb00ec53145e32ffe29041
     icon: https://www.kubex.ai/wp-content/uploads/kubex-by-densify-logo.png
@@ -128,7 +128,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/container-optimization-data-forwarder-4.0.15.tgz
     version: 4.0.15
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.331266981Z"
+    created: "2026-12-15T01:56:56.429388124Z"
     description: Kubex Data Collector
     digest: 4bcb3e83e77e2590e5bfaf921fb8e938b07eb2c4f8cdb1786f6a38e03cc000a4
     icon: https://www.kubex.ai/wp-content/uploads/kubex-by-densify-logo.png
@@ -146,7 +146,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/container-optimization-data-forwarder-4.0.14.tgz
     version: 4.0.14
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.330030536Z"
+    created: "2026-12-15T01:56:56.428910162Z"
     description: Densify Container Optimization Data Forwarder Utility
     digest: 42a240715692e5d023bb3f03d083482b78417b14affad12a11a98cd7fffb2fc9
     icon: https://www.densify.com/wp-content/uploads/densify.png
@@ -163,7 +163,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/container-optimization-data-forwarder-4.0.13.tgz
     version: 4.0.13
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.329407578Z"
+    created: "2026-12-15T01:56:56.428430301Z"
     description: Densify Container Optimization Data Forwarder Utility
     digest: 2077dd40be2e8732186ec0b6758619eef63d4a2451b64d72d157270ba084591a
     icon: https://www.densify.com/wp-content/uploads/densify.png
@@ -180,7 +180,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/container-optimization-data-forwarder-4.0.12.tgz
     version: 4.0.12
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.328742511Z"
+    created: "2026-12-15T01:56:56.427945368Z"
     description: Densify Container Optimization Data Forwarder Utility
     digest: e4c615b28e764f0fbc565d57c0a5217bc60bd248aea41bc04d1bdd86f89896f9
     icon: https://www.densify.com/wp-content/uploads/densify.png
@@ -197,7 +197,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/container-optimization-data-forwarder-4.0.11.tgz
     version: 4.0.11
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.328142343Z"
+    created: "2026-12-15T01:56:56.427496337Z"
     description: Densify Container Optimization Data Forwarder Utility
     digest: 53869b45181641241c72103bb589c082bfac000124c07f85985f3b052194e4b4
     icon: https://www.densify.com/wp-content/uploads/densify.png
@@ -214,7 +214,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/container-optimization-data-forwarder-4.0.10.tgz
     version: 4.0.10
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.343019033Z"
+    created: "2026-12-15T01:56:56.438130692Z"
     description: Densify Container Optimization Data Forwarder Utility
     digest: c97cce46dba4d2f1f2562a424fc20bae275f7f88487925e4bcc3aa3e3edd42fb
     icon: https://www.densify.com/wp-content/uploads/densify.png
@@ -231,7 +231,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/container-optimization-data-forwarder-4.0.9.tgz
     version: 4.0.9
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.342456066Z"
+    created: "2026-12-15T01:56:56.437721355Z"
     description: Densify Container Optimization Data Forwarder Utility
     digest: 289f3374f4d67ff9990f8bbdfc3ec0b6a22ce3e6ed726085c0d16a03b63d49f6
     icon: https://www.densify.com/wp-content/uploads/densify.png
@@ -248,7 +248,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/container-optimization-data-forwarder-4.0.8.tgz
     version: 4.0.8
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.341800698Z"
+    created: "2026-12-15T01:56:56.437275863Z"
     description: Densify Container Optimization Data Forwarder Utility
     digest: 0d2c6d30d12a07022116c8e5d9d05c4e24f7fa31d4767d6486833783410747d0
     icon: https://www.densify.com/wp-content/uploads/densify.png
@@ -265,7 +265,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/container-optimization-data-forwarder-4.0.7.tgz
     version: 4.0.7
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.340693012Z"
+    created: "2026-12-15T01:56:56.436856951Z"
     description: Densify Container Optimization Data Forwarder Utility
     digest: d1455e72d50d9d3f6377cbf0d9b8b949b3165a8d179e8c2290b273f7412e5764
     icon: https://www.densify.com/wp-content/uploads/densify.png
@@ -282,7 +282,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/container-optimization-data-forwarder-4.0.6.tgz
     version: 4.0.6
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.339943593Z"
+    created: "2026-12-15T01:56:56.436426008Z"
     description: Densify Container Optimization Data Forwarder Utility
     digest: bf094d75a229627b5ff8015a1d11b848ce757ecb865d2bb9662430705d656554
     icon: https://www.densify.com/wp-content/uploads/densify.png
@@ -299,7 +299,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/container-optimization-data-forwarder-4.0.5.tgz
     version: 4.0.5
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.339410231Z"
+    created: "2026-12-15T01:56:56.435991714Z"
     description: Densify Container Optimization Data Forwarder Utility
     digest: 811c572ae05b53d3c0f42c0347d4bb1a84a4468fc79adfe0f0e723d48e6b721e
     icon: https://www.densify.com/wp-content/uploads/densify.png
@@ -316,7 +316,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/container-optimization-data-forwarder-4.0.4.tgz
     version: 4.0.4
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.338852368Z"
+    created: "2026-12-15T01:56:56.435575034Z"
     description: Densify Container Optimization Data Forwarder Utility
     digest: 19d0237c270937733c5dc307fd85cbe330a6ab60285448b450e5033849ed8ec3
     icon: https://www.densify.com/wp-content/uploads/densify.png
@@ -333,7 +333,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/container-optimization-data-forwarder-4.0.3.tgz
     version: 4.0.3
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.3366536Z"
+    created: "2026-12-15T01:56:56.433343323Z"
     description: Densify Container Optimization Data Forwarder Utility
     digest: 1ae296171d008945a44f56aea737ca8983e3ce627dca2d4f1b1e3eb987a81841
     icon: https://www.densify.com/wp-content/uploads/densify.png
@@ -350,7 +350,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/container-optimization-data-forwarder-4.0.2.tgz
     version: 4.0.2
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.32754425Z"
+    created: "2026-12-15T01:56:56.426992699Z"
     description: Densify Container Optimization Data Forwarder Utility
     digest: 2efce95190733063a99ec185a873511c931f6d0d86d220089cc4a3dc86e7d60a
     icon: https://www.densify.com/wp-content/uploads/densify.png
@@ -367,7 +367,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/container-optimization-data-forwarder-4.0.1.tgz
     version: 4.0.1
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.326938866Z"
+    created: "2026-12-15T01:56:56.426089807Z"
     description: Densify Container Optimization Data Forwarder Utility
     digest: 9b0612352ed3cacea9bf410f077ddfa24fa4849fcf5e37ed8ebb20b8d02e8a94
     icon: https://www.densify.com/wp-content/uploads/densify.png
@@ -384,7 +384,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/container-optimization-data-forwarder-4.0.0.tgz
     version: 4.0.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.326290485Z"
+    created: "2026-12-15T01:56:56.425243456Z"
     description: Densify Container Optimization Data Forwarder Utility
     digest: 6be70c54324e506fc54f01d34b38dadc3cfe1b4e453a86196607e6ec6f7d7d92
     keywords:
@@ -400,7 +400,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/container-optimization-data-forwarder-3.0.0.tgz
     version: 3.0.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.324978801Z"
+    created: "2026-12-15T01:56:56.424914469Z"
     description: Densify Container Optimization Data Forwarder Utility
     digest: db133e38eb73964aa683289a843af1ce4b5169f77fe7d406bc77746135b6cf84
     keywords:
@@ -416,7 +416,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/container-optimization-data-forwarder-2.2.0.tgz
     version: 2.2.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.324467645Z"
+    created: "2026-12-15T01:56:56.424553038Z"
     description: Densify Container Optimization Data Forwarder Utility
     digest: 06d31298dddd2827ea5d8f93bcf50b0e195df2fb433357afa60d32e686f4624a
     keywords:
@@ -432,7 +432,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/container-optimization-data-forwarder-2.1.0.tgz
     version: 2.1.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.323915534Z"
+    created: "2026-12-15T01:56:56.424175187Z"
     description: Densify Container Optimization Data Forwarder Utility
     digest: 87d231bd23c1545ace907fe5435ecc9fe843503f5bf00da49dfaae2f546535d5
     keywords:
@@ -448,7 +448,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/container-optimization-data-forwarder-2.0.0.tgz
     version: 2.0.0
   - apiVersion: v1
-    created: "2026-12-15T01:21:07.323435254Z"
+    created: "2026-12-15T01:56:56.423818255Z"
     description: Densify Container Optimization Data Forwarder Utility
     digest: 4974032b868c23cd6bd02fa39d5dfeff0b9c78956f4122fa09f4d6b902572c2b
     keywords:
@@ -464,7 +464,7 @@ entries:
     version: 1.0.2
   gpu-process-exporter:
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.344690578Z"
+    created: "2026-12-15T01:56:56.44002477Z"
     description: A Helm chart for gpu-process-exporter
     digest: bf4748011fbc285db4fbc6a36c09bfe3c0f869ce2f59b9dffffee2ac9b1cf29b
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -482,7 +482,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/gpu-process-exporter-1.1.11.tgz
     version: 1.1.11
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.344353651Z"
+    created: "2026-12-15T01:56:56.43975375Z"
     description: A Helm chart for gpu-process-exporter
     digest: 3933c8e14fc99b9fb6876f2a796222d1e54fd8d260232a8dde7d66b081222caf
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -500,7 +500,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/gpu-process-exporter-1.1.10.tgz
     version: 1.1.10
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.348034685Z"
+    created: "2026-12-15T01:56:56.441890193Z"
     description: A Helm chart for gpu-process-exporter
     digest: a864dc6815678fe0d83cc2d444004539ec5a043ac7f1745473a5539daaba2314
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -518,7 +518,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/gpu-process-exporter-1.1.9.tgz
     version: 1.1.9
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.347664002Z"
+    created: "2026-12-15T01:56:56.441657475Z"
     description: A Helm chart for gpu-process-exporter
     digest: b26d6edcea9d122731d98d684b0d94314c2e8c650cc84622c5d5cff40a9e0712
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -536,7 +536,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/gpu-process-exporter-1.1.8.tgz
     version: 1.1.8
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.347058892Z"
+    created: "2026-12-15T01:56:56.441412525Z"
     description: A Helm chart for gpu-process-exporter
     digest: 230869a81fe6bb39d105430e08b4dc10283b290829426af57118bfbbb4b926f2
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -554,7 +554,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/gpu-process-exporter-1.1.7.tgz
     version: 1.1.7
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.346214558Z"
+    created: "2026-12-15T01:56:56.441177205Z"
     description: A Helm chart for gpu-process-exporter
     digest: 6be1febdd5a2b0f209da5a15776316fe75883c41a46fd3b83c519d4dc256f2a3
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -572,7 +572,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/gpu-process-exporter-1.1.6.tgz
     version: 1.1.6
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.345909287Z"
+    created: "2026-12-15T01:56:56.440948464Z"
     description: A Helm chart for gpu-process-exporter
     digest: d0f3931a0994d48805a7119e015724be028c3f5400f22622bc884b99f07bfdde
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -590,7 +590,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/gpu-process-exporter-1.1.5.tgz
     version: 1.1.5
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.34561568Z"
+    created: "2026-12-15T01:56:56.440729877Z"
     description: A Helm chart for gpu-process-exporter
     digest: 8ee5808512c94d20e20a5170a78d6183f5d42a0ed4cf8e8b8b62f20644f4c2e2
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -608,7 +608,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/gpu-process-exporter-1.1.4.tgz
     version: 1.1.4
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.345290189Z"
+    created: "2026-12-15T01:56:56.440497981Z"
     description: A Helm chart for gpu-process-exporter
     digest: 663047859da6046ee31b7df960caabf8ac8b68dfbdc31fbc73a1e19b42791b72
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -626,7 +626,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/gpu-process-exporter-1.1.3.tgz
     version: 1.1.3
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.344983371Z"
+    created: "2026-12-15T01:56:56.440248653Z"
     description: A Helm chart for gpu-process-exporter
     digest: 8b0951e2160fec0fdf0526a1c2740d1cf0507641527e0e3fc2c3faa03259428f
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -644,7 +644,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/gpu-process-exporter-1.1.2.tgz
     version: 1.1.2
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.343991041Z"
+    created: "2026-12-15T01:56:56.439475301Z"
     description: A Helm chart for gpu-process-exporter
     digest: a77a73a792747d1bc311a775a586518dd3a5665698a91eae86f4b56e85b1c1dd
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -662,7 +662,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/gpu-process-exporter-1.1.1.tgz
     version: 1.1.1
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.343611759Z"
+    created: "2026-12-15T01:56:56.438949138Z"
     description: A Helm chart for gpu-process-exporter
     digest: a9428fbaaae7f438b313a40d77218f9397bd56b2e5a0af4547aba044712e7631
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -680,7 +680,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/gpu-process-exporter-1.1.0.tgz
     version: 1.1.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.343321048Z"
+    created: "2026-12-15T01:56:56.438496183Z"
     description: A Helm chart for gpu-process-exporter
     digest: bfa7ea461eee5482b9f4a50fbfd40285df87d7d4b5d403a92d19aafe081fc147
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -706,7 +706,7 @@ entries:
       artifacthub.io/prerelease: "false"
     apiVersion: v2
     appVersion: 1.22.2
-    created: "2026-12-15T01:21:07.351324576Z"
+    created: "2026-12-15T01:56:56.445122342Z"
     description: Ephemeral storage metrics for prometheus operator.
     digest: 05f2932356beb7b5c726bc1be949dd9039ed396697624829c8d5eca2ec6b353b
     home: https://github.com/densify-dev/helm-charts/tree/master/charts/k8s-ephemeral-storage-metrics
@@ -728,7 +728,7 @@ entries:
       artifacthub.io/prerelease: "false"
     apiVersion: v2
     appVersion: 1.22.1
-    created: "2026-12-15T01:21:07.350721231Z"
+    created: "2026-12-15T01:56:56.444684981Z"
     description: Ephemeral storage metrics for prometheus operator.
     digest: c360aaa569306bab83ee5bff720b2f0fe1d8c9a1ba142b586e9910dd05a6c0b6
     home: https://github.com/densify-dev/helm-charts/tree/master/charts/k8s-ephemeral-storage-metrics
@@ -749,7 +749,7 @@ entries:
           url: https://github.com/densify-dev/helm-charts/tree/master/charts/k8s-ephemeral-storage-metrics
       artifacthub.io/prerelease: "false"
     apiVersion: v2
-    created: "2026-12-15T01:21:07.350152769Z"
+    created: "2026-12-15T01:56:56.44423961Z"
     description: Ephemeral storage metrics for prometheus operator.
     digest: b18b4ce1b07a7f7c4578b55793d759969fd5f2dcfff70a27baa96ed1363c307c
     home: https://github.com/densify-dev/helm-charts/tree/master/charts/k8s-ephemeral-storage-metrics
@@ -770,7 +770,7 @@ entries:
           url: https://github.com/densify-dev/helm-charts/tree/master/charts/k8s-ephemeral-storage-metrics
       artifacthub.io/prerelease: "false"
     apiVersion: v2
-    created: "2026-12-15T01:21:07.349623646Z"
+    created: "2026-12-15T01:56:56.44378186Z"
     description: Ephemeral storage metrics for prometheus operator.
     digest: df7c6ed31663b1db1b5a75643a511905b11a8846956bc15d4c70a17e5c705891
     home: https://github.com/densify-dev/helm-charts/tree/master/charts/k8s-ephemeral-storage-metrics
@@ -791,7 +791,7 @@ entries:
           url: https://github.com/densify-dev/helm-charts/tree/master/charts/k8s-ephemeral-storage-metrics
       artifacthub.io/prerelease: "false"
     apiVersion: v2
-    created: "2026-12-15T01:21:07.349082844Z"
+    created: "2026-12-15T01:56:56.442887068Z"
     description: Ephemeral storage metrics for prometheus operator.
     digest: b12bf4755e173298de488997265bc78b13dab61dd0602991a1b3692c665df6b0
     home: https://github.com/densify-dev/helm-charts/tree/master/charts/k8s-ephemeral-storage-metrics
@@ -812,7 +812,7 @@ entries:
           url: https://github.com/densify-dev/helm-charts/tree/master/charts/k8s-ephemeral-storage-metrics
       artifacthub.io/prerelease: "false"
     apiVersion: v2
-    created: "2026-12-15T01:21:07.348544505Z"
+    created: "2026-12-15T01:56:56.442242783Z"
     description: Ephemeral storage metrics for prometheus operator.
     digest: 3b074a7def8d6b3e9c06df71dd070b5870cca4ace30a9c29aeeb67179f683ae8
     home: https://github.com/densify-dev/helm-charts/tree/master/charts/k8s-ephemeral-storage-metrics
@@ -829,7 +829,7 @@ entries:
   kubex-ai-cdi:
   - apiVersion: v2
     appVersion: 1.19.0
-    created: "2026-12-15T01:21:07.362261883Z"
+    created: "2026-12-15T01:56:56.453014842Z"
     description: In-cluster Kubex cluster data interface service exposed over HTTP
     digest: 1503e25940a27290f5957e82d352eefe8a49f95e82dc207bea25bedd67ce9073
     name: kubex-ai-cdi
@@ -839,7 +839,7 @@ entries:
     version: 1.19.0
   - apiVersion: v2
     appVersion: 1.18.0
-    created: "2026-12-15T01:21:07.361441202Z"
+    created: "2026-12-15T01:56:56.451878596Z"
     description: In-cluster Kubex cluster data interface service exposed over HTTP
     digest: 48b9129355b065745a6e19c1eebd43530b2a978607024fe5520e7b20935ec541
     name: kubex-ai-cdi
@@ -849,7 +849,7 @@ entries:
     version: 1.18.0
   - apiVersion: v2
     appVersion: 1.16.0
-    created: "2026-12-15T01:21:07.360606298Z"
+    created: "2026-12-15T01:56:56.451316238Z"
     description: In-cluster Kubex cluster data interface service exposed over HTTP
     digest: 1540a57cf5a8ca42f002a235a6f6684bc04094cb4c18e9f8f00299b8420a1668
     name: kubex-ai-cdi
@@ -859,7 +859,7 @@ entries:
     version: 1.16.0
   - apiVersion: v2
     appVersion: 1.15.0
-    created: "2026-12-15T01:21:07.358900599Z"
+    created: "2026-12-15T01:56:56.450713409Z"
     description: In-cluster Kubex cluster data interface service exposed over HTTP
     digest: 627bfafa33d50a58a893321d6c4e2e39817477127acd082dc76169f071092bed
     name: kubex-ai-cdi
@@ -869,7 +869,7 @@ entries:
     version: 1.15.0
   - apiVersion: v2
     appVersion: 1.14.0
-    created: "2026-12-15T01:21:07.358068136Z"
+    created: "2026-12-15T01:56:56.450102195Z"
     description: In-cluster Kubex cluster data interface service exposed over HTTP
     digest: ef600ab281145614505421508611a331ca47396006a2492c3b7e50108e55c677
     name: kubex-ai-cdi
@@ -879,7 +879,7 @@ entries:
     version: 1.14.0
   - apiVersion: v2
     appVersion: 1.13.0
-    created: "2026-12-15T01:21:07.357286309Z"
+    created: "2026-12-15T01:56:56.449499218Z"
     description: In-cluster Kubex cluster data interface service exposed over HTTP
     digest: bfdf17b3a615f4db926175883634fe252a9ab10e63e7ed42624b70ff3c2bdd26
     name: kubex-ai-cdi
@@ -889,7 +889,7 @@ entries:
     version: 1.13.0
   - apiVersion: v2
     appVersion: 1.12.0
-    created: "2026-12-15T01:21:07.356474654Z"
+    created: "2026-12-15T01:56:56.448834758Z"
     description: In-cluster Kubex cluster data interface service exposed over HTTP
     digest: 40cbb27f85d0e75c0ddaca479e6524bd188e0d877eef39efcafed06465d49a0a
     name: kubex-ai-cdi
@@ -899,7 +899,7 @@ entries:
     version: 1.12.0
   - apiVersion: v2
     appVersion: 1.11.0
-    created: "2026-12-15T01:21:07.355688251Z"
+    created: "2026-12-15T01:56:56.448021355Z"
     description: In-cluster Kubex cluster data interface service exposed over HTTP
     digest: ea8d6b40781cc84469bd4a9403656e0f206459bd6c12b8c48b2e4206ab85173e
     name: kubex-ai-cdi
@@ -909,7 +909,7 @@ entries:
     version: 1.11.0
   - apiVersion: v2
     appVersion: 1.10.0
-    created: "2026-12-15T01:21:07.354925214Z"
+    created: "2026-12-15T01:56:56.44704475Z"
     description: In-cluster Kubex cluster data interface service exposed over HTTP
     digest: cc014072cfc82347919ef8add427bf9fb6c34efa5a68abbf9dc0e41f5e056d63
     name: kubex-ai-cdi
@@ -919,7 +919,7 @@ entries:
     version: 1.10.0
   - apiVersion: v2
     appVersion: 1.9.0
-    created: "2026-12-15T01:21:07.367123551Z"
+    created: "2026-12-15T01:56:56.456141475Z"
     description: In-cluster Kubex cluster data interface service exposed over HTTP
     digest: 8a0a57dff891bf5cd2bcac2ad74ca4739726ead52ec9e1416ef611c8f6b50798
     name: kubex-ai-cdi
@@ -929,7 +929,7 @@ entries:
     version: 1.9.0
   - apiVersion: v2
     appVersion: 1.7.0
-    created: "2026-12-15T01:21:07.366044178Z"
+    created: "2026-12-15T01:56:56.455621509Z"
     description: In-cluster Kubex cluster data interface service exposed over HTTP
     digest: 4f5a21d7f1f2d9b4f7df51d0a5875e498d75ab600932eeed739f1e6df9dd4f6f
     name: kubex-ai-cdi
@@ -939,7 +939,7 @@ entries:
     version: 1.7.0
   - apiVersion: v2
     appVersion: 1.6.0
-    created: "2026-12-15T01:21:07.364688507Z"
+    created: "2026-12-15T01:56:56.455064676Z"
     description: In-cluster Kubex cluster data interface service exposed over HTTP
     digest: 083e9f9bcdcb3a9bfdad8b160194100637635dca636f51f8663088a3717500a6
     name: kubex-ai-cdi
@@ -949,7 +949,7 @@ entries:
     version: 1.6.0
   - apiVersion: v2
     appVersion: 1.5.0
-    created: "2026-12-15T01:21:07.364194225Z"
+    created: "2026-12-15T01:56:56.454733167Z"
     description: In-cluster Kubex cluster data interface service exposed over HTTP
     digest: 3a71499367fb9c29bf4ecc24219bb832955dfeb98d25a03e7767eea41cca207a
     name: kubex-ai-cdi
@@ -959,7 +959,7 @@ entries:
     version: 1.5.0
   - apiVersion: v2
     appVersion: 1.4.0
-    created: "2026-12-15T01:21:07.363732369Z"
+    created: "2026-12-15T01:56:56.454393754Z"
     description: In-cluster Kubex cluster data interface service exposed over HTTP
     digest: 81ce5e948036e41c7ab83b762004e1c30d4c19b19d8f424aa96c53b125f5e73c
     name: kubex-ai-cdi
@@ -969,7 +969,7 @@ entries:
     version: 1.4.0
   - apiVersion: v2
     appVersion: 1.3.0
-    created: "2026-12-15T01:21:07.363270741Z"
+    created: "2026-12-15T01:56:56.454015021Z"
     description: In-cluster Kubex cluster data interface service exposed over HTTP
     digest: ed11fc22128638f3e9c2321ad9ad48c9fbaa1feb735b759e997126807c3384bf
     name: kubex-ai-cdi
@@ -979,7 +979,7 @@ entries:
     version: 1.3.0
   - apiVersion: v2
     appVersion: 1.2.0
-    created: "2026-12-15T01:21:07.362777295Z"
+    created: "2026-12-15T01:56:56.453653243Z"
     description: In-cluster Kubex cluster data interface service exposed over HTTP
     digest: f9d3d1531e469c68e7e0d696901ce84eee907f107d126a6e946ca0d6cba373fb
     name: kubex-ai-cdi
@@ -989,7 +989,7 @@ entries:
     version: 1.2.0
   - apiVersion: v2
     appVersion: 1.1.0
-    created: "2026-12-15T01:21:07.354114229Z"
+    created: "2026-12-15T01:56:56.446514427Z"
     description: In-cluster Kubex cluster data interface service exposed over HTTP
     digest: 0b846401664dc20e9636fe31d78decd5023d1b8deecf639a41cdca0318949992
     name: kubex-ai-cdi
@@ -999,7 +999,7 @@ entries:
     version: 1.1.1
   - apiVersion: v2
     appVersion: 1.1.0
-    created: "2026-12-15T01:21:07.352937853Z"
+    created: "2026-12-15T01:56:56.446153618Z"
     description: In-cluster Kubex cluster data interface service exposed over HTTP
     digest: fc0d8fb4595023a7a7f3e161b11b0ffe78512a9a3a5b7088e316da250b37193b
     name: kubex-ai-cdi
@@ -1009,7 +1009,7 @@ entries:
     version: 1.1.0
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-15T01:21:07.352230006Z"
+    created: "2026-12-15T01:56:56.445812782Z"
     description: In-cluster Kubex cluster data interface service exposed over HTTP
     digest: b1e6ad89dd241d2ba9b7ce15caaf35bcdfd67aca49947cb35ed0c1365c504b1b
     name: kubex-ai-cdi
@@ -1018,7 +1018,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-ai-cdi-1.0.0.tgz
     version: 1.0.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.351749039Z"
+    created: "2026-12-15T01:56:56.445466681Z"
     description: In-cluster Kubex cluster data interface service exposed over HTTP
     digest: f86150c3a5a07859a60a05ea7b83138f646f9111c27d0b2f02bf7fd687d737ad
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -1032,7 +1032,7 @@ entries:
     version: 0.1.8
   kubex-automation-controller:
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.405302506Z"
+    created: "2026-12-15T01:56:56.485717057Z"
     dependencies:
     - name: valkey
       repository: https://groundhog2k.github.io/helm-charts
@@ -1049,7 +1049,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-controller-1.0.22.tgz
     version: 1.0.22
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.401864865Z"
+    created: "2026-12-15T01:56:56.483526889Z"
     dependencies:
     - name: valkey
       repository: https://groundhog2k.github.io/helm-charts
@@ -1066,7 +1066,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-controller-1.0.21.tgz
     version: 1.0.21
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.398823197Z"
+    created: "2026-12-15T01:56:56.481022894Z"
     dependencies:
     - name: valkey
       repository: https://groundhog2k.github.io/helm-charts
@@ -1083,7 +1083,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-controller-1.0.20.tgz
     version: 1.0.20
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.392618746Z"
+    created: "2026-12-15T01:56:56.476673011Z"
     dependencies:
     - name: valkey
       repository: https://groundhog2k.github.io/helm-charts
@@ -1100,7 +1100,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-controller-1.0.17.tgz
     version: 1.0.17
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.389053591Z"
+    created: "2026-12-15T01:56:56.473826038Z"
     dependencies:
     - name: valkey
       repository: https://groundhog2k.github.io/helm-charts
@@ -1117,7 +1117,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-controller-1.0.16.tgz
     version: 1.0.16
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.386249115Z"
+    created: "2026-12-15T01:56:56.471709866Z"
     dependencies:
     - name: valkey
       repository: https://groundhog2k.github.io/helm-charts
@@ -1134,7 +1134,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-controller-1.0.15.tgz
     version: 1.0.15
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.383334546Z"
+    created: "2026-12-15T01:56:56.468922002Z"
     dependencies:
     - name: valkey
       repository: https://groundhog2k.github.io/helm-charts
@@ -1151,7 +1151,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-controller-1.0.14.tgz
     version: 1.0.14
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.379711492Z"
+    created: "2026-12-15T01:56:56.466790469Z"
     dependencies:
     - name: valkey
       repository: https://groundhog2k.github.io/helm-charts
@@ -1168,7 +1168,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-controller-1.0.13.tgz
     version: 1.0.13
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.376937625Z"
+    created: "2026-12-15T01:56:56.464624752Z"
     dependencies:
     - name: valkey
       repository: https://groundhog2k.github.io/helm-charts
@@ -1185,7 +1185,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-controller-1.0.12.tgz
     version: 1.0.12
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.3742529Z"
+    created: "2026-12-15T01:56:56.461549507Z"
     dependencies:
     - name: valkey
       repository: https://groundhog2k.github.io/helm-charts
@@ -1202,7 +1202,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-controller-1.0.11.tgz
     version: 1.0.11
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.37075696Z"
+    created: "2026-12-15T01:56:56.459532219Z"
     dependencies:
     - name: valkey
       repository: https://groundhog2k.github.io/helm-charts
@@ -1219,7 +1219,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-controller-1.0.10.tgz
     version: 1.0.10
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.433089969Z"
+    created: "2026-12-15T01:56:56.501140062Z"
     dependencies:
     - name: valkey
       repository: https://groundhog2k.github.io/helm-charts
@@ -1236,7 +1236,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-controller-1.0.9.tgz
     version: 1.0.9
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.428809207Z"
+    created: "2026-12-15T01:56:56.498546085Z"
     dependencies:
     - name: valkey
       repository: https://groundhog2k.github.io/helm-charts
@@ -1253,7 +1253,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-controller-1.0.8.tgz
     version: 1.0.8
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.424436538Z"
+    created: "2026-12-15T01:56:56.496649099Z"
     dependencies:
     - name: valkey
       repository: https://groundhog2k.github.io/helm-charts
@@ -1270,7 +1270,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-controller-1.0.7.tgz
     version: 1.0.7
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.421903028Z"
+    created: "2026-12-15T01:56:56.49465731Z"
     dependencies:
     - name: valkey
       repository: https://groundhog2k.github.io/helm-charts
@@ -1287,7 +1287,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-controller-1.0.6.tgz
     version: 1.0.6
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.417857586Z"
+    created: "2026-12-15T01:56:56.491971733Z"
     dependencies:
     - name: valkey
       repository: https://groundhog2k.github.io/helm-charts
@@ -1304,7 +1304,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-controller-1.0.5.tgz
     version: 1.0.5
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.413703384Z"
+    created: "2026-12-15T01:56:56.490156605Z"
     dependencies:
     - name: valkey
       repository: https://groundhog2k.github.io/helm-charts
@@ -1321,7 +1321,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-controller-1.0.4.tgz
     version: 1.0.4
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.409527397Z"
+    created: "2026-12-15T01:56:56.488260809Z"
     dependencies:
     - name: valkey
       repository: https://groundhog2k.github.io/helm-charts
@@ -1338,7 +1338,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-controller-1.0.3.tgz
     version: 1.0.3
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.395009778Z"
+    created: "2026-12-15T01:56:56.478557151Z"
     dependencies:
     - name: valkey
       repository: https://groundhog2k.github.io/helm-charts
@@ -1356,7 +1356,7 @@ entries:
     version: 1.0.2
   - apiVersion: v2
     appVersion: 1.2.1
-    created: "2026-12-15T01:21:07.368209619Z"
+    created: "2026-12-15T01:56:56.456944387Z"
     description: A Helm chart for deploying Kubex Automation Controller
     digest: 9b57ea6ca183ae61530640f54c9ca12133b80e1af213b2e42bfbf09cdb32f586
     icon: https://www.densify.com/wp-content/uploads/densify.png
@@ -1370,7 +1370,7 @@ entries:
     version: 1.0.1
   - apiVersion: v2
     appVersion: 1.2.1
-    created: "2026-12-15T01:21:07.367673164Z"
+    created: "2026-12-15T01:56:56.456522453Z"
     description: A Helm chart for deploying Kubex Automation Controller
     digest: e6b7032a106b705634433fcc0a5daa6a2a7def408ec1e864b889a5aa5eb6521f
     icon: https://www.densify.com/wp-content/uploads/densify.png
@@ -1384,7 +1384,7 @@ entries:
     version: 1.0.0
   kubex-automation-engine:
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.551132264Z"
+    created: "2026-12-15T01:56:56.581925964Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: 2d17cf8c2d33e00a1a5dffec3d589ecc38ff6528ab4d473253eb0a875b57df2f
@@ -1405,7 +1405,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.21.1.tgz
     version: 1.21.1
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.546886471Z"
+    created: "2026-12-15T01:56:56.578113255Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: 715bfc7dec738ee63cd890df6133f77f9ae1e1cf415ec1a67f089fed8d704cd6
@@ -1426,7 +1426,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.21.0.tgz
     version: 1.21.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.541990909Z"
+    created: "2026-12-15T01:56:56.574422038Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: 5f418efdd5ad941e75866c94fbb30492aa852b272d901e9699d78c6a0fe200e6
@@ -1447,7 +1447,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.20.0.tgz
     version: 1.20.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.535145335Z"
+    created: "2026-12-15T01:56:56.569654462Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: 7c5f765acb7f7ae26bc267e3b31c484d751e4fac2895a507601dc739c9e2bae8
@@ -1468,7 +1468,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.19.0.tgz
     version: 1.19.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.531352201Z"
+    created: "2026-12-15T01:56:56.566241791Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: 9bb3b85320440acb63be6c67018c72ecc58b4ade4a0484f81f7e26a151d8948d
@@ -1489,7 +1489,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.18.0.tgz
     version: 1.18.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.52688396Z"
+    created: "2026-12-15T01:56:56.563383125Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: 48205e054020ab7c1a2a05983e9f2dcbb2d8f020616340982f71e83401382a31
@@ -1510,7 +1510,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.17.0.tgz
     version: 1.17.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.523326491Z"
+    created: "2026-12-15T01:56:56.560188923Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: 6926d6356cd3ee82de0ccc29814a2346108be1fc08e1d5eca25e72f01c007f84
@@ -1531,7 +1531,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.16.1.tgz
     version: 1.16.1
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.519085791Z"
+    created: "2026-12-15T01:56:56.557508998Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: a09e5b9f132518337d8d834b65f13017440cc35ef0974450fc40b1422fb019d8
@@ -1552,7 +1552,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.16.0.tgz
     version: 1.16.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.515516774Z"
+    created: "2026-12-15T01:56:56.554263257Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: ba399e05504559e3e462a8769cf8e237a66498fa64ce4c028bf28060d740bdea
@@ -1573,7 +1573,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.15.2.tgz
     version: 1.15.2
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.512050965Z"
+    created: "2026-12-15T01:56:56.551653754Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: 78667e8bd1b17c290a71feb5a73d71e2fb4f316f9a6ec219e789d2953119f9c9
@@ -1594,7 +1594,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.15.1.tgz
     version: 1.15.1
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.507696065Z"
+    created: "2026-12-15T01:56:56.548893437Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: d0e6de28e1045c75e186625b28f475c58ce0309f49db05f566d48665a57edbb9
@@ -1615,7 +1615,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.15.0.tgz
     version: 1.15.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.504265122Z"
+    created: "2026-12-15T01:56:56.54551602Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: 7578926bb70fc69811a0f216d276054835244e4c92a24c8b43f1d1e5fa10cb3e
@@ -1636,7 +1636,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.14.0.tgz
     version: 1.14.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.500159739Z"
+    created: "2026-12-15T01:56:56.542946214Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: 628cf8ed868612275ab112bf019bac86cb43ae184685d32dace8dce6910430c5
@@ -1657,7 +1657,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.13.2.tgz
     version: 1.13.2
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.496773151Z"
+    created: "2026-12-15T01:56:56.53993774Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: a830bbd6a2e1789ec53986b0518340039182477a08edfdc1f8c987be5e8d908b
@@ -1678,7 +1678,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.13.1.tgz
     version: 1.13.1
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.492804916Z"
+    created: "2026-12-15T01:56:56.537415609Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: 8ca9461c7ed0f2dfa81d0b8a751d7ca51e9d227ac815419b84dc5495ce13879d
@@ -1699,7 +1699,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.13.0.tgz
     version: 1.13.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.489488442Z"
+    created: "2026-12-15T01:56:56.534403581Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: 344ff368bb0a79762d16ac02e11bdac33172d2de0cab440e5756771f57ebc81e
@@ -1720,7 +1720,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.12.0.tgz
     version: 1.12.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.485697336Z"
+    created: "2026-12-15T01:56:56.531863294Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: 0a8fbf95cd092d973981363fe6eee04729602512e97d7bfd3b4968c9b7e44d01
@@ -1741,7 +1741,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.11.2.tgz
     version: 1.11.2
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.482120125Z"
+    created: "2026-12-15T01:56:56.528872602Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: 02d65fc3dc42c934af2d28b6ff69d250530a1c4f928f190ea8b322a5574c47a9
@@ -1762,7 +1762,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.11.1.tgz
     version: 1.11.1
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.478775808Z"
+    created: "2026-12-15T01:56:56.526282303Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: c2a187745435b427094533aa525a6728189dd620fb362fa6a76d6f8857276313
@@ -1783,7 +1783,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.11.0.tgz
     version: 1.11.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.474102626Z"
+    created: "2026-12-15T01:56:56.523138459Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: fae6f12edc81ee0659f30bba7cc4acdbc7aad1aef26304c18b3a9e936afa3bbc
@@ -1804,7 +1804,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.10.1.tgz
     version: 1.10.1
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.470793088Z"
+    created: "2026-12-15T01:56:56.520670815Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: 2daf903adf1f3e6a9b7cf741db64a1316ec5a7ba34587ad2653fedf1a7a86166
@@ -1825,7 +1825,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.10.0.tgz
     version: 1.10.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.575465585Z"
+    created: "2026-12-15T01:56:56.599879355Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: 3ef6a8218744984daf0a8de7a39742cc04841e34d68862be83b5ed86cdd6c06a
@@ -1846,7 +1846,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.9.1.tgz
     version: 1.9.1
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.572657552Z"
+    created: "2026-12-15T01:56:56.597720107Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: 2a488a2a5e59fb16815e979a904d872d7b5d766d4ffa49eee2b7cdcfe99ff1da
@@ -1867,7 +1867,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.9.0.tgz
     version: 1.9.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.569975932Z"
+    created: "2026-12-15T01:56:56.595681179Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: 6c3c7d8183ed63874d6581fb111fe04bb43c745af274fca824e2a82db95d1798
@@ -1888,7 +1888,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.8.0.tgz
     version: 1.8.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.566620838Z"
+    created: "2026-12-15T01:56:56.593232426Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: eab71d275762423f227906a7de83bf9909a2410455d52c7b997b3ccf4105e1fc
@@ -1909,7 +1909,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.7.0.tgz
     version: 1.7.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.564109223Z"
+    created: "2026-12-15T01:56:56.591361134Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: 88f1f6196e61fc02eff8b8c4eb2254619aacd75412ecbbddf6f566dc5fd70918
@@ -1930,7 +1930,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.6.0.tgz
     version: 1.6.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.561625142Z"
+    created: "2026-12-15T01:56:56.589371855Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: b6a31de5a13560b062eed9dfbf5aa1afcb6354531c252ab12f4f0f549e41315a
@@ -1951,7 +1951,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.5.0.tgz
     version: 1.5.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.558430478Z"
+    created: "2026-12-15T01:56:56.586880618Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: ebc8748f955037177bad79a94638805e7eeb9b4438cdb39cc02d735d7f47c871
@@ -1972,7 +1972,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.4.0.tgz
     version: 1.4.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.556203356Z"
+    created: "2026-12-15T01:56:56.585216186Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: e9f57c775ed515bac0bcc9bd7e58941220d03ff4b22954de2f8ea1d23334c0f8
@@ -1993,7 +1993,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.3.1.tgz
     version: 1.3.1
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.553960857Z"
+    created: "2026-12-15T01:56:56.583583291Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: 3a43af97bc6af2b69361fdb10f43a74606a6443961ee320492089c6331ee77c6
@@ -2014,7 +2014,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.3.0.tgz
     version: 1.3.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.537886849Z"
+    created: "2026-12-15T01:56:56.571316851Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: e6cf8c7e0a5d9df750d0c924250e617e070cbcb8560bd525f7683dc8ed77ee55
@@ -2035,7 +2035,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.2.0.tgz
     version: 1.2.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.466235639Z"
+    created: "2026-12-15T01:56:56.517698776Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: a139f93b6ea6892247aef2aaee1e974c1d28ae8693c9128e3168c85011c9ff45
@@ -2056,7 +2056,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.1.0.tgz
     version: 1.1.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.462921275Z"
+    created: "2026-12-15T01:56:56.516205699Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: be15996a3ef1ca3535f80a98008dc15428f6aeeed727111af404bacdb3ef8d54
@@ -2077,7 +2077,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.0.1.tgz
     version: 1.0.1
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.459682656Z"
+    created: "2026-12-15T01:56:56.514765564Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: eb79f965164d775c53000e79d99b55ab0ca79fafcd5b1bc9cab10f8607f4f856
@@ -2098,7 +2098,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-1.0.0.tgz
     version: 1.0.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.456719529Z"
+    created: "2026-12-15T01:56:56.51344826Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: 35837cb6ebaa7e13fad62d205a7639561787aa8db3891c4ecd247d7699b87b10
@@ -2119,7 +2119,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-0.4.3.tgz
     version: 0.4.3
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.45326054Z"
+    created: "2026-12-15T01:56:56.511448311Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: 5e666502279bdce1c232576295ebe55abecbab4dce222171ea9880b15834c487
@@ -2140,7 +2140,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-0.4.0.tgz
     version: 0.4.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.450452066Z"
+    created: "2026-12-15T01:56:56.510195529Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: c3e1b40ab95d3b5a5aa800cc8502b5d9774547f95b770bd04e80a08247b3ceb6
@@ -2161,7 +2161,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-0.3.0.tgz
     version: 0.3.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.447633262Z"
+    created: "2026-12-15T01:56:56.508968643Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: b796a19b9afafc93c1eec6a5022e9030fc895f6156ddb31e041bde84d8269f5a
@@ -2182,7 +2182,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-0.2.1.tgz
     version: 0.2.1
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.444774049Z"
+    created: "2026-12-15T01:56:56.5077212Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: fc331867ea7189c8b0565cc9bd7c15b3748326e74ff71e42a42fe96c2c1a3677
@@ -2203,7 +2203,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-0.1.4.tgz
     version: 0.1.4
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.441655741Z"
+    created: "2026-12-15T01:56:56.505847229Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: 26c6a857b996212c712b8176bb48f4f75120be208a45c7fa1e6cbc57f50e8684
@@ -2224,7 +2224,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-engine-0.1.3.tgz
     version: 0.1.3
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.437915712Z"
+    created: "2026-12-15T01:56:56.504662878Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: e57a9261b06e1a18fe69775e0c8d4c6ad9c1685095028fbf0262c9d93a0baca9
@@ -2246,7 +2246,7 @@ entries:
     version: 0.1.2
   - apiVersion: v2
     appVersion: 0.1.1
-    created: "2026-12-15T01:21:07.43632239Z"
+    created: "2026-12-15T01:56:56.503495033Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: e0b0c3c2b0c6cee72702ef27d5fb01695079e01ae3a853eb72e0a073bc9f9af4
@@ -2268,7 +2268,7 @@ entries:
     version: 0.1.1
   - apiVersion: v2
     appVersion: "0.1"
-    created: "2026-12-15T01:21:07.434736144Z"
+    created: "2026-12-15T01:56:56.502343945Z"
     description: A Helm chart for deploying kubex-automation-engine for automated
       workload rightsizing and resource optimization
     digest: 62246d80687935da7f27d9108191d38e915aa36e6622017adb560e9964576558
@@ -2290,7 +2290,7 @@ entries:
     version: 0.1.0
   kubex-automation-stack:
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.69688665Z"
+    created: "2026-12-15T01:56:57.433913888Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -2344,7 +2344,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.50.tgz
     version: 1.1.50
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.661606455Z"
+    created: "2026-12-15T01:56:57.407882028Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -2398,7 +2398,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.49.tgz
     version: 1.1.49
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.644027418Z"
+    created: "2026-12-15T01:56:57.393764959Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -2452,7 +2452,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.48.tgz
     version: 1.1.48
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.625103581Z"
+    created: "2026-12-15T01:56:57.380045215Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -2506,7 +2506,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.47.tgz
     version: 1.1.47
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.606897004Z"
+    created: "2026-12-15T01:56:57.366423684Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -2560,7 +2560,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.46.tgz
     version: 1.1.46
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.589813469Z"
+    created: "2026-12-15T01:56:57.353385848Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -2614,7 +2614,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.45.tgz
     version: 1.1.45
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.571000304Z"
+    created: "2026-12-15T01:56:57.339760205Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -2668,7 +2668,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.44.tgz
     version: 1.1.44
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.552365702Z"
+    created: "2026-12-15T01:56:57.326977095Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -2722,7 +2722,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.43.tgz
     version: 1.1.43
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.535444225Z"
+    created: "2026-12-15T01:56:57.313710822Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -2776,7 +2776,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.42.tgz
     version: 1.1.42
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.517809802Z"
+    created: "2026-12-15T01:56:57.300758422Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -2830,7 +2830,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.41.tgz
     version: 1.1.41
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.499422642Z"
+    created: "2026-12-15T01:56:57.287375984Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -2884,7 +2884,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.40.tgz
     version: 1.1.40
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.465206327Z"
+    created: "2026-12-15T01:56:57.261767496Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -2938,7 +2938,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.39.tgz
     version: 1.1.39
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.447239016Z"
+    created: "2026-12-15T01:56:57.248483578Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -2992,7 +2992,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.38.tgz
     version: 1.1.38
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.429589805Z"
+    created: "2026-12-15T01:56:57.236144814Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -3046,7 +3046,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.37.tgz
     version: 1.1.37
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.412198034Z"
+    created: "2026-12-15T01:56:57.223139318Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -3100,7 +3100,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.36.tgz
     version: 1.1.36
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.394215855Z"
+    created: "2026-12-15T01:56:57.20994289Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -3154,7 +3154,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.35.tgz
     version: 1.1.35
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.377015773Z"
+    created: "2026-12-15T01:56:57.196932762Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -3208,7 +3208,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.34.tgz
     version: 1.1.34
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.358838946Z"
+    created: "2026-12-15T01:56:57.183098161Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -3262,7 +3262,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.33.tgz
     version: 1.1.33
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.3363361Z"
+    created: "2026-12-15T01:56:57.169945943Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -3316,7 +3316,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.32.tgz
     version: 1.1.32
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.317775045Z"
+    created: "2026-12-15T01:56:57.156995889Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -3370,7 +3370,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.31.tgz
     version: 1.1.31
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.301195741Z"
+    created: "2026-12-15T01:56:57.142939285Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -3424,7 +3424,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.30.tgz
     version: 1.1.30
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.266905118Z"
+    created: "2026-12-15T01:56:57.117858256Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -3478,7 +3478,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.29.tgz
     version: 1.1.29
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.248568059Z"
+    created: "2026-12-15T01:56:57.104399283Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -3532,7 +3532,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.28.tgz
     version: 1.1.28
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.231609064Z"
+    created: "2026-12-15T01:56:57.091837689Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -3586,7 +3586,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.27.tgz
     version: 1.1.27
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.213573663Z"
+    created: "2026-12-15T01:56:57.078935563Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -3640,7 +3640,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.26.tgz
     version: 1.1.26
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.197172298Z"
+    created: "2026-12-15T01:56:57.065541125Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -3694,7 +3694,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.25.tgz
     version: 1.1.25
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.179010591Z"
+    created: "2026-12-15T01:56:57.052630858Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -3748,7 +3748,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.24.tgz
     version: 1.1.24
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.162239114Z"
+    created: "2026-12-15T01:56:57.039901563Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -3802,7 +3802,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.23.tgz
     version: 1.1.23
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.145229502Z"
+    created: "2026-12-15T01:56:57.027346666Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -3856,7 +3856,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.22.tgz
     version: 1.1.22
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.127847247Z"
+    created: "2026-12-15T01:56:57.013943346Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -3910,7 +3910,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.21.tgz
     version: 1.1.21
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.110538958Z"
+    created: "2026-12-15T01:56:57.000883011Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -3964,7 +3964,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.20.tgz
     version: 1.1.20
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.078380857Z"
+    created: "2026-12-15T01:56:56.976507695Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -4018,7 +4018,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.19.tgz
     version: 1.1.19
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.061392606Z"
+    created: "2026-12-15T01:56:56.964228076Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -4072,7 +4072,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.18.tgz
     version: 1.1.18
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.045284216Z"
+    created: "2026-12-15T01:56:56.951550053Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -4126,7 +4126,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.17.tgz
     version: 1.1.17
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.028169776Z"
+    created: "2026-12-15T01:56:56.93951847Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -4180,7 +4180,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.16.tgz
     version: 1.1.16
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.011117219Z"
+    created: "2026-12-15T01:56:56.926863861Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -4234,7 +4234,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.15.tgz
     version: 1.1.15
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.99519113Z"
+    created: "2026-12-15T01:56:56.914675975Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -4288,7 +4288,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.14.tgz
     version: 1.1.14
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.978692606Z"
+    created: "2026-12-15T01:56:56.902067703Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -4342,7 +4342,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.13.tgz
     version: 1.1.13
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.962152226Z"
+    created: "2026-12-15T01:56:56.889651084Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -4396,7 +4396,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.12.tgz
     version: 1.1.12
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.945857551Z"
+    created: "2026-12-15T01:56:56.876681665Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -4450,7 +4450,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.11.tgz
     version: 1.1.11
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.928939095Z"
+    created: "2026-12-15T01:56:56.864658208Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -4504,7 +4504,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.10.tgz
     version: 1.1.10
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.763151952Z"
+    created: "2026-12-15T01:56:57.482424861Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -4558,7 +4558,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.9.tgz
     version: 1.1.9
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.745894668Z"
+    created: "2026-12-15T01:56:57.470358275Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -4612,7 +4612,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.8.tgz
     version: 1.1.8
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.729973455Z"
+    created: "2026-12-15T01:56:57.457801307Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -4666,7 +4666,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.7.tgz
     version: 1.1.7
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.713802169Z"
+    created: "2026-12-15T01:56:57.446120851Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -4720,7 +4720,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.6.tgz
     version: 1.1.6
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.678463855Z"
+    created: "2026-12-15T01:56:57.42012066Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -4774,7 +4774,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.5.tgz
     version: 1.1.5
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.481167703Z"
+    created: "2026-12-15T01:56:57.274521877Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -4828,7 +4828,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.4.tgz
     version: 1.1.4
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.283611346Z"
+    created: "2026-12-15T01:56:57.129496534Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -4882,7 +4882,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.3.tgz
     version: 1.1.3
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.094595251Z"
+    created: "2026-12-15T01:56:56.989068852Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -4936,7 +4936,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.2.tgz
     version: 1.1.2
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.912841863Z"
+    created: "2026-12-15T01:56:56.850643802Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -4990,7 +4990,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.1.tgz
     version: 1.1.1
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.89580767Z"
+    created: "2026-12-15T01:56:56.838377597Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5044,7 +5044,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.1.0.tgz
     version: 1.1.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.819087075Z"
+    created: "2026-12-15T01:56:56.774960104Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5094,7 +5094,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.0.22.tgz
     version: 1.0.22
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.806133535Z"
+    created: "2026-12-15T01:56:56.765592664Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5136,7 +5136,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.0.20.tgz
     version: 1.0.20
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.784969721Z"
+    created: "2026-12-15T01:56:56.750141379Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5178,7 +5178,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.0.19.tgz
     version: 1.0.19
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.773702834Z"
+    created: "2026-12-15T01:56:56.742048892Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5220,7 +5220,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.0.18.tgz
     version: 1.0.18
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.761967476Z"
+    created: "2026-12-15T01:56:56.733797135Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5262,7 +5262,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.0.17.tgz
     version: 1.0.17
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.750771866Z"
+    created: "2026-12-15T01:56:56.725549476Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5304,7 +5304,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.0.16.tgz
     version: 1.0.16
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.739437107Z"
+    created: "2026-12-15T01:56:56.717301403Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5342,7 +5342,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.0.14.tgz
     version: 1.0.14
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.729168972Z"
+    created: "2026-12-15T01:56:56.709702895Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5380,7 +5380,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.0.13.tgz
     version: 1.0.13
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.718992641Z"
+    created: "2026-12-15T01:56:56.702047932Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5418,7 +5418,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.0.12.tgz
     version: 1.0.12
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.7085113Z"
+    created: "2026-12-15T01:56:56.694400229Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5452,7 +5452,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.0.11.tgz
     version: 1.0.11
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.879599653Z"
+    created: "2026-12-15T01:56:56.824680653Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5486,7 +5486,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.0.8.tgz
     version: 1.0.8
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.869608198Z"
+    created: "2026-12-15T01:56:56.814376687Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5520,7 +5520,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.0.7.tgz
     version: 1.0.7
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.859609791Z"
+    created: "2026-12-15T01:56:56.807143027Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5554,7 +5554,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.0.6.tgz
     version: 1.0.6
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.849844652Z"
+    created: "2026-12-15T01:56:56.799027338Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5588,7 +5588,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.0.5.tgz
     version: 1.0.5
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.839969873Z"
+    created: "2026-12-15T01:56:56.789340322Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5621,7 +5621,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.0.4.tgz
     version: 1.0.4
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.82936307Z"
+    created: "2026-12-15T01:56:56.782201833Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5654,7 +5654,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.0.3.tgz
     version: 1.0.3
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.794586329Z"
+    created: "2026-12-15T01:56:56.75643758Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5679,7 +5679,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.0.2.tgz
     version: 1.0.2
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.696668007Z"
+    created: "2026-12-15T01:56:56.686515569Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5704,7 +5704,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.0.1.tgz
     version: 1.0.1
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.686099143Z"
+    created: "2026-12-15T01:56:56.680006841Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5730,7 +5730,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-1.0.0.tgz
     version: 1.0.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.60989563Z"
+    created: "2026-12-15T01:56:56.624830755Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5756,7 +5756,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-0.9.11.tgz
     version: 0.9.11
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.600523433Z"
+    created: "2026-12-15T01:56:56.618412591Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5782,7 +5782,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-0.9.10.tgz
     version: 0.9.10
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.677584173Z"
+    created: "2026-12-15T01:56:56.673684802Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5808,7 +5808,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-0.9.9.tgz
     version: 0.9.9
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.669666659Z"
+    created: "2026-12-15T01:56:56.667512501Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5834,7 +5834,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-0.9.8.tgz
     version: 0.9.8
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.660469524Z"
+    created: "2026-12-15T01:56:56.661400068Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5860,7 +5860,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-0.9.7.tgz
     version: 0.9.7
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.65197986Z"
+    created: "2026-12-15T01:56:56.655093398Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5886,7 +5886,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-0.9.6.tgz
     version: 0.9.6
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.644463992Z"
+    created: "2026-12-15T01:56:56.649129019Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5912,7 +5912,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-0.9.5.tgz
     version: 0.9.5
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.63588255Z"
+    created: "2026-12-15T01:56:56.643042724Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5938,7 +5938,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-0.9.4.tgz
     version: 0.9.4
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.627420165Z"
+    created: "2026-12-15T01:56:56.637032193Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5964,7 +5964,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-0.9.3.tgz
     version: 0.9.3
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.618613001Z"
+    created: "2026-12-15T01:56:56.630922261Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -5990,7 +5990,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-0.9.2.tgz
     version: 0.9.2
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.592036859Z"
+    created: "2026-12-15T01:56:56.612251432Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -6016,7 +6016,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-automation-stack-0.9.1.tgz
     version: 0.9.1
   - apiVersion: v2
-    created: "2026-12-15T01:21:07.583432274Z"
+    created: "2026-12-15T01:56:56.605992232Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -6043,7 +6043,40 @@ entries:
     version: 0.9.0
   kubex-autotuner:
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.792973058Z"
+    created: "2026-12-15T01:56:57.514844217Z"
+    dependencies:
+    - condition: gpu-process-exporter.enabled
+      name: gpu-process-exporter
+      repository: https://densify-dev.github.io/helm-charts
+      version: 1.1.11
+    - condition: kubex-automation-engine.enabled
+      name: kubex-automation-engine
+      repository: https://densify-dev.github.io/helm-charts
+      version: 1.21.1
+    - condition: kubex-autotuner-ui.enabled
+      name: kubex-autotuner-ui
+      repository: https://densify-dev.github.io/helm-charts
+      version: 0.9.6
+    - alias: autotuner-prometheus
+      condition: autotuner-prometheus.enabled
+      name: prometheus
+      repository: https://prometheus-community.github.io/helm-charts
+      version: 29.37.2
+    description: Local GPU and vLLM workload optimization with Kubex Autotuner
+    digest: d78e3997fee996cf706da3e49c0a91b46919ea653b8ce30c2418eca34bb8907b
+    icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
+    keywords:
+    - kubex
+    - autotuner
+    - gpu
+    - vllm
+    name: kubex-autotuner
+    type: application
+    urls:
+    - https://densify-dev.github.io/helm-charts/kubex-autotuner-1.0.2.tgz
+    version: 1.0.2
+  - apiVersion: v2
+    created: "2026-12-15T01:56:57.504673605Z"
     dependencies:
     - condition: gpu-process-exporter.enabled
       name: gpu-process-exporter
@@ -6076,7 +6109,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-autotuner-1.0.1.tgz
     version: 1.0.1
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.77783507Z"
+    created: "2026-12-15T01:56:57.49376883Z"
     dependencies:
     - condition: gpu-process-exporter.enabled
       name: gpu-process-exporter
@@ -6111,7 +6144,7 @@ entries:
   kubex-autotuner-ui:
   - apiVersion: v2
     appVersion: 0.9.6
-    created: "2026-12-15T01:21:08.795332134Z"
+    created: "2026-12-15T01:56:57.517265228Z"
     description: Read-only live Kubex GPU dashboard
     digest: d8d374c9c768a4841a4a8024e637f23e5f8f35386cc6646f92671c707675af6b
     name: kubex-autotuner-ui
@@ -6121,7 +6154,7 @@ entries:
     version: 0.9.6
   - apiVersion: v2
     appVersion: 0.9.5
-    created: "2026-12-15T01:21:08.794914797Z"
+    created: "2026-12-15T01:56:57.516581465Z"
     description: Read-only live Kubex GPU dashboard
     digest: d3e27d394b543e1d287a705cfe7be035cacf6396c3ce82fbde4eea14173c67c8
     name: kubex-autotuner-ui
@@ -6131,7 +6164,7 @@ entries:
     version: 0.9.5
   - apiVersion: v2
     appVersion: 0.9.3
-    created: "2026-12-15T01:21:08.794527789Z"
+    created: "2026-12-15T01:56:57.515980138Z"
     description: Read-only live Kubex GPU dashboard
     digest: 17cf3307593f66848597a960d7d4ec230774c8cb0aaf46ca4684a5580862bcbf
     name: kubex-autotuner-ui
@@ -6141,7 +6174,7 @@ entries:
     version: 0.9.3
   - apiVersion: v2
     appVersion: 0.9.2
-    created: "2026-12-15T01:21:08.794145402Z"
+    created: "2026-12-15T01:56:57.515706113Z"
     description: Read-only live Kubex GPU dashboard
     digest: e6cd98c4914a546ec524f3fc1edc87c3ea518b1c6b64dfef97789e2b51edabcc
     name: kubex-autotuner-ui
@@ -6151,7 +6184,7 @@ entries:
     version: 0.9.2
   - apiVersion: v2
     appVersion: 0.9.1
-    created: "2026-12-15T01:21:08.793782556Z"
+    created: "2026-12-15T01:56:57.51542422Z"
     description: Read-only live Kubex GPU dashboard
     digest: ade79f18fbc781369c49945a568912bd5e494a80eb11d0e632a0b35101053c44
     name: kubex-autotuner-ui
@@ -6161,7 +6194,7 @@ entries:
     version: 0.9.1
   - apiVersion: v2
     appVersion: 0.1.2
-    created: "2026-12-15T01:21:08.79339815Z"
+    created: "2026-12-15T01:56:57.515124913Z"
     description: Read-only live Kubex GPU dashboard
     digest: f7398a021ac3f83806662ae7d9a71ca087ef8d2e2f3f4d8d487dc66a7c477c7e
     name: kubex-autotuner-ui
@@ -6171,7 +6204,7 @@ entries:
     version: 0.2.0
   kubex-collection-gke-autopilot:
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.812896565Z"
+    created: "2026-12-15T01:56:57.529535059Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -6200,7 +6233,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-collection-gke-autopilot-1.0.7.tgz
     version: 1.0.7
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.80851045Z"
+    created: "2026-12-15T01:56:57.526892845Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -6229,7 +6262,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-collection-gke-autopilot-1.0.6.tgz
     version: 1.0.6
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.806140042Z"
+    created: "2026-12-15T01:56:57.525096418Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -6258,7 +6291,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-collection-gke-autopilot-1.0.3.tgz
     version: 1.0.3
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.80372178Z"
+    created: "2026-12-15T01:56:57.523349086Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -6287,7 +6320,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-collection-gke-autopilot-1.0.2.tgz
     version: 1.0.2
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.800087255Z"
+    created: "2026-12-15T01:56:57.520925597Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -6316,7 +6349,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-collection-gke-autopilot-1.0.1.tgz
     version: 1.0.1
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.797628265Z"
+    created: "2026-12-15T01:56:57.519028869Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -6346,7 +6379,7 @@ entries:
     version: 1.0.0
   kubex-collection-openshift:
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.820560245Z"
+    created: "2026-12-15T01:56:57.534772939Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -6378,7 +6411,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-collection-openshift-1.0.11.tgz
     version: 1.0.11
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.817340588Z"
+    created: "2026-12-15T01:56:57.532460337Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -6410,7 +6443,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-collection-openshift-1.0.10.tgz
     version: 1.0.10
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.829111146Z"
+    created: "2026-12-15T01:56:57.541077122Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -6442,7 +6475,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-collection-openshift-1.0.7.tgz
     version: 1.0.7
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.826354875Z"
+    created: "2026-12-15T01:56:57.539173332Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -6474,7 +6507,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-collection-openshift-1.0.6.tgz
     version: 1.0.6
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.824346141Z"
+    created: "2026-12-15T01:56:57.537535214Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -6502,7 +6535,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-collection-openshift-1.0.5.tgz
     version: 1.0.5
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.82269177Z"
+    created: "2026-12-15T01:56:57.536331512Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -6526,7 +6559,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-collection-openshift-1.0.3.tgz
     version: 1.0.3
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.821674252Z"
+    created: "2026-12-15T01:56:57.535605004Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -6550,7 +6583,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-collection-openshift-1.0.2.tgz
     version: 1.0.2
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.815232655Z"
+    created: "2026-12-15T01:56:57.530980612Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -6574,7 +6607,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-collection-openshift-1.0.1.tgz
     version: 1.0.1
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.814146918Z"
+    created: "2026-12-15T01:56:57.530254771Z"
     dependencies:
     - name: container-optimization-data-forwarder
       repository: https://densify-dev.github.io/helm-charts
@@ -6600,7 +6633,7 @@ entries:
   kubex-connector:
   - apiVersion: v2
     appVersion: 1.19.0
-    created: "2026-12-15T01:21:08.833214858Z"
+    created: "2026-12-15T01:56:57.543957493Z"
     description: Stack-managed in-cluster connector used for the cluster data interface
     digest: 89829c439f06f7f5cb08415c6a6f492b11d58b56a1dee6c643e917c4decab554
     name: kubex-connector
@@ -6610,7 +6643,7 @@ entries:
     version: 1.19.0
   - apiVersion: v2
     appVersion: 1.18.0
-    created: "2026-12-15T01:21:08.832888458Z"
+    created: "2026-12-15T01:56:57.543720231Z"
     description: Stack-managed in-cluster connector used for the cluster data interface
     digest: 23619c642176c2d6872c754111e4ed57f312c4ce8fdbcf8a2f129978851c28c2
     name: kubex-connector
@@ -6620,7 +6653,7 @@ entries:
     version: 1.18.0
   - apiVersion: v2
     appVersion: 1.16.0
-    created: "2026-12-15T01:21:08.832592963Z"
+    created: "2026-12-15T01:56:57.543511584Z"
     description: Stack-managed in-cluster connector used for the cluster data interface
     digest: 6e8a308b4467eede61e069efdfd0710542f0ed3a2f983b04b3ae8926a3056db5
     name: kubex-connector
@@ -6630,7 +6663,7 @@ entries:
     version: 1.16.0
   - apiVersion: v2
     appVersion: 1.15.0
-    created: "2026-12-15T01:21:08.83231224Z"
+    created: "2026-12-15T01:56:57.543283429Z"
     description: Stack-managed in-cluster connector used for the cluster data interface
     digest: 3de052a3968ef8fa41584f09b1e06e87ce44188319da6e04a910c064f4cc19a2
     name: kubex-connector
@@ -6640,7 +6673,7 @@ entries:
     version: 1.15.0
   - apiVersion: v2
     appVersion: 1.14.0
-    created: "2026-12-15T01:21:08.832002793Z"
+    created: "2026-12-15T01:56:57.543096945Z"
     description: Stack-managed in-cluster connector used for the cluster data interface
     digest: 525d4a0eb42ef386dec16f182b5eab180a40d956ede2273596b45618653933ac
     name: kubex-connector
@@ -6650,7 +6683,7 @@ entries:
     version: 1.14.0
   - apiVersion: v2
     appVersion: 1.13.0
-    created: "2026-12-15T01:21:08.831718978Z"
+    created: "2026-12-15T01:56:57.542901982Z"
     description: Stack-managed in-cluster connector used for the cluster data interface
     digest: 8a2e42f2e7f74b0e9c0c5ae4d9e6ba17c05d5a5c81484a703db6d05ba4a5a68f
     name: kubex-connector
@@ -6660,7 +6693,7 @@ entries:
     version: 1.13.0
   - apiVersion: v2
     appVersion: 1.12.0
-    created: "2026-12-15T01:21:08.831435956Z"
+    created: "2026-12-15T01:56:57.54271335Z"
     description: Stack-managed in-cluster connector used for the cluster data interface
     digest: da9621b0e4078d93fd9b1f0f1619a4ec6dc5f7edbb600e93727ebbe0458a7e66
     name: kubex-connector
@@ -6670,7 +6703,7 @@ entries:
     version: 1.12.0
   - apiVersion: v2
     appVersion: 1.11.0
-    created: "2026-12-15T01:21:08.831101951Z"
+    created: "2026-12-15T01:56:57.542526753Z"
     description: Stack-managed in-cluster connector used for the cluster data interface
     digest: 4c47035bd5d350678e6f4daec9cca1193ad9644f8dea8fcd53b8493e2761e3c5
     name: kubex-connector
@@ -6680,7 +6713,7 @@ entries:
     version: 1.11.1
   - apiVersion: v2
     appVersion: 1.11.0
-    created: "2026-12-15T01:21:08.830830193Z"
+    created: "2026-12-15T01:56:57.542329685Z"
     description: Stack-managed in-cluster connector used for the cluster data interface
     digest: 955f4c517e1554f0b64bdcb325fc40e0fca267fef1de2bda8ab0f708c6323f10
     name: kubex-connector
@@ -6690,7 +6723,7 @@ entries:
     version: 1.11.0
   - apiVersion: v2
     appVersion: 1.10.0
-    created: "2026-12-15T01:21:08.830558947Z"
+    created: "2026-12-15T01:56:57.542117082Z"
     description: Stack-managed in-cluster connector used for the cluster data interface
     digest: b965e3bce1fb8572878820f51c9c0a319616215805016671dbc886a1035126e1
     name: kubex-connector
@@ -6700,7 +6733,7 @@ entries:
     version: 1.10.0
   - apiVersion: v2
     appVersion: 1.9.0
-    created: "2026-12-15T01:21:08.836383137Z"
+    created: "2026-12-15T01:56:57.546333331Z"
     description: Stack-managed in-cluster connector used for the cluster data interface
     digest: f5ef27e657fcd695e5ce4af13c70a1619e9cbf38a97c04adbc7e44bbc369e4be
     name: kubex-connector
@@ -6710,7 +6743,7 @@ entries:
     version: 1.9.0
   - apiVersion: v2
     appVersion: 1.7.0
-    created: "2026-12-15T01:21:08.836064928Z"
+    created: "2026-12-15T01:56:57.546104154Z"
     description: Stack-managed in-cluster connector used for the cluster data interface
     digest: 53e4b5d1a86518e520aa2f614aea4fb2b156cc8c8a14cccb862698f0e8c897d9
     name: kubex-connector
@@ -6720,7 +6753,7 @@ entries:
     version: 1.7.0
   - apiVersion: v2
     appVersion: 1.6.0
-    created: "2026-12-15T01:21:08.835750941Z"
+    created: "2026-12-15T01:56:57.545888227Z"
     description: Stack-managed in-cluster connector used for the cluster data interface
     digest: ed057d7a3a6bf6aacd8083ec9c9dbab4227ec582ceb7a8a5f7ce676535ffaf70
     name: kubex-connector
@@ -6730,7 +6763,7 @@ entries:
     version: 1.6.0
   - apiVersion: v2
     appVersion: 1.5.0
-    created: "2026-12-15T01:21:08.835453824Z"
+    created: "2026-12-15T01:56:57.545684705Z"
     description: Stack-managed in-cluster connector used for the cluster data interface
     digest: d187128fe92d235eca8ee1c184beef26aca2240da339fba639f2f5b8a7bcee5f
     name: kubex-connector
@@ -6740,7 +6773,7 @@ entries:
     version: 1.5.0
   - apiVersion: v2
     appVersion: 1.4.0
-    created: "2026-12-15T01:21:08.835125923Z"
+    created: "2026-12-15T01:56:57.545458364Z"
     description: Stack-managed in-cluster connector used for the cluster data interface
     digest: 4b021d4c905aa14535a5a6b50a514da80b783000e59698e9717ad56e82fbac3f
     name: kubex-connector
@@ -6750,7 +6783,7 @@ entries:
     version: 1.4.0
   - apiVersion: v2
     appVersion: 1.3.0
-    created: "2026-12-15T01:21:08.834796714Z"
+    created: "2026-12-15T01:56:57.54505985Z"
     description: Stack-managed in-cluster connector used for the cluster data interface
     digest: 9b3617db1d5047ebc9bcc4ef92f6553079499d6f93acbdaafe200bb7ad03c4fd
     name: kubex-connector
@@ -6760,7 +6793,7 @@ entries:
     version: 1.3.0
   - apiVersion: v2
     appVersion: 1.2.0
-    created: "2026-12-15T01:21:08.834059735Z"
+    created: "2026-12-15T01:56:57.54455273Z"
     description: Stack-managed in-cluster connector used for the cluster data interface
     digest: c162996066b3d3a8e8c62dcd98d0298c327da534186a784862244fd60a09d48b
     name: kubex-connector
@@ -6770,7 +6803,7 @@ entries:
     version: 1.2.0
   - apiVersion: v2
     appVersion: 1.1.0
-    created: "2026-12-15T01:21:08.830282597Z"
+    created: "2026-12-15T01:56:57.541921014Z"
     description: Stack-managed in-cluster connector used for the cluster data interface
     digest: b7383b5c7661b0e0ca240b8daedaf6e6f5c34a276b29e749ccc5108b8a53d02c
     name: kubex-connector
@@ -6780,7 +6813,7 @@ entries:
     version: 1.1.1
   - apiVersion: v2
     appVersion: 1.1.0
-    created: "2026-12-15T01:21:08.829992891Z"
+    created: "2026-12-15T01:56:57.541724536Z"
     description: Stack-managed in-cluster connector used for the cluster data interface
     digest: 4c7ea6908d8201f514f63d8e66ef181b00ab70674f77a3b24fb86dab0baaa2ed
     name: kubex-connector
@@ -6790,7 +6823,7 @@ entries:
     version: 1.1.0
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-15T01:21:08.82972638Z"
+    created: "2026-12-15T01:56:57.54152886Z"
     description: Stack-managed in-cluster connector used for the cluster data interface
     digest: d3b9d5cdaec22c8ed26769fcc3833285ef5988bbc070f0dc301b447638d2c339
     name: kubex-connector
@@ -6799,7 +6832,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-connector-1.0.0.tgz
     version: 1.0.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.829445226Z"
+    created: "2026-12-15T01:56:57.541326024Z"
     description: Stack-managed in-cluster connector used for the cluster data interface
     digest: c5084343b4b4e6e6ff16fb46314567e0c7c89a3d952ee5c00bfa795986367d2d
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -6813,7 +6846,7 @@ entries:
     version: 0.1.8
   kubex-crds:
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.863673467Z"
+    created: "2026-12-15T01:56:57.566848362Z"
     description: CRDs for Kubex Automation Engine
     digest: 688d71b9e3fad3bd990f2980fa9480da7c199d6b053d55b434bb10072d3bdf39
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -6826,7 +6859,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-crds-1.21.1.tgz
     version: 1.21.1
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.861824548Z"
+    created: "2026-12-15T01:56:57.565469647Z"
     description: CRDs for Kubex Automation Engine
     digest: b7d89562911dd1779dc947f1f5b661f08aa46dbc2aec349f5e315779a1c417a2
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -6839,7 +6872,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-crds-1.21.0.tgz
     version: 1.21.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.860609804Z"
+    created: "2026-12-15T01:56:57.564535391Z"
     description: CRDs for Kubex Automation Engine
     digest: bf3b9e9b8915eed8f07978f27f274116f19fd2934a7149f1dc312600fcb93f02
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -6852,7 +6885,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-crds-1.20.0.tgz
     version: 1.20.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.858445931Z"
+    created: "2026-12-15T01:56:57.56285101Z"
     description: CRDs for Kubex Automation Engine
     digest: b54f25b531462b02dc247444cece0660e84fba0a5d80d5a24e9b5799a247e23a
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -6865,7 +6898,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-crds-1.19.0.tgz
     version: 1.19.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.856872695Z"
+    created: "2026-12-15T01:56:57.561641232Z"
     description: CRDs for Kubex Automation Engine
     digest: ef6eec4b2297eab6d7df447a4f3ba8cf727a40c0e0c7c76608d793c758e49eda
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -6878,7 +6911,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-crds-1.18.0.tgz
     version: 1.18.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.855849186Z"
+    created: "2026-12-15T01:56:57.56084476Z"
     description: CRDs for Kubex Automation Engine
     digest: 43b81aa617c0585b69e4d4545bd06f8362596a86594335b345a438d0b18c3462
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -6891,7 +6924,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-crds-1.17.0.tgz
     version: 1.17.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.854817953Z"
+    created: "2026-12-15T01:56:57.560044624Z"
     description: CRDs for Kubex Automation Engine
     digest: ef2f61c81025d84f8eea16f6e156749f54de1617818293882196cdf2a0749a3b
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -6904,7 +6937,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-crds-1.16.0.tgz
     version: 1.16.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.853371542Z"
+    created: "2026-12-15T01:56:57.558919677Z"
     description: CRDs for Kubex Automation Engine
     digest: 2d3fa507dee171f3729b07a8fb32c0f407cf4a5105ce0770129fe3b938fe2179
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -6917,7 +6950,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-crds-1.15.1.tgz
     version: 1.15.1
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.851927175Z"
+    created: "2026-12-15T01:56:57.557914271Z"
     description: CRDs for Kubex Automation Engine
     digest: e613e07484258f99586d4e5f1b5c6cfc307a9ec2878f752cbedd71e63dca02da
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -6930,7 +6963,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-crds-1.15.0.tgz
     version: 1.15.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.850880428Z"
+    created: "2026-12-15T01:56:57.557132298Z"
     description: CRDs for Kubex Automation Engine
     digest: 95f9e3eeaa27d367e19c4b50f9abf9c09f521c649496fc4269563c4ea87669ef
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -6943,7 +6976,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-crds-1.14.0.tgz
     version: 1.14.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.849857394Z"
+    created: "2026-12-15T01:56:57.556360868Z"
     description: CRDs for Kubex Automation Engine
     digest: c435be673e92c64a26eab19f1049e05a68c187a44f3dd35cbfeb8722605fecc5
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -6956,7 +6989,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-crds-1.13.0.tgz
     version: 1.13.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.848312918Z"
+    created: "2026-12-15T01:56:57.555052097Z"
     description: CRDs for Kubex Automation Engine
     digest: 724669ed582103602fe441e4c523cac04a85defd7d89508373f7abbbe986154f
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -6969,7 +7002,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-crds-1.12.0.tgz
     version: 1.12.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.847087696Z"
+    created: "2026-12-15T01:56:57.554338971Z"
     description: CRDs for Kubex Automation Engine
     digest: 8e53b3ea9b6f3904a48080a6153bcc3ce3b179b1a161d1ac59f40b21797f7889
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -6982,7 +7015,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-crds-1.11.2.tgz
     version: 1.11.2
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.846141292Z"
+    created: "2026-12-15T01:56:57.553601394Z"
     description: CRDs for Kubex Automation Engine
     digest: 528f50cca1af4a5404c174e92011c46bcda6a3f4f6cd45525e9ce1e1daeeb676
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -6995,7 +7028,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-crds-1.11.1.tgz
     version: 1.11.1
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.845160704Z"
+    created: "2026-12-15T01:56:57.552709518Z"
     description: CRDs for Kubex Automation Engine
     digest: f241d84512d2bc1620b709b39630ab1d8b065d84ab8dbdb09c9844a299d7f3cb
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -7008,7 +7041,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-crds-1.11.0.tgz
     version: 1.11.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.843347758Z"
+    created: "2026-12-15T01:56:57.551316428Z"
     description: CRDs for Kubex Automation Engine
     digest: 9d7d55238d58b17ab19a0dca1b1af71ebfd8252df49acff7738914a7e59a692f
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -7021,7 +7054,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-crds-1.10.0.tgz
     version: 1.10.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.871029207Z"
+    created: "2026-12-15T01:56:57.572543178Z"
     description: CRDs for Kubex Automation Engine
     digest: 6426d267cd7a55d9f269231ac9b2b9c484bbd2b75fea70c35d0dd18996c82666
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -7034,7 +7067,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-crds-1.9.0.tgz
     version: 1.9.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.870187115Z"
+    created: "2026-12-15T01:56:57.57190324Z"
     description: CRDs for Kubex Automation Engine
     digest: e6832658833db6ad698fde71acbe28139c51ad9418aaa77cc1d6c50bee9d8331
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -7047,7 +7080,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-crds-1.8.0.tgz
     version: 1.8.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.869383139Z"
+    created: "2026-12-15T01:56:57.571244849Z"
     description: CRDs for Kubex Automation Engine
     digest: 211647148f48b37ccdd4124e216ab6abff267ee58b80c2c42707390972dc2b50
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -7060,7 +7093,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-crds-1.7.0.tgz
     version: 1.7.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.868556951Z"
+    created: "2026-12-15T01:56:57.570575159Z"
     description: CRDs for Kubex Automation Engine
     digest: 160c1d7156ab0d89231d2e31858bd118dbdf1f8de6d8d4350c11a30dbac28758
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -7073,7 +7106,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-crds-1.6.0.tgz
     version: 1.6.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.867283239Z"
+    created: "2026-12-15T01:56:57.569591202Z"
     description: CRDs for Kubex Automation Engine
     digest: 1a7a8791c2b01d483ccd00f6209f71fcbcebd04a52541d7d0e4ed774d605952f
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -7086,7 +7119,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-crds-1.5.0.tgz
     version: 1.5.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.866155241Z"
+    created: "2026-12-15T01:56:57.568755382Z"
     description: CRDs for Kubex Automation Engine
     digest: 308055bb309a0bbe513b5e14993cd97696e9eae26341fb6bd165ea0af2e46184
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -7099,7 +7132,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-crds-1.4.0.tgz
     version: 1.4.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.865355438Z"
+    created: "2026-12-15T01:56:57.56811047Z"
     description: CRDs for Kubex Automation Engine
     digest: 3e80daae0390a5bad7407495e979168f3e9b54542f8290bc92db04c9b345c3a8
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -7112,7 +7145,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-crds-1.3.1.tgz
     version: 1.3.1
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.864541051Z"
+    created: "2026-12-15T01:56:57.567495162Z"
     description: CRDs for Kubex Automation Engine
     digest: 030fe25ad36fa1b255fea542ba09e70a487547448df39d1a8f6a8f0417dd5c98
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -7125,7 +7158,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-crds-1.3.0.tgz
     version: 1.3.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.859556818Z"
+    created: "2026-12-15T01:56:57.563709904Z"
     description: CRDs for Kubex Automation Engine
     digest: 5c0fa425a174ae89a7618381e8c1260b9996efed8bc14fe867493670d1735f4a
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -7138,7 +7171,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-crds-1.2.0.tgz
     version: 1.2.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.842368565Z"
+    created: "2026-12-15T01:56:57.550603515Z"
     description: CRDs for Kubex Automation Engine
     digest: 8e50a427f7c4bd87d6a13b1d817b927160f08a6215f803ae23a0a24705b67535
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -7151,7 +7184,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/kubex-crds-1.1.0.tgz
     version: 1.1.0
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.84152381Z"
+    created: "2026-12-15T01:56:57.549962241Z"
     description: CRDs for Kubex Automation Engine
     digest: 50c3e387868e1a658168c06b19cd76313218a24b75ab5952bd2c5c17ee7b346f
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -7165,7 +7198,7 @@ entries:
     version: 1.0.1
   - apiVersion: v2
     appVersion: v0.1
-    created: "2026-12-15T01:21:08.840732522Z"
+    created: "2026-12-15T01:56:57.549400826Z"
     description: CRDs for Kubex Automation Engine
     digest: 748ead2304a69c659fef73e35d4afe3aa27b83b54c5e3c3a6b417b87927ffce1
     keywords:
@@ -7178,7 +7211,7 @@ entries:
     version: 1.0.0
   - apiVersion: v2
     appVersion: v0.1
-    created: "2026-12-15T01:21:08.84008716Z"
+    created: "2026-12-15T01:56:57.548781506Z"
     description: CRDs for Kubex Automation Engine early access releases
     digest: da63aee4727f5453ea3494ba1a1afc1ee1e00c802cc211947dfd24ef52de77d5
     keywords:
@@ -7191,7 +7224,7 @@ entries:
     version: 0.4.3
   - apiVersion: v2
     appVersion: v0.1
-    created: "2026-12-15T01:21:08.838936252Z"
+    created: "2026-12-15T01:56:57.548000599Z"
     description: CRDs for Kubex Automation Engine early access releases
     digest: 5c528c88a3a506dbbd164d1c670e5a6514a41494153140c2a7ac5c44c813de61
     keywords:
@@ -7204,7 +7237,7 @@ entries:
     version: 0.4.0
   - apiVersion: v2
     appVersion: v0.1
-    created: "2026-12-15T01:21:08.83811913Z"
+    created: "2026-12-15T01:56:57.547623232Z"
     description: CRDs for Kubex Automation Engine early access releases
     digest: a2fda9d060c6b7eed5f2a85afcba8edf7ed61a29b3faabd51e62424efa89d952
     keywords:
@@ -7217,7 +7250,7 @@ entries:
     version: 0.3.0
   - apiVersion: v2
     appVersion: v0.1
-    created: "2026-12-15T01:21:08.837601773Z"
+    created: "2026-12-15T01:56:57.547229691Z"
     description: CRDs for Kubex Automation Engine early access releases
     digest: 50bc9e7f715e28802c8e328b88357ff3f0686946506cff2c47231ebbe45bbdd3
     keywords:
@@ -7230,7 +7263,7 @@ entries:
     version: 0.2.1
   - apiVersion: v2
     appVersion: v0.1
-    created: "2026-12-15T01:21:08.837082571Z"
+    created: "2026-12-15T01:56:57.546860164Z"
     description: CRDs for Kubex Automation Engine early access releases
     digest: f9f2d80726e4a3ce6b7402c7cb364219c3d8783f95604bbcec6ecaa04afeab7a
     keywords:
@@ -7243,7 +7276,7 @@ entries:
     version: 0.1.1
   - apiVersion: v2
     appVersion: v0.1
-    created: "2026-12-15T01:21:08.836740655Z"
+    created: "2026-12-15T01:56:57.546595456Z"
     description: CRDs for Kubex Automation Engine early access releases
     digest: b593dddb3dde1e589450955efe68478388407dfb75200ecaf150c9427d961402
     keywords:
@@ -7256,7 +7289,7 @@ entries:
     version: 0.1.0
   node-labeler:
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.873786776Z"
+    created: "2026-12-15T01:56:57.574364758Z"
     description: A Helm chart for deploying the node-labeler controller
     digest: 7a50d5ba88681aaf03207cf23a9f7482468c0a001a1802ea5f0ea33a7c502f5c
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -7273,7 +7306,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/node-labeler-0.1.3.tgz
     version: 0.1.3
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.873351205Z"
+    created: "2026-12-15T01:56:57.573779685Z"
     description: A Helm chart for deploying the node-labeler controller
     digest: 7a42cbf478aa12d7e0524afdf61dcd295d405ec37430fd68a2c632d8c527e7cc
     icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
@@ -7290,7 +7323,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/node-labeler-0.1.2.tgz
     version: 0.1.2
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.871877546Z"
+    created: "2026-12-15T01:56:57.573139582Z"
     description: A Helm chart for deploying the node-labeler controller
     digest: 0be44f5817c63aebc699d4dc80d94fdc5ed92b2c89c73d2e4506dde510a7b7cc
     icon: https://www.kubex.ai/wp-content/uploads/kubex-by-densify-logo.png
@@ -7307,7 +7340,7 @@ entries:
     - https://densify-dev.github.io/helm-charts/node-labeler-0.1.1.tgz
     version: 0.1.1
   - apiVersion: v2
-    created: "2026-12-15T01:21:08.87145729Z"
+    created: "2026-12-15T01:56:57.572855099Z"
     description: A Helm chart for deploying the node-labeler controller
     digest: 75503a3c186cb25ba3aa87f3926a89c9da12f6725cf513f116722a0b17e0d814
     icon: https://www.kubex.ai/wp-content/uploads/kubex-by-densify-logo.png
@@ -7323,4 +7356,4 @@ entries:
     urls:
     - https://densify-dev.github.io/helm-charts/node-labeler-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-15T01:21:07.322866854Z"
+generated: "2026-12-15T01:56:56.423340533Z"
