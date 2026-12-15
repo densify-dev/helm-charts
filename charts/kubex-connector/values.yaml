@@ -2,7 +2,7 @@ enabled: false
 
 image:
   repository: densify/kubex-connector
-  tag: 1.19.0
+  tag: 1.20.0
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []
@@ -71,6 +71,15 @@ securityContext:
   fsGroup: null
 
 nodeSelector: {}
+
+# Optional Kubernetes scheduling controls. Referenced node labels and the
+# PriorityClass must already exist in the target cluster.
+affinity: {}
+
+priorityClassName: ""
+
+# Optional topology spread constraints for distributing connector pods.
+topologySpreadConstraints: []
 
 tolerations: []
 
