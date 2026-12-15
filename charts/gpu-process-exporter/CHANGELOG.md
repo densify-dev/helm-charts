@@ -4,6 +4,9 @@ All notable changes to the gpu-process-exporter Helm chart will be documented in
 
 ## [1.1.11] - 2026-12-15
 
+### Added
+- Added `reportZeroMediaUtilization` value (default `false`) to configure the `REPORT_ZERO_MEDIA_UTILIZATION` environment variable.
+
 ### Changed
 - Updated gpu-process-exporter image to 1.1.7
 

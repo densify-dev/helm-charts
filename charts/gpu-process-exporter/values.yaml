@@ -33,6 +33,8 @@ hostProcMount: null
 
 nvmlSearchPath: null
 
+reportZeroMediaUtilization: false
+
 nodeSelector:
   kubernetes.io/os: linux
   nvidia.com/gpu.present: "true"

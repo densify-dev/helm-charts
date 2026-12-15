@@ -64,6 +64,7 @@ The following table lists configuration parameters in values.yaml and their defa
 | `service.annotations` |  | Additional annotations to add to the Service. |  |
 | `hostProcMount` |  | Host path mounted into the exporter as `/host/proc`. See [here](#kind-clusters-and-proprietary-driver). | `/proc` |
 | `nvmlSearchPath` |  | Override path used by the exporter to find NVML shared libraries. See [here](#non-standard-nvml-so-files-location). |  |
+| `reportZeroMediaUtilization` |  | Report zero utilization counters for media engines (`enc`, `dec`, `ofa`, `jpg`) when NVML utilization queries succeed for an idle process. Passed to the exporter as `REPORT_ZERO_MEDIA_UTILIZATION` environment variable. | `false` |
 
 ### Kind clusters and proprietary driver
 
