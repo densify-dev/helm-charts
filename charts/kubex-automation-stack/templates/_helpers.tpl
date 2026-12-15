@@ -157,6 +157,12 @@ default
 {{- if and $engine.enabled $engine.globalConfiguration.enabled (not (or $deployPrometheus $autotunerPrometheus)) (eq $engine.globalConfiguration.prometheus.url "http://kubex-stack-prometheus") -}}
   {{- fail "kubex-automation-engine.globalConfiguration.prometheus.url must be overridden when no managed Prometheus provider is enabled." -}}
 {{- end -}}
+{{- $ui := index $autotuner "kubex-autotuner-ui" -}}
+{{- if and $autotuner.enabled $ui.enabled (not (or $deployPrometheus $autotunerPrometheus)) -}}
+  {{- if or (empty (trim $ui.prometheus.url)) (eq $ui.prometheus.url "http://kubex-stack-prometheus") -}}
+    {{- fail "kubex-autotuner.kubex-autotuner-ui.prometheus.url must be overridden when no managed Prometheus provider is enabled." -}}
+  {{- end -}}
+{{- end -}}
 {{- if and $openshiftEnabled $deployPrometheus -}}
   {{- fail "OpenShift mode requires stack.prometheus.deploy=false. Use the OpenShift overlay values file for OpenShift installs." -}}
 {{- end -}}

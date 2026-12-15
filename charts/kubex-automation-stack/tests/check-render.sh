@@ -84,7 +84,8 @@ def check(flags, enabled, provider, enterprise, auto, release, namespace, overla
     assert "kubex-autotuner-ui" not in services, "port-forward UI must not expose a Service"
     if ui:
         args = ui[0]["spec"]["template"]["spec"]["containers"][0]["args"]
-        assert args[args.index("-prometheus-url") + 1] == f"http://{route_name}"
+        assert args[args.index("-prometheus-url") + 1] == (
+            external if ui_url_flag in flags else f"http://{route_name}")
         assert args[args.index("-listen") + 1] == "127.0.0.1:8080"
     if auto:
         prometheus = next(r for r in resources if r["kind"] == "ConfigMap"
@@ -173,13 +174,16 @@ a = f"{autotuner}.enabled=true"
 no_enterprise = "stack.prometheus.deploy=false"
 no_auto = f"{autotuner}.autotuner-prometheus.enabled=false"
 url_flag = f"{engine}.globalConfiguration.prometheus.url={external}"
+ui_url = f"{autotuner}.kubex-autotuner-ui.prometheus.url"
+ui_url_flag = f"{ui_url}={external}"
+no_ui = f"{autotuner}.kubex-autotuner-ui.enabled=false"
 cases = [
     ([], False, None, True, False, None),
     ([e], True, "enterprise", True, False, None),
     ([e, a], True, "autotuner", True, True, None),
     ([e, a, no_enterprise], True, "autotuner", False, True, None),
     ([e, a, no_auto, url_flag], True, "enterprise", True, False, external),
-    ([e, a, no_auto, no_enterprise, url_flag], True, None, False, False, external),
+    ([e, a, no_auto, no_enterprise, url_flag, ui_url_flag], True, None, False, False, external),
     ([e, no_enterprise, no_auto, url_flag], True, None, False, False, external),
     ([e, a, url_flag], True, "autotuner", True, True, external),
 ]
@@ -189,10 +193,21 @@ for overlays in [[], ["values-openshift.yaml"]]:
            error=f"{engine}.globalConfiguration.prometheus.url")
     render([e, a, no_enterprise, no_auto], overlays=overlays,
            error=f"{engine}.globalConfiguration.prometheus.url")
+    for engine_flags in [[url_flag], [f"{engine}.globalConfiguration.enabled=false"]]:
+        flags = [e, a, no_enterprise, no_auto, *engine_flags]
+        render(flags, overlays=overlays, error=ui_url)
+        for ui_flags in [[ui_url_flag], [no_ui]]:
+            resources = render([*flags, *ui_flags], overlays=overlays)
+            uis = [r for r in resources if r["kind"] == "Deployment"
+                   and r["metadata"].get("labels", {}).get("app.kubernetes.io/name") == "kubex-autotuner-ui"]
+            assert len(uis) == int(no_ui not in ui_flags)
+            if uis:
+                args = uis[0]["spec"]["template"]["spec"]["containers"][0]["args"]
+                assert args[args.index("-prometheus-url") + 1] == external
     for flags in [[e, no_enterprise, url_flag],
                   [e, no_enterprise, f"{engine}.globalConfiguration.enabled=false"],
-                  [e, a, no_auto, f"{engine}.globalConfiguration.enabled=false"],
-                  [e, a, no_auto, no_enterprise, f"{engine}.globalConfiguration.enabled=false"],
+                  [e, a, no_auto, ui_url_flag, f"{engine}.globalConfiguration.enabled=false"],
+                  [e, a, no_auto, no_enterprise, ui_url_flag, f"{engine}.globalConfiguration.enabled=false"],
                   [no_enterprise]]:
         resources = render(flags, overlays=overlays)
         if f"{engine}.globalConfiguration.enabled=false" in flags:
@@ -214,13 +229,15 @@ for release, namespace in [("kubex", "validation"), ("other", "other-validation"
         for flags, enabled, provider, enterprise, auto, url in cases:
             check(flags, enabled, provider, enterprise, auto, release, namespace, overlays, url)
             count += 1
-        # OpenShift intentionally disables enterprise Prometheus. Supply an engine URL
-        # explicitly when Autotuner Prometheus is absent, not the forwarder's Thanos URL.
+        # OpenShift disables enterprise Prometheus. Supply external engine and UI URLs
+        # when Autotuner Prometheus is absent, not the forwarder's Thanos URL.
         for flags, enabled, provider, enterprise, auto, url in cases:
             flags = [*flags]
             if enabled and not auto:
                 flags.append(url_flag)
                 url = external
+                if a in flags:
+                    flags.append(ui_url_flag)
             check(flags, enabled, "autotuner" if enabled and auto else None, False, auto,
                   release, namespace, [*overlays, "values-openshift.yaml"], url)
             count += 1
