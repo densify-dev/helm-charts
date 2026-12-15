@@ -2,13 +2,31 @@
 
 All notable changes to the gpu-process-exporter Helm chart will be documented in this file.
 
-## [1.1.11] - 2026-12-14
+## [1.1.12] - 2026-12-15
 
 ### Added
 - Added configurable `priorityClassName` to the DaemonSet pod template.
 
 ### Removed
 - Removed `topologySpreadConstraints` from the DaemonSet template, values, and schema, as topology spread constraints are not applicable to DaemonSets.
+
+---
+
+## [1.1.11] - 2026-12-15
+
+### Added
+- Added `reportZeroMediaUtilization` value (default `false`) to configure the `REPORT_ZERO_MEDIA_UTILIZATION` environment variable.
+
+### Changed
+- Updated gpu-process-exporter image to 1.1.7
+
+### Exporter release notes
+
+- Report `0` for `kubex_gpu_container_sm_utilization_percent_seconds_total` and `kubex_gpu_container_memory_utilization_percent_seconds_total` on idle GPU processes when NVML process utilization queries are supported, while omitting them when unsupported (such as MIG).
+- Added `REPORT_ZERO_MEDIA_UTILIZATION` (default `false`) to optionally report zero utilization counters for media engines (`enc`, `dec`, `ofa`, `jpg`) when supported by NVML.
+- Fixed `kubex_gpu_container_protected_memory_bytes` to aggregate `GetRunningProcessDetailList` directly per container, handle `NVML_VALUE_NOT_AVAILABLE`, and clear stale series on query failures or process exits.
+- Fixed NVML accounting metrics (`kubex_gpu_container_accounting_*`) to avoid emitting fake zeros on failed queries, filter `NVML_VALUE_NOT_AVAILABLE` readings, suppress zero start times, and clear stale gauges when queries fail or fields become unavailable.
+- Upgraded Go (`1.27.5`), dependencies (`go-nvml`, Kubernetes client libraries, `golang.org/x/*`), `golangci-lint`, and CI actions to address CVEs.
 
 ---
 

@@ -2,7 +2,7 @@ apiVersion: v2
 name: kubex-autotuner
 description: Local GPU and vLLM workload optimization with Kubex Autotuner
 type: application
-version: 1.0.1
+version: 1.0.2
 icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
 keywords:
   - kubex
@@ -11,7 +11,7 @@ keywords:
   - vllm
 dependencies:
   - name: gpu-process-exporter
-    version: "1.1.10"
+    version: "1.1.11"
     repository: https://densify-dev.github.io/helm-charts
     condition: gpu-process-exporter.enabled
   - name: kubex-automation-engine

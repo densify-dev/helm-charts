@@ -60,6 +60,8 @@ spec:
             {{- end }}
             - name: SCRAPE_INTERVAL
               value: {{ include "gpu-process-exporter.prometheusScrapeInterval" . | quote }}
+            - name: REPORT_ZERO_MEDIA_UTILIZATION
+              value: {{ include "gpu-process-exporter.reportZeroMediaUtilization" . | quote }}
           ports:
             - containerPort: {{ include "gpu-process-exporter.port" . }}
               name: metrics

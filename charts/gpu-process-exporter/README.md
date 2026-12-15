@@ -50,7 +50,7 @@ The following table lists configuration parameters in values.yaml and their defa
 | Parameter | Mandatory | Description | Default |
 | --- | --- | --- | --- |
 | `image.repository` |  | Exporter image repository. | `densify/gpu-process-exporter` |
-| `image.tag` | :white_check_mark: | Exporter image tag. | `1.1.6` |
+| `image.tag` | :white_check_mark: | Exporter image tag. | `1.1.7` |
 | `image.pullPolicy` |  | Exporter image pull policy. | `Always` |
 | `serviceAccount.create` |  | Create a service account for the exporter. |  |
 | `serviceAccount.name` | Required when `serviceAccount.create` is `false`. | Service account name to use. | `gpu-process-exporter` |
@@ -68,6 +68,7 @@ The following table lists configuration parameters in values.yaml and their defa
 | `tolerations` |  | Tolerations for DaemonSet pod assignment. | `nvidia.com/gpu` and `kubernetes.io/arch` `NoSchedule` |
 | `affinity` |  | Affinity rules for DaemonSet pod assignment. | `{}` |
 | `priorityClassName` |  | PriorityClass name to assign to DaemonSet pods. | `""` |
+| `reportZeroMediaUtilization` |  | Report zero utilization counters for media engines (`enc`, `dec`, `ofa`, `jpg`) when NVML utilization queries succeed for an idle process. Passed to the exporter as `REPORT_ZERO_MEDIA_UTILIZATION` environment variable. | `false` |
 
 ### Kind clusters and proprietary driver
 
