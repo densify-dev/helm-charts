@@ -353,6 +353,12 @@ autotuner-prometheus:
                     kubex:pod_owner:recent
                 )
 
+            # One record per container and statistic for each 5 minutes with occupancy at any cache size. A resize
+            # changes the cache size, so history counted from these doesn't restart, and a rollout that records two
+            # sizes in the same 5 minutes counts them once.
+            - record: kubex:vllm_kv_cache_coverage:5m
+              expr: group without (num_gpu_blocks) (kubex:vllm_kv_cache_usage:5m)
+
             # Record timestamps only for max samples produced in this evaluation.
             - record: kubex:vllm_kv_cache_usage_timestamp_seconds:5m
               expr: timestamp(kubex:vllm_kv_cache_usage:5m{statistic="max"}) == time()
@@ -410,6 +416,11 @@ autotuner-prometheus:
             # 5m records in the hour, per statistic. The controller sums these for history at one cache size.
             - record: kubex:vllm_kv_cache_usage:windows1h
               expr: count_over_time(kubex:vllm_kv_cache_usage:5m[1h] offset 5m)
+
+            # 5m records in the hour at any cache size, per statistic. The controller sums these for the engine's
+            # history across resizes.
+            - record: kubex:vllm_kv_cache_coverage:windows1h
+              expr: count_over_time(kubex:vllm_kv_cache_coverage:5m[1h] offset 5m)
 
     prometheus.yml:
       rule_files:
