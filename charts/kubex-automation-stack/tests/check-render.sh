@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import subprocess
 import tarfile
+import tempfile
 
 import yaml
 
@@ -109,9 +110,15 @@ def check(flags, enabled, provider, enterprise, auto, release, namespace, overla
         prometheus = next(r for r in resources if r["kind"] == "ConfigMap"
                           and r["metadata"]["name"] == "kubex-prometheus-server")
         scrape = yaml.safe_load(prometheus["data"]["prometheus.yml"])
-        job = next((j for j in scrape["scrape_configs"] if j["job_name"] == "kubex-automation-engine"), None)
-        assert job is not None, "Enterprise Prometheus must scrape engine metrics"
+        jobs = [j for j in scrape["scrape_configs"] if j["job_name"] == "kubex-automation-engine"]
+        assert len(jobs) == 1, "Enterprise Prometheus must scrape engine metrics exactly once"
+        job = jobs[0]
+        assert job["honor_labels"] is True, "engine workload labels must survive scraping"
         assert job["kubernetes_sd_configs"] == [{"role": "endpointslice"}]
+        assert job["relabel_configs"][1:] == [
+            {"source_labels": [f"__meta_kubernetes_{source}"], "target_label": target}
+            for source, target in [("namespace", "namespace"), ("pod_name", "pod"),
+                                   ("service_name", "service"), ("pod_node_name", "node")]]
         keep = next(r for r in job["relabel_configs"] if r.get("action") == "keep")
         assert keep["source_labels"] == ["__meta_kubernetes_service_label_app_kubernetes_io_name",
                                          "__meta_kubernetes_endpointslice_port_name"]
@@ -190,6 +197,16 @@ for overlays in [[], ["values-openshift.yaml"]]:
         resources = render(flags, overlays=overlays)
         if f"{engine}.globalConfiguration.enabled=false" in flags:
             assert not any(r["kind"] == "GlobalConfiguration" for r in resources)
+# The documented extraScrapeConfigs override must not remove the engine job.
+with tempfile.TemporaryDirectory() as tmp:
+    override = Path(tmp) / "extra-scrape.yaml"
+    override.write_text(yaml.safe_dump({"prometheus": {"extraScrapeConfigs": '''
+{{ include "kubex-automation-stack.appScrapeConfigs" . }}
+- job_name: custom
+  static_configs:
+    - targets: ["localhost:9999"]
+'''}}))
+    check([], False, None, True, False, "kubex", "validation", [override])
 count = 0
 for release, namespace in [("kubex", "validation"), ("other", "other-validation")]:
     for size in [None, "xsmall", "small", "medium", "large"]:

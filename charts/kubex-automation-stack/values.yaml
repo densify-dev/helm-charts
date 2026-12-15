@@ -239,7 +239,10 @@ prometheus:
       podLabels: {}
   extraScrapeConfigs: |
     {{ include "kubex-automation-stack.appScrapeConfigs" . }}
-    - job_name: kubex-automation-engine
+  scrapeConfigs:
+    kubex-automation-engine:
+      enabled: true
+      honor_labels: true
       kubernetes_sd_configs:
         - role: endpointslice
       relabel_configs:
@@ -258,7 +261,6 @@ prometheus:
         - source_labels: [__name__]
           regex: 'kubex_.*'
           action: keep
-  scrapeConfigs:
     prometheus:
       enabled: true
       metric_relabel_configs:
