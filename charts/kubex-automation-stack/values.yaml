@@ -236,6 +236,25 @@ prometheus:
       podLabels: {}
   extraScrapeConfigs: |
     {{ include "kubex-automation-stack.appScrapeConfigs" . }}
+    - job_name: kubex-automation-engine
+      kubernetes_sd_configs:
+        - role: endpointslice
+      relabel_configs:
+        - source_labels: [__meta_kubernetes_service_label_app_kubernetes_io_name, __meta_kubernetes_endpointslice_port_name]
+          regex: '(automation-engine|kubex-automation-engine);metrics'
+          action: keep
+        - source_labels: [__meta_kubernetes_namespace]
+          target_label: namespace
+        - source_labels: [__meta_kubernetes_pod_name]
+          target_label: pod
+        - source_labels: [__meta_kubernetes_service_name]
+          target_label: service
+        - source_labels: [__meta_kubernetes_pod_node_name]
+          target_label: node
+      metric_relabel_configs:
+        - source_labels: [__name__]
+          regex: 'kubex_.*'
+          action: keep
   scrapeConfigs:
     prometheus:
       enabled: true

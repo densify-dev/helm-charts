@@ -5,7 +5,7 @@ All notable changes to the kubex-automation-stack chart will be documented in th
 ## [1.1.52] - Unreleased
 
 ### Added
-- Optional published Autotuner 1.0.0 dependency with sizing and OpenShift overlays. The stack owns the engine and GPU exporter; nested copies must stay disabled.
+- Optional published Autotuner 1.0.2 dependency with sizing and OpenShift overlays. The stack owns the engine and GPU exporter; nested copies must stay disabled.
 - Engine Prometheus routing Service selects Autotuner Prometheus when enabled, otherwise Enterprise Prometheus. Existing Services and the forwarder's endpoint remain unchanged; explicit engine URLs take precedence.
 - Render regression checks for routing, ownership, overlays, CRD compatibility and opt-in KV discovery RBAC.
 

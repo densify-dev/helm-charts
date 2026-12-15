@@ -5,6 +5,7 @@ export STACK_CHART="$(cd "$(dirname "$0")/.." && pwd)"
 python3 - <<'PY'
 import os
 from pathlib import Path
+import re
 import subprocess
 import tarfile
 
@@ -76,6 +77,51 @@ def check(flags, enabled, provider, enterprise, auto, release, namespace, overla
     services = {r["metadata"]["name"] for r in resources if r["kind"] == "Service"}
     assert ("kubex-prometheus-server" in services) == enterprise
     assert ("kubex-autotuner-prometheus-server" in services) == auto
+    ui = [r for r in deployments
+          if r["metadata"].get("labels", {}).get("app.kubernetes.io/name") == "kubex-autotuner-ui"]
+    assert len(ui) == int(f"{autotuner}.enabled=true" in flags), "UI follows Autotuner, not Prometheus"
+    assert "kubex-autotuner-ui" not in services, "port-forward UI must not expose a Service"
+    if ui:
+        args = ui[0]["spec"]["template"]["spec"]["containers"][0]["args"]
+        assert args[args.index("-prometheus-url") + 1] == "http://kubex-autotuner-prometheus-server"
+        assert args[args.index("-listen") + 1] == "127.0.0.1:8080"
+    if auto:
+        prometheus = next(r for r in resources if r["kind"] == "ConfigMap"
+                          and r["metadata"]["name"] == "kubex-autotuner-prometheus-server")
+        scrape = yaml.safe_load(prometheus["data"]["prometheus.yml"])
+        job = next(j for j in scrape["scrape_configs"] if j["job_name"] == "kubernetes-service-endpoints")
+        assert job["kubernetes_sd_configs"] == [{"role": "endpointslice"}]
+        keep = next(r for r in job["relabel_configs"] if r.get("action") == "keep")
+        assert keep["source_labels"] == ["__meta_kubernetes_service_label_app_kubernetes_io_name",
+                                         "__meta_kubernetes_endpointslice_port_name"]
+        assert keep["regex"] == "(gpu-process-exporter|automation-engine|kubex-automation-engine);metrics"
+        targets = [(r["metadata"]["labels"]["app.kubernetes.io/name"], p["name"])
+                   for r in resources if r["kind"] == "Service"
+                   and r["metadata"].get("labels", {}).get("app.kubernetes.io/name")
+                   in ["automation-engine", "gpu-process-exporter"]
+                   for p in r["spec"]["ports"]]
+        assert {port for _, port in targets} == {"metrics", "gateway-metrics", "webhook"}
+        assert {name for name, port in targets if port == "metrics"} == {
+            "automation-engine", "gpu-process-exporter"}
+        for name, port in targets:
+            assert bool(re.fullmatch(keep["regex"], f"{name};{port}")) == (port == "metrics"), "scrape target mismatch"
+    if enterprise:
+        prometheus = next(r for r in resources if r["kind"] == "ConfigMap"
+                          and r["metadata"]["name"] == "kubex-prometheus-server")
+        scrape = yaml.safe_load(prometheus["data"]["prometheus.yml"])
+        job = next((j for j in scrape["scrape_configs"] if j["job_name"] == "kubex-automation-engine"), None)
+        assert job is not None, "Enterprise Prometheus must scrape engine metrics"
+        assert job["kubernetes_sd_configs"] == [{"role": "endpointslice"}]
+        keep = next(r for r in job["relabel_configs"] if r.get("action") == "keep")
+        assert keep["source_labels"] == ["__meta_kubernetes_service_label_app_kubernetes_io_name",
+                                         "__meta_kubernetes_endpointslice_port_name"]
+        for name, port in [("automation-engine", "metrics"), ("kubex-automation-engine", "metrics"),
+                           ("automation-engine", "gateway-metrics"), ("automation-engine", "webhook"),
+                           ("gpu-process-exporter", "metrics")]:
+            assert bool(re.fullmatch(keep["regex"], f"{name};{port}")) == (
+                name in ["automation-engine", "kubex-automation-engine"] and port == "metrics")
+        assert job["metric_relabel_configs"] == [
+            {"source_labels": ["__name__"], "regex": "kubex_.*", "action": "keep"}]
     if routes:
         route = routes[0]
         assert route["metadata"]["namespace"] == namespace
@@ -94,6 +140,25 @@ def check(flags, enabled, provider, enterprise, auto, release, namespace, overla
     config = yaml.safe_load(forwarder["data"]["config.yaml"])
     expected_host = "thanos-querier.openshift-monitoring.svc" if "values-openshift.yaml" in overlays else "kubex-prometheus-server"
     assert config["prometheus"]["url"]["host"] == expected_host, "forwarder endpoint changed"
+    if enabled:
+        pod = engines[0]["spec"]["template"]["spec"]
+        cluster_env = next(env for c in pod["containers"] for env in c.get("env", [])
+                           if env["name"] == "CLUSTER_NAME")
+        ref = cluster_env["valueFrom"]["configMapKeyRef"]
+        runtime = next(r for r in resources if r["kind"] == "ConfigMap"
+                       and r["metadata"]["name"] == ref["name"]
+                       and r["metadata"].get("namespace", namespace) == namespace)
+        assert ref["key"] in runtime["data"], "engine cluster ConfigMap key missing"
+        assert runtime["data"][ref["key"]] == config["clusters"][0]["name"], "engine/forwarder cluster mismatch"
+        gateway = next(c for c in pod["containers"] if c["name"] == "automation-gateway")
+        assert any(m["name"] == "densify-config" for m in gateway["volumeMounts"])
+        secret_ref = next(v["secret"] for v in pod["volumes"] if v["name"] == "densify-config")
+        secret = next(r for r in resources if r["kind"] == "Secret"
+                      and r["metadata"]["name"] == secret_ref["secretName"]
+                      and r["metadata"].get("namespace", namespace) == namespace)
+        keys = set(secret.get("data", {})) | set(secret.get("stringData", {}))
+        assert secret_ref["items"], "gateway must project credential keys"
+        assert all(item["key"] in keys for item in secret_ref["items"]), "gateway Secret key missing"
 
 
 e = f"{engine}.enabled=true"
@@ -127,6 +192,18 @@ for release, namespace in [("kubex", "validation"), ("other", "other-validation"
             check(flags, enabled, "autotuner" if enabled and auto else None, False, auto,
                   release, namespace, [*overlays, "values-openshift.yaml"], url)
             count += 1
+resources = render([e, a, f"{autotuner}.kubex-autotuner-ui.access.mode=proxy"])
+ui = next(r for r in resources if r["kind"] == "Deployment" and r["metadata"]["name"] == "kubex-autotuner-ui")
+args = ui["spec"]["template"]["spec"]["containers"][0]["args"]
+assert args[args.index("-listen") + 1] == ":8080", "proxy UI must listen beyond pod loopback"
+service = next(r for r in resources if r["kind"] == "Service" and r["metadata"]["name"] == "kubex-autotuner-ui")
+assert service["spec"]["selector"], "proxy UI Service needs a selector"
+assert all(ui["spec"]["template"]["metadata"]["labels"].get(k) == v
+           for k, v in service["spec"]["selector"].items()), "proxy Service must select UI"
+assert service["metadata"].get("namespace", "validation") == ui["metadata"].get("namespace", "validation")
+assert service["spec"]["ports"][0]["name"] == service["spec"]["ports"][0]["targetPort"] == "http"
+assert any(p["name"] == "http" and p["containerPort"] == 8080
+           for c in ui["spec"]["template"]["spec"]["containers"] for p in c.get("ports", []))
 render([a], error="kubex-autotuner.enabled=true requires kubex-automation-engine.enabled=true")
 for component in [engine, "gpu-process-exporter"]:
     render([e, a, f"{autotuner}.{component}.enabled=true",
@@ -141,7 +218,16 @@ for flag, resource in [("podLogs", "pods/log"), ("podExec", "pods/exec")]:
              f"{engine}.rbac.vllm.{flag}.namespaces[0]=workloads"]
     if flag == "podExec":
         flags.append(f"{engine}.rbac.vllm.podExec.allNamespaces=false")
-    resources = render(flags)
+    namespace = "rbac-validation"
+    resources = render([*flags, f"{engine}.serviceAccount.name=custom-engine"],
+                       release="rbac-other", namespace=namespace)
+    deployment = next(r for r in resources if r["kind"] == "Deployment"
+                      and r["metadata"].get("labels", {}).get("app.kubernetes.io/name") == "automation-engine")
+    account_name = deployment["spec"]["template"]["spec"]["serviceAccountName"]
+    assert account_name == "custom-engine", "engine must honor ServiceAccount override"
+    account = next(r for r in resources if r["kind"] == "ServiceAccount"
+                   and r["metadata"]["name"] == account_name
+                   and r["metadata"].get("namespace", namespace) == namespace)
     grants = [r for r in resources if r["kind"] in ["Role", "ClusterRole"]
               and r["metadata"].get("labels", {}).get("app.kubernetes.io/name") == "automation-engine"
               and any(resource in rule.get("resources", []) for rule in r.get("rules", []))]
@@ -150,10 +236,11 @@ for flag, resource in [("podLogs", "pods/log"), ("podExec", "pods/exec")]:
     bindings = [r for r in resources if r["kind"] == "RoleBinding"
                 and r["roleRef"]["name"] == grants[0]["metadata"]["name"]]
     assert len(bindings) == 1
-    assert bindings[0]["subjects"][0]["name"] == "kubex-automation-engine"
+    assert bindings[0]["subjects"] == [{"kind": "ServiceAccount", "name": account["metadata"]["name"],
+                                         "namespace": account["metadata"].get("namespace", namespace)}]
 with tarfile.open(chart / "charts" / "kubex-automation-engine-1.21.1.tgz") as package:
     values = yaml.safe_load(package.extractfile("kubex-automation-engine/values.yaml"))
     assert values["crdCheck"]["minCRDsHelmVersion"] == "1.21.1"
     assert values["crdCheck"]["skip"] is False
-print(f"Passed {count} render configurations plus ownership, CRD and opt-in RBAC checks")
+print(f"Passed {count} render configurations plus proxy UI, ownership, CRD and opt-in RBAC checks")
 PY

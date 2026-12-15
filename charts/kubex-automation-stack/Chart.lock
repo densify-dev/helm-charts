@@ -16,7 +16,7 @@ dependencies:
   version: 29.37.2
 - name: kubex-autotuner
   repository: https://densify-dev.github.io/helm-charts
-  version: 1.0.0
+  version: 1.0.2
 - name: beyla
   repository: https://grafana.github.io/helm-charts
   version: 1.16.19
@@ -29,5 +29,5 @@ dependencies:
 - name: node-labeler
   repository: https://densify-dev.github.io/helm-charts
   version: 0.1.4
-digest: sha256:d88bd6f7a8947cbd75904df48304374a734fe8ca11f75126e08536398d72a220
-generated: "2026-12-15T15:14:28.495819751Z"
+digest: sha256:a3cc2e1f12bd9d517106fecb2fe9fbd034260e22df174ef23f2064298cbd1d2d
+generated: "2026-12-15T16:14:28.950015166Z"
