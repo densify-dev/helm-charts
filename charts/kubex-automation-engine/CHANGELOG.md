@@ -2,6 +2,11 @@
 
 All notable changes to the Kubex Automation Engine Helm chart will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- Optional `priorityClassName` value assigns an existing Kubernetes PriorityClass to the engine pod, alongside the existing `affinity`, `nodeSelector`, `tolerations` and `topologySpreadConstraints`. It is unset by default, so existing installs render unchanged. The PriorityClass must already exist in the cluster; the chart does not create it.
+
 ## [1.21.1] - 2026-12-14
 
 ### Fixed

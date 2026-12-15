@@ -315,6 +315,48 @@ kubectl get deployment <name> -o yaml | grep "skip-containers"
 kubectl get pod <pod-name> -o yaml | grep "skip-containers"
 ```
 
+## Engine Pod Scheduling
+
+The engine Deployment can be placed and prioritized with these Helm values. All are optional.
+
+| Value | Renders as | Notes |
+| --- | --- | --- |
+| `nodeSelector` | Pod spec `nodeSelector` | Simple node label match. |
+| `affinity` | Pod spec `affinity` | Any Kubernetes affinity block, including `nodeAffinity` with required and preferred rules. |
+| `tolerations` | Pod spec `tolerations` | Defaults to tolerating architecture taints. |
+| `topologySpreadConstraints` | Pod spec `topologySpreadConstraints` | Empty by default. Spreads the pod across zones, nodes or other topology domains. |
+| `priorityClassName` | Pod spec `priorityClassName` | Unset by default. |
+
+The PriorityClass named by `priorityClassName` must already exist in the cluster. The chart does not create it, and the pod is rejected at admission if the named class is missing. A required `affinity` rule needs at least one node that matches it, or the pod stays Pending; preferred rules only influence placement.
+
+```yaml
+priorityClassName: platform-critical
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: workload-type
+          operator: In
+          values: [platform]
+    preferredDuringSchedulingIgnoredDuringExecution:
+    - weight: 50
+      preference:
+        matchExpressions:
+        - key: node.kubernetes.io/instance-type
+          operator: In
+          values: [m5.large]
+topologySpreadConstraints:
+- maxSkew: 1
+  topologyKey: topology.kubernetes.io/zone
+  whenUnsatisfiable: ScheduleAnyway
+  labelSelector:
+    matchLabels:
+      app.kubernetes.io/name: kubex-automation-engine
+```
+
+When using the `kubex-automation-stack` umbrella chart, set these under the engine's subchart key (`kubex-automation-engine:`).
+
 ## Understanding Pod Automation Constraints
 
 `rightsizing.kubex.ai/automation-constraints` explains why Kubex could not apply all or part of a rightsizing recommendation to a Pod. Check this annotation on the Pod when an expected resize does not happen.

@@ -86,6 +86,11 @@
     "createSecrets": {
       "type": "boolean"
     },
+    "priorityClassName": {
+      "type": "string",
+      "maxLength": 253,
+      "pattern": "^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"
+    },
     "kubex": {
       "type": "object",
       "properties": {
