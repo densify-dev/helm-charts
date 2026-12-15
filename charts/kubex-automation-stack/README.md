@@ -205,6 +205,16 @@ helm upgrade kubex kubex/kubex-automation-stack \
   --reset-then-reuse-values
 ```
 
+For OpenShift, reapply the current `values-openshift.yaml` before any site-specific
+override files so older saved values pick up the engine's OpenShift mode:
+
+```shell
+helm upgrade kubex kubex/kubex-automation-stack \
+  --namespace kubex --version 1.1.52 \
+  --reset-then-reuse-values \
+  -f values-openshift.yaml -f values-edit.yaml
+```
+
 Keep the same Helm release and namespace. Before upgrading, back up metrics and
 render the chart to verify that the Prometheus PVC name and volume reference
 remain unchanged. Do not shrink an existing PVC through a sizing overlay. Render
