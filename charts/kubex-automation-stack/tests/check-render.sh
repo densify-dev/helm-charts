@@ -175,6 +175,15 @@ cases = [
     ([e, no_enterprise, no_auto, url_flag], True, None, False, False, external),
     ([e, a, url_flag], True, "autotuner", True, True, external),
 ]
+for overlays in [[], ["values-openshift.yaml"]]:
+    render([e, no_enterprise], overlays=overlays,
+           error=f"{engine}.globalConfiguration.prometheus.url")
+    render([e, a, no_enterprise, no_auto], overlays=overlays,
+           error=f"{engine}.globalConfiguration.prometheus.url")
+    for flags in [[e, no_enterprise, url_flag],
+                  [e, no_enterprise, f"{engine}.globalConfiguration.enabled=false"],
+                  [no_enterprise]]:
+        render(flags, overlays=overlays)
 count = 0
 for release, namespace in [("kubex", "validation"), ("other", "other-validation")]:
     for size in [None, "xsmall", "small", "medium", "large"]:
