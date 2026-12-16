@@ -2,7 +2,7 @@
 
 All notable changes to the kubex-automation-stack chart will be documented in this file.
 
-## [1.1.54] - Unreleased
+## [1.1.54] - 2026-12-16
 
 ### Added
 - Optional published Autotuner 1.0.2 dependency with sizing and OpenShift overlays. The stack owns the engine and GPU exporter; nested copies must stay disabled.
