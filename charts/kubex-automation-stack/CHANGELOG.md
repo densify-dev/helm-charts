@@ -2,17 +2,6 @@
 
 All notable changes to the kubex-automation-stack chart will be documented in this file.
 
-## [1.1.55] - 2026-12-16
-
-### Fixed
-- Autotuner now grants its stack-owned engine `get` on `pods/log` and `create` on `pods/exec` when the corresponding enabled flags are omitted. Stack-only installs retain their existing permissions. Requires engine chart 1.21.2.
-
-### Security
-- With Autotuner enabled, these grants default to cluster-wide access. Exec permits commands in any pod. Set `kubex-automation-engine.rbac.vllm.podLogs.enabled=false` or `podExec.enabled=false` to opt out independently, or restrict each grant to namespaces and set `podExec.allNamespaces=false`. `rbac.create=false` still suppresses both grants.
-
-### Upgrade notes
-- Previously saved explicit `false` flags remain opt-outs. Remove those overrides to use Autotuner's automatic grants.
-
 ## [1.1.54] - 2026-12-16
 
 ### Added

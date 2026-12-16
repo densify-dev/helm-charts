@@ -2,11 +2,6 @@
 
 All notable changes to the Kubex Automation Engine Helm chart will be documented in this file.
 
-## [1.21.2] - 2026-12-16
-
-### Changed
-- Share the vLLM log/exec RBAC renderer with umbrella charts. Omitted `rbac.vllm.podLogs.enabled` and `podExec.enabled` remain disabled for standalone engine installs, but allow the stack to supply Autotuner defaults. Explicit booleans and existing resource names are unchanged.
-
 ## [1.21.1] - 2026-12-14
 
 ### Fixed
