@@ -42,8 +42,8 @@ A workload qualifies when every pod that would receive its recommendation uses o
 
 The limit is applied when recommendations are written, in both Apply and RecommendOnly modes. New pods of a tuned workload receive its current recommendation. Containers that do not qualify are skipped with one of these reason codes:
 
-- `GPU_LICENSE_LIMIT_REACHED`: a pod of the workload uses a GPU outside the selection, and the free slots cannot hold all of the workload's GPUs, for example after it scaled onto new GPUs. Its recommendation is removed within about a minute. Running pods keep their size until they are replaced, so the limit caps which workloads Autotuner keeps tuning, not how many GPUs run pods sized by an earlier recommendation.
-- `GPU_ELIGIBILITY_UNKNOWN`: Autotuner cannot tell which GPUs the workload uses. Causes include missing or stale exporter data, a pod the exporter does not report yet, a pod reported on a different node than the one it runs on, and an ambiguous GPU. It also applies while the workload's GPUs are not selected yet but still fit in the free slots. Existing recommendations are kept for 10 minutes, then removed.
+- `gpu-license-limit-reached`: a pod of the workload uses a GPU outside the selection, and the free slots cannot hold all of the workload's GPUs, for example after it scaled onto new GPUs. Its recommendation is removed within about a minute. Running pods keep their size until they are replaced, so the limit caps which workloads Autotuner keeps tuning, not how many GPUs run pods sized by an earlier recommendation.
+- `gpu-eligibility-unknown`: Autotuner cannot tell which GPUs the workload uses. Causes include missing or stale exporter data, a pod the exporter does not report yet, a pod reported on a different node than the one it runs on, and an ambiguous GPU. It also applies while the workload's GPUs are not selected yet but still fit in the free slots. Existing recommendations are kept for 10 minutes, then removed.
 
 A workload scaled to zero keeps its recommendations, and its pods receive them when it scales back up.
 
@@ -71,6 +71,6 @@ kubectl get globalconfiguration global-config -o jsonpath='{.status.localProacti
 }
 ```
 
-`reservedCount` is the number of selected GPUs. `affectedWorkloads` and `affectedContainers` count the workloads and containers skipped with `GPU_LICENSE_LIMIT_REACHED`, each counted once even when several policies cover it. Eight selected GPUs and zero affected workloads mean the limit is not blocking anything.
+`reservedCount` is the number of selected GPUs. `affectedWorkloads` and `affectedContainers` count the workloads and containers skipped with `gpu-license-limit-reached`, each counted once even when several policies cover it. Eight selected GPUs and zero affected workloads mean the limit is not blocking anything.
 
 `Current` means every workload in scope of a LocalProactivePolicy was assessed at `assessmentTime`. Workloads scaled to zero do not need an assessment. `Unknown` means the latest check could not assess everything, for example because exporter data was missing or a workload's eligibility was unknown. The counts then describe `lastSuccessfulAssessmentTime`; if that is empty, there are no counts yet. A policy whose scope cannot be resolved, for example because of an invalid label selector, is left out of the assessment.

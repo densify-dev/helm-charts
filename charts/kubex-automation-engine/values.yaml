@@ -326,6 +326,13 @@ tolerations:
 # -- Affinity for pod assignment
 affinity: {}
 
+# -- Name of an existing Kubernetes PriorityClass for the engine pod. Unset by default, so the pod
+# keeps the cluster's default priority. The PriorityClass must already exist in the target cluster;
+# this chart does not create it, and the pod is rejected at admission if it is missing.
+# Example:
+# priorityClassName: platform-critical
+priorityClassName: ""
+
 # -- Topology spread constraints for pod assignment
 # Helps distribute pods across zones, nodes, or other topology domains
 # Example:
@@ -358,13 +365,15 @@ rbac:
   # cluster-wide; otherwise a Role and RoleBinding go in each namespace listed.
   vllm:
     podLogs:
-      # -- Allow reading vLLM pod logs, for the Log source. Read-only, but logs can hold whatever a workload prints
-      enabled: false
+      # -- Allow reading pod logs for the Log source. Logs can contain sensitive workload output.
+      # Omitted means disabled for standalone engine installs; the stack enables it with Autotuner.
+      # enabled: false
       # -- Namespaces to grant pods/log in; empty grants it cluster-wide
       namespaces: []
     podExec:
-      # -- Allow exec in vLLM pods, for the Exec source. Runs commands as the container's user, close to admin
-      enabled: false
+      # -- Allow exec for the Exec source. Permits commands in any pod in the granted namespaces.
+      # Omitted means disabled for standalone engine installs; the stack enables it with Autotuner.
+      # enabled: false
       # -- Namespaces to grant pods/exec in. Required unless allNamespaces is true
       namespaces: []
       # -- Grant pods/exec in every namespace instead of the listed ones. Set false and list namespaces to narrow it
