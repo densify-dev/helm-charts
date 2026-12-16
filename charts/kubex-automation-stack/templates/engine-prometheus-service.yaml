@@ -1,0 +1,17 @@
+{{- $autotuner := index .Values "kubex-autotuner" -}}
+{{- $autotunerPrometheus := and $autotuner.enabled (index $autotuner "autotuner-prometheus" "enabled") -}}
+{{- if and (index .Values "kubex-automation-engine" "enabled") (or $autotunerPrometheus .Values.stack.prometheus.deploy) }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: kubex-stack-prometheus
+  namespace: {{ .Release.Namespace }}
+spec:
+  ports:
+    - name: http
+      port: 80
+      targetPort: 9090
+      protocol: TCP
+  selector:
+    kubex.ai/stack-prometheus: {{ ternary "autotuner" "enterprise" $autotunerPrometheus }}
+{{- end }}

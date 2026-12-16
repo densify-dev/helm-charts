@@ -17,6 +17,10 @@
 {{- $cluster = first $clusters -}}
 {{- end -}}
 {{- if $enabled }}
+{{- $clusterName := trim (default "" $cluster.name) -}}
+{{- if and $engineEnabled (eq $clusterName "") -}}
+{{- fail (printf "ERROR: A cluster name is required for hybrid mode.\n\nFor this release, retry with:\n  helm upgrade --install %s %s -n %s \\\n  --create-namespace \\\n  --set 'container-optimization-data-forwarder.config.clusters[0].name=<cluster-name>'" .Release.Name .Chart.Name .Release.Namespace) -}}
+{{- end }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -30,5 +34,5 @@ metadata:
 data:
   kubex_host: {{ $host | quote }}
   kubex_tenant_id: {{ (index (splitList "." $host) 0) | quote }}
-  kubex_cluster_name: {{ (default "" $cluster.name) | quote }}
+  kubex_cluster_name: {{ $clusterName | quote }}
 {{- end }}

@@ -2,6 +2,50 @@
 
 All notable changes to the kubex-automation-stack chart will be documented in this file.
 
+## [1.1.54] - 2026-12-16
+
+### Added
+- Optional published Autotuner 1.0.2 dependency with sizing and OpenShift overlays. The stack owns the engine and GPU exporter; nested copies must stay disabled.
+- Engine Prometheus routing Service selects Autotuner Prometheus when enabled, otherwise Enterprise Prometheus. Existing Services and the forwarder's endpoint remain unchanged; explicit engine URLs take precedence.
+- Enterprise Prometheus engine scrape job discovers the engine's metrics port and retains `kubex_.*` metrics with workload labels.
+
+### Changed
+- Widen the GPU metric filter from `kubex_gpu_container_.*` to `kubex_gpu_.*` to retain all Kubex GPU metrics.
+
+### Fixed
+- Reject Autotuner configurations without the stack engine. Engine 1.21.1 requires kubex-crds >= 1.21.1 and supports LocalProactivePolicy.
+- Reject missing or blank `container-optimization-data-forwarder.config.clusters[0].name` when the engine is enabled.
+- Reject a missing `kubex-autotuner.enabled` key with upgrade guidance, while allowing explicit `false`.
+- Reject empty or whitespace-only engine Prometheus URL overrides when Autotuner Prometheus is disabled or no managed Prometheus provider is enabled.
+- Enable the stack engine's OpenShift mode so SCC admission can assign its UID/GID.
+
+### Upgrade notes
+- For upgrades from 1.1.53, retry the original upgrade command with `--reset-then-reuse-values` instead of `--reuse-values`. Reusing old defaults omits `kubex-autotuner.enabled` and can unintentionally enable Autotuner's nested engine and GPU exporter through subchart defaults. Helm validates dependency schemas before running templates, so the nested engine's cluster-name schema error can appear before the helper's upgrade guidance.
+- On OpenShift, when the engine and its generated GlobalConfiguration are enabled without Autotuner Prometheus, explicitly set `kubex-automation-engine.globalConfiguration.prometheus.url` to a reachable Prometheus endpoint. The old engine default targeted a nonexistent Service.
+
+---
+
+## [1.1.53] - 2026-12-15
+
+### Changed
+- Updated kubex-connector dependency to 1.20.0.
+- Updated kubex-ai-cdi dependency to 1.20.0.
+---
+
+## [1.1.52] - 2026-12-15
+
+### Changed
+- Set `fullnameOverride` to `kubex-kube-state-metrics` and `kubex-prometheus-node-exporter` for the bundled `kube-state-metrics` and `prometheus-node-exporter` subcharts so Prometheus scraping works regardless of the Helm release name.
+- Updated the README release name limitation to document the remaining Kubernetes naming format and length constraints instead of requiring the fixed `kubex` release name.
+
+### Upgrade notes
+- Releases installed with the standard `kubex` release name have no resource name changes.
+- Existing releases installed under a custom release name (other than `kubex`, `densify`, or `kubex-automation-stack`) will keep the previous exporter names—and continue failing scrape matching—if upgraded with `--reuse-values`. Upgrade with `--reset-then-reuse-values`, or explicitly set `prometheus.kube-state-metrics.fullnameOverride=kubex-kube-state-metrics` and `prometheus.prometheus-node-exporter.fullnameOverride=kubex-prometheus-node-exporter`.
+- Existing releases installed under a non-`kubex` release name (such as `densify` or `kubex-automation-stack`) upgrading without `--reuse-values` (or with `--reset-then-reuse-values`) will recreate `kube-state-metrics` and `prometheus-node-exporter` workloads, Services, ServiceAccounts, and RBAC resources under the `kubex-*` names. Because `prometheus-node-exporter` uses `hostNetwork: true` on port `9191`, brief port-bind contention may occur during DaemonSet cutover.
+- If another Helm release in the cluster (even in a different namespace, such as a standalone `kube-state-metrics` release named `kubex`) already owns the cluster-scoped `kubex-kube-state-metrics` `ClusterRole` and `ClusterRoleBinding`, or if custom RBAC references the previous `<release>-*` ServiceAccount names, upgrading a `densify` or `kubex-automation-stack` release will fail ownership validation or break RBAC bindings. Update those references, or preserve the previous names by setting `prometheus.kube-state-metrics.fullnameOverride=""` (and `prometheus.prometheus-node-exporter.fullnameOverride=""` if needed).
+
+---
+
 ## [1.1.51] - 2026-12-15
 
 ### Changed

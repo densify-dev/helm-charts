@@ -1,7 +1,7 @@
 apiVersion: v2
 description: Kubex Collection Stack
 name: kubex-automation-stack
-version: 1.1.51
+version: 1.1.54
 type: application
 icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
 dependencies:
@@ -9,11 +9,11 @@ dependencies:
     version: "4.0.22"
     repository: https://densify-dev.github.io/helm-charts
   - name: kubex-connector
-    version: "1.19.0"
+    version: "1.20.0"
     repository: https://densify-dev.github.io/helm-charts
     condition: kubex-connector.enabled
   - name: kubex-ai-cdi
-    version: "1.19.0"
+    version: "1.20.0"
     repository: https://densify-dev.github.io/helm-charts
     condition: kubex-ai-cdi.enabled
   - name: kubex-automation-engine
@@ -24,6 +24,10 @@ dependencies:
     version: "29.37.2"
     repository: https://prometheus-community.github.io/helm-charts
     condition: stack.prometheus.deploy
+  - name: kubex-autotuner
+    version: "1.0.2"
+    repository: https://densify-dev.github.io/helm-charts
+    condition: kubex-autotuner.enabled
   - name: beyla
     version: "1.16.19"
     repository: https://grafana.github.io/helm-charts
