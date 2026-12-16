@@ -31,6 +31,21 @@ stack:
 gpu-process-exporter:
   enabled: true
 
+kubex-autotuner:
+  enabled: false
+  # The stack owns the engine and GPU exporter. Keep these nested copies disabled.
+  gpu-process-exporter:
+    enabled: false
+  kubex-automation-engine:
+    enabled: false
+  kubex-autotuner-ui:
+    prometheus:
+      url: http://kubex-stack-prometheus
+  autotuner-prometheus:
+    server:
+      podLabels:
+        kubex.ai/stack-prometheus: autotuner
+
 node-labeler:
   enabled: false
 
@@ -81,6 +96,8 @@ kubex-ai-cdi:
 kubex-automation-engine:
   # -- Enable the kubex-automation-engine subchart for automated workload rightsizing
   enabled: false
+  crdCheck:
+    retryChart: kubex/kubex-automation-stack
   nameOverride: automation-engine
   extraLabels: {}
   extraAnnotations: {}
@@ -100,6 +117,11 @@ kubex-automation-engine:
   gateway:
     # -- Use the shared densify-api-secret created by kubex-automation-stack
     configSecretName: densify-api-secret
+  globalConfiguration:
+    prometheus:
+      # Routes to Autotuner Prometheus when available, otherwise Enterprise Prometheus.
+      # Set an explicit URL when neither managed Prometheus is deployed.
+      url: "http://kubex-stack-prometheus"
 
 container-optimization-data-forwarder:
   nameOverride: stack
@@ -186,6 +208,8 @@ prometheus:
       - operator: Exists
   server:
     fullnameOverride: kubex-prometheus-server
+    podLabels:
+      kubex.ai/stack-prometheus: enterprise
     tolerations:
       - key: "kubernetes.io/arch"
         operator: "Exists"
@@ -218,6 +242,27 @@ prometheus:
   extraScrapeConfigs: |
     {{ include "kubex-automation-stack.appScrapeConfigs" . }}
   scrapeConfigs:
+    kubex-automation-engine:
+      enabled: true
+      honor_labels: true
+      kubernetes_sd_configs:
+        - role: endpointslice
+      relabel_configs:
+        - source_labels: [__meta_kubernetes_service_label_app_kubernetes_io_name, __meta_kubernetes_endpointslice_port_name]
+          regex: '(automation-engine|kubex-automation-engine);metrics'
+          action: keep
+        - source_labels: [__meta_kubernetes_namespace]
+          target_label: namespace
+        - source_labels: [__meta_kubernetes_pod_name]
+          target_label: pod
+        - source_labels: [__meta_kubernetes_service_name]
+          target_label: service
+        - source_labels: [__meta_kubernetes_pod_node_name]
+          target_label: node
+      metric_relabel_configs:
+        - source_labels: [__name__]
+          regex: 'kubex_.*'
+          action: keep
     prometheus:
       enabled: true
       metric_relabel_configs:
@@ -282,7 +327,7 @@ prometheus:
           target_label: node
       metric_relabel_configs:
         - source_labels: [__name__]
-          regex: '^survey_info|(DCGM_FI_(DEV_(FB_(FREE|USED)|GPU_UTIL|POWER_USAGE)|PROF_(DRAM_ACTIVE|GR_ENGINE_ACTIVE|PIPE_TENSOR_ACTIVE))|kubex_gpu_container_.*|ephemeral_storage_(node_(available|capacity)|container_((rootfs|logs)_used_bytes|volume_usage))|kube_(cronjob_(created|info|labels|next_schedule_time|status_(active|last_schedule_time))|daemonset_(created|labels|status_(current_number_scheduled|number_available))|deployment_(created|labels|metadata_generation|spec_(replicas|strategy_rollingupdate_max_(surge|unavailable)))|horizontalpodautoscaler_(info|labels|spec_(max_replicas|min_replicas|target_metric)|status_(condition|current_replicas|target_metric))|job_(created|info|labels|owner|spec_(completions|parallelism)|status_(active|completion_time|start_time))|namespace_(annotations|labels)|node_(info|labels|role|spec_taint|status_(allocatable|capacity))|pod_((init_)?container_(info|resource_(limits|requests)|status_(last_terminated_(exitcode|timestamp)|restarts_total|terminated(?:_reason)?))|created|info|labels|owner|status_(phase|qos_class))|replicaset_(created|labels|owner|spec_replicas)|replicationcontroller_(created|owner|spec_replicas)|resourcequota(?:_created)?|statefulset_(created|labels|replicas))|node_(cpu_(core_throttles_total|seconds_total)|disk_(read_bytes_total|reads_completed_total|writes_completed_total|written_bytes_total)|memory_(Buffers_bytes|Cached_bytes|MemFree_bytes|MemTotal_bytes|SReclaimable_bytes)|network_(receive_(bytes_total|packets_total)|speed_bytes|transmit_(bytes_total|packets_total))|vmstat_oom_kill)|openshift_(clusterresourcequota_(created|labels|namespace_usage|selector|usage)|deploymentconfig_(created|labels|metadata_generation|spec_strategy_rollingupdate_max_(surge|unavailable))))$'
+          regex: '^survey_info|(DCGM_FI_(DEV_(FB_(FREE|USED)|GPU_UTIL|POWER_USAGE)|PROF_(DRAM_ACTIVE|GR_ENGINE_ACTIVE|PIPE_TENSOR_ACTIVE))|kubex_gpu_.*|ephemeral_storage_(node_(available|capacity)|container_((rootfs|logs)_used_bytes|volume_usage))|kube_(cronjob_(created|info|labels|next_schedule_time|status_(active|last_schedule_time))|daemonset_(created|labels|status_(current_number_scheduled|number_available))|deployment_(created|labels|metadata_generation|spec_(replicas|strategy_rollingupdate_max_(surge|unavailable)))|horizontalpodautoscaler_(info|labels|spec_(max_replicas|min_replicas|target_metric)|status_(condition|current_replicas|target_metric))|job_(created|info|labels|owner|spec_(completions|parallelism)|status_(active|completion_time|start_time))|namespace_(annotations|labels)|node_(info|labels|role|spec_taint|status_(allocatable|capacity))|pod_((init_)?container_(info|resource_(limits|requests)|status_(last_terminated_(exitcode|timestamp)|restarts_total|terminated(?:_reason)?))|created|info|labels|owner|status_(phase|qos_class))|replicaset_(created|labels|owner|spec_replicas)|replicationcontroller_(created|owner|spec_replicas)|resourcequota(?:_created)?|statefulset_(created|labels|replicas))|node_(cpu_(core_throttles_total|seconds_total)|disk_(read_bytes_total|reads_completed_total|writes_completed_total|written_bytes_total)|memory_(Buffers_bytes|Cached_bytes|MemFree_bytes|MemTotal_bytes|SReclaimable_bytes)|network_(receive_(bytes_total|packets_total)|speed_bytes|transmit_(bytes_total|packets_total))|vmstat_oom_kill)|openshift_(clusterresourcequota_(created|labels|namespace_usage|selector|usage)|deploymentconfig_(created|labels|metadata_generation|spec_strategy_rollingupdate_max_(surge|unavailable))))$'
           action: keep
     kubernetes-service-endpoints-slow:
       enabled: false

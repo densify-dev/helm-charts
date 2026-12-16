@@ -67,7 +67,7 @@ helm upgrade --install kubex-crds kubex/kubex-crds \
   --create-namespace
 ```
 
-The `kubex-crds` chart must be installed before the stack creates automation-engine resources.
+Install `kubex-crds >= 1.21.1` in the same namespace before enabling or upgrading the engine.
 
 6. If your cluster is not OpenShift, run this command:
 
@@ -83,40 +83,30 @@ helm install --create-namespace -n kubex -f values-edit.yaml -f <sizing file> -f
 
 To override any OpenShift defaults, add another values file or `--set` options after the OpenShift overlay.
 
-## Upgrade guidance
+## Upgrading
 
-### Upgrading to 1.1.48 or later
+Requires Helm 3.14 or later. Keep your existing release name and namespace, replacing `kubex` below if needed. Use `--reset-then-reuse-values`, not `--reuse-values`, to apply new chart defaults alongside saved overrides.
 
-Kubex and proxy credential Secret mounts require collector image `4.9.1` or later. Before upgrading, update any pins set through `image`, `images.dataCollection.tag`, or `images.dataCollection.specificTag` under `container-optimization-data-forwarder`, and refresh any registry mirror. With the floating tag `4`, keep the pull policy at `Always` so nodes do not reuse an older cached image.
-
-The forwarder’s Secret volumes request file mode `0400`. Kubernetes adds group read when applying `fsGroup`, giving non-root containers access with effective mode `0440`. With `container-optimization-data-forwarder.assignedUIDs: true`, the cluster must assign an `fsGroup` that the containers can use to read the files.
-
-If upgrading from a chart version earlier than `1.0.12`, also follow both legacy upgrade sections below. The [`values-upgrade-pre-1.1.9.yaml`](https://raw.githubusercontent.com/densify-dev/helm-charts/master/charts/kubex-automation-stack/values-upgrade-pre-1.1.9.yaml) overlay is only needed when the release being upgraded is from before `1.1.9`. Apply the `1.0.12` Prometheus configuration guidance first, then apply the `1.1.9` resource naming guidance. If upgrading from `1.0.12` through `1.1.8`, also follow the `1.1.9` section.
-
-## Upgrading from pre-1.1.9 releases
-
-When upgrading a release originally installed with a chart version earlier than `1.1.9` to the latest chart, note that the default resource names have changed to prevent `kubex-kubex-*`. Helm will recreate resources whose names change. Completed `kubex-kubex-stack-*` Job pods remain until Kubernetes removes them through the configured history or TTL settings.
-
-When upgrading with `--reset-then-reuse-values`, add the upgrade overlay because Helm may retain the old values:
+Before upgrading, back up metrics and verify that the Prometheus PVC name and volume reference remain unchanged. Do not shrink existing PVCs through a sizing overlay. If the engine is enabled, follow the [CRD prerequisite](#installation) first.
 
 ```shell
-helm upgrade -n kubex --reset-then-reuse-values \
-  -f https://raw.githubusercontent.com/densify-dev/helm-charts/master/charts/kubex-automation-stack/values-upgrade-pre-1.1.9.yaml \
-  kubex kubex/kubex-automation-stack
+helm repo update
+helm upgrade kubex kubex/kubex-automation-stack \
+  --namespace kubex --reset-then-reuse-values
 ```
 
-## Upgrading from versions earlier than 1.0.12
+Add any updated override files with `-f`. On OpenShift, download and reapply the current [values-openshift.yaml](https://raw.githubusercontent.com/densify-dev/helm-charts/master/charts/kubex-automation-stack/values-openshift.yaml) before site-specific overrides, for example `-f values-openshift.yaml -f values-edit.yaml`.
 
-When upgrading from a chart version earlier than `1.0.12` to the latest chart, the bundled Prometheus jobs must use `prometheus.scrapeConfigs` instead of the legacy `prometheus.serverFiles.prometheus.yml.scrape_configs` path. If the old values are reused during upgrade, Prometheus can receive both copies and fail because of duplicate scrape job names.
+For older releases, download the applicable migration overlays and append them with `-f` after other values files, in this order:
 
-Add both upgrade overlays at the end of the command when upgrading from a version earlier than `1.0.12`:
+- From before `1.0.12`: apply [values-upgrade-pre-1.0.12.yaml](https://raw.githubusercontent.com/densify-dev/helm-charts/master/charts/kubex-automation-stack/values-upgrade-pre-1.0.12.yaml), then [values-upgrade-pre-1.1.9.yaml](https://raw.githubusercontent.com/densify-dev/helm-charts/master/charts/kubex-automation-stack/values-upgrade-pre-1.1.9.yaml). The first clears legacy `prometheus.serverFiles.prometheus.yml.scrape_configs` to prevent duplicate scrape jobs.
+- From `1.0.12` through `1.1.8`: apply only `values-upgrade-pre-1.1.9.yaml`.
 
-```shell
-helm upgrade -n kubex --reset-then-reuse-values \
-  -f https://raw.githubusercontent.com/densify-dev/helm-charts/master/charts/kubex-automation-stack/values-upgrade-pre-1.0.12.yaml \
-  -f https://raw.githubusercontent.com/densify-dev/helm-charts/master/charts/kubex-automation-stack/values-upgrade-pre-1.1.9.yaml \
-  kubex kubex/kubex-automation-stack
-```
+The `values-upgrade-pre-1.1.9.yaml` overlay changes component resource names; renamed resources are recreated. If you override `kubex-connector.forwarderConfigMap.name` or `kubex-ai-cdi.worker.clusterNameConfigMap.name`, update those overrides to `kubex-stack-runtime`.
+
+Kubex and proxy credential Secret mounts require collector image `4.9.1` or later. Update any pins set through `image`, `images.dataCollection.tag`, or `images.dataCollection.specificTag` under `container-optimization-data-forwarder`, and refresh registry mirrors. With floating tag `4`, keep the pull policy at `Always`. With `container-optimization-data-forwarder.assignedUIDs: true`, the cluster must assign an `fsGroup` that lets containers read the credential files.
+
+If migrating a standalone automation engine into this stack, uninstall it first, install or upgrade `kubex-crds >= 1.21.1` in the stack namespace, then upgrade the stack with `kubex-automation-engine.enabled=true`.
 
 ## Sizing
 
@@ -142,7 +132,7 @@ The following table lists configuration parameters in `values-edit.yaml`.
 | `stack.densify.username`                                                         | :white_check_mark: | Kubex user account                                   |
 | `stack.densify.encrypted_password`                                               | :white_check_mark: | Encrypted password for the Kubex User                |
 | `openshift.enabled`                                                              |                    | Enables OpenShift-specific templates and validations |
-| `stack.prometheus.deploy`                                                        |                    | Deploy the bundled Prometheus chart (`true` by default, `false` on OpenShift) |
+| `stack.prometheus.deploy`                                                        |                    | Deploy Enterprise Prometheus (`true` by default, `false` on OpenShift) |
 | `container-optimization-data-forwarder.`<br/>`config.forwarder.densify.url.host` | :white_check_mark: | Kubex instance hostname |
 | `container-optimization-data-forwarder.`<br/>`config.clusters[0].name`           | :white_check_mark: | Cluster name **(must be unique, customer-wide; if not, specify an alternate name)** |
 | `container-optimization-data-forwarder.`<br/>`cronJob.successfulJobsHistoryLimit` |                    | Number of successful jobs to keep |
@@ -157,26 +147,20 @@ The following table lists configuration parameters in `values-edit.yaml`.
 | `node-labeler.enabled`                                                           |                    | Enable optional node-labeler subchart to add Kubex Node Group labels to nodes; useful when nodes lack standard cloud provider node pool/group labels (default: `false`) |
 | `kubex-connector.enabled`                                                        |                    | Enable connector subchart (default: `true`) |
 | `kubex-ai-cdi.enabled`                                                           |                    | Enable kubex-ai-cdi subchart (default: `true`) |
-| `kubex-automation-engine.enabled`                                                |                    | Enable optional automation engine subchart for automated workload rightsizing (default: `false`) |
+| `kubex-autotuner.enabled`                                                        |                    | Install Autotuner Prometheus and UI (default: `false`) |
+| `kubex-automation-engine.enabled`                                                |                    | Enable local optimization and the automation engine (default: `false`) |
 | `kubex-automation-engine.kubex.clusterNameFrom`                                  |                    | Defaults to `configMapKeyRef` on `kubex-stack-runtime/kubex_cluster_name` |
 | `kubex-automation-engine.gateway.configSecretName`                               |                    | Defaults to `densify-api-secret` created by the stack |
 | `kubex-connector.heartbeatSeconds`                                               |                    | Connector heartbeat interval in seconds |
 | `kubex-connector.requestTimeoutSeconds`                                          |                    | Connector request timeout in seconds |
 
-Connector, CDI, and Automation Engine use the shared Kubex host and cluster entered under `container-optimization-data-forwarder.config.*`. The stack publishes those runtime values in `kubex-stack-runtime`: the connector reads all connection identity from it, CDI reads the cluster name from it, and the automation engine sources `CLUSTER_NAME` from it. Credentials come from `stack.densify` through `densify-api-secret`, which the connector consumes through `forwarderCredentialsSecretRef.name` by default, and the automation engine consumes through `gateway.configSecretName`. The CDI subchart creates its own service account, ClusterRole and ClusterRoleBinding; tune its permissions under `kubex-ai-cdi.rbac.permissions`. Component resources are selected by the `values-xsmall.yaml`, `values-small.yaml`, `values-medium.yaml`, and `values-large.yaml` overlays.
+Set both `kubex-autotuner.enabled=true` and `kubex-automation-engine.enabled=true` to enable Autotuner. Leave its nested engine and exporter disabled, as configured by default. Component resources are selected by the sizing overlays.
 
-For the full stack RBAC shape and defaults, refer to `charts/kubex-automation-stack/values.yaml`.
+Without managed Prometheus, set explicit `kubex-automation-engine.globalConfiguration.prometheus.url` and, if the UI is enabled, `kubex-autotuner.kubex-autotuner-ui.prometheus.url` in [values.yaml](values.yaml). When Autotuner's bundled Prometheus is disabled, supply an explicit engine endpoint that scrapes its required GPU/vLLM inputs and runs its five-minute and hourly recording rules. Enterprise Prometheus does not supply these rules by default. If `kubex-automation-engine.globalConfiguration.enabled=false`, configure that endpoint in the externally managed [GlobalConfiguration](../kubex-automation-engine/docs/Global-Configuration.md) instead.
 
-For a guided explanation of the stack-managed CDI RBAC model, see [docs/RBAC-Guide.md](docs/RBAC-Guide.md).
+For RBAC settings, see the [stack RBAC guide](docs/RBAC-Guide.md) and the [engine RBAC guide](../kubex-automation-engine/docs/RBAC-Guide.md) for optional log/exec discovery permissions.
 
 ## Enabling Kubex Automation Engine
-
-> **Runtime defaults (1.1.0):** the stack-managed runtime ConfigMap is
-> `kubex-stack-runtime`. Default stack installs are updated automatically because
-> the stack also updates the connector, CDI, and automation-engine subchart
-> wiring. If you explicitly override `kubex-connector.forwarderConfigMap.name`
-> or `kubex-ai-cdi.worker.clusterNameConfigMap.name`, update those overrides to
-> `kubex-stack-runtime`.
 
 The Kubex Automation Engine provides automated workload rightsizing based on Kubex recommendations. It is disabled by default to support backward compatibility with customers who may have previously installed it separately.
 
@@ -217,14 +201,6 @@ helm install --create-namespace -n kubex \
   --set kubex-automation-engine.enabled=true \
   kubex kubex/kubex-automation-stack
 ```
-
-### For Existing Installations
-
-For customers who previously installed kubex-automation-engine separately, you can continue to use the standalone installation without changes. To migrate to the stack-integrated version:
-
-1. Uninstall the standalone kubex-automation-engine
-2. Install or upgrade the `kubex-crds` chart
-3. Upgrade the kubex-automation-stack with the automation engine enabled
 
 ### Using a Pre-Created Kubex API Secret
 
@@ -318,6 +294,8 @@ This chart consists of the following subcharts:
 * [kubex-ai-cdi](../kubex-ai-cdi) - In-cluster Kubex cluster data interface service.
 
 * [Kubex Automation Engine](../kubex-automation-engine) - Optional automated workload rightsizing engine that applies Kubex recommendations to optimize resource allocation. Disabled by default. Can be enabled for new installations as part of the stack or installed separately for backward compatibility with existing deployments.
+
+* [Kubex Autotuner](../kubex-autotuner) - Optional Prometheus and UI for GPU and vLLM optimization. Disabled by default.
 
 ## Documentation
 

@@ -14,6 +14,9 @@ dependencies:
 - name: prometheus
   repository: https://prometheus-community.github.io/helm-charts
   version: 29.37.2
+- name: kubex-autotuner
+  repository: https://densify-dev.github.io/helm-charts
+  version: 1.0.2
 - name: beyla
   repository: https://grafana.github.io/helm-charts
   version: 1.16.19
@@ -26,5 +29,5 @@ dependencies:
 - name: node-labeler
   repository: https://densify-dev.github.io/helm-charts
   version: 0.1.4
-digest: sha256:21118810fb20ea0732aae3107ae3f261f850f7310ec750f5bfbf1cad408183be
-generated: "2026-12-15T19:04:54.64366658Z"
+digest: sha256:d59607340da342f86eae719c86dbadefc60ea9204a9cd623b50d5137c9adb2c8
+generated: "2026-12-15T19:14:27.163798061Z"
