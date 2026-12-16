@@ -358,13 +358,15 @@ rbac:
   # cluster-wide; otherwise a Role and RoleBinding go in each namespace listed.
   vllm:
     podLogs:
-      # -- Allow reading vLLM pod logs, for the Log source. Read-only, but logs can hold whatever a workload prints
-      enabled: false
+      # -- Allow reading pod logs for the Log source. Logs can contain sensitive workload output.
+      # Omitted means disabled for standalone engine installs; the stack enables it with Autotuner.
+      # enabled: false
       # -- Namespaces to grant pods/log in; empty grants it cluster-wide
       namespaces: []
     podExec:
-      # -- Allow exec in vLLM pods, for the Exec source. Runs commands as the container's user, close to admin
-      enabled: false
+      # -- Allow exec for the Exec source. Permits commands in any pod in the granted namespaces.
+      # Omitted means disabled for standalone engine installs; the stack enables it with Autotuner.
+      # enabled: false
       # -- Namespaces to grant pods/exec in. Required unless allNamespaces is true
       namespaces: []
       # -- Grant pods/exec in every namespace instead of the listed ones. Set false and list namespaces to narrow it

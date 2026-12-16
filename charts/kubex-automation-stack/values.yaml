@@ -96,6 +96,9 @@ kubex-ai-cdi:
 kubex-automation-engine:
   # -- Enable the kubex-automation-engine subchart for automated workload rightsizing
   enabled: false
+  # With Autotuner enabled, omitted rbac.vllm.podLogs.enabled and podExec.enabled grant
+  # cluster-wide log/exec access. Set either false to opt out, or restrict namespaces.
+  # See docs/RBAC-Guide.md. Without Autotuner, omitted flags grant no log/exec access.
   crdCheck:
     retryChart: kubex/kubex-automation-stack
   nameOverride: automation-engine

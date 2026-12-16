@@ -1,0 +1,14 @@
+{{- if and (index .Values "kubex-autotuner" "enabled") (index .Values "kubex-automation-engine" "enabled") }}
+{{- $engine := index .Subcharts "kubex-automation-engine" }}
+{{- if $engine.Values.rbac.create }}
+{{- $vllm := dict }}
+{{- range $flag := list "podLogs" "podExec" }}
+{{- $cfg := index $engine.Values.rbac.vllm $flag }}
+{{- /* Explicit true is rendered by the engine; explicit false is an opt-out. */}}
+{{- if not (hasKey $cfg "enabled") }}
+{{- $_ := set $vllm $flag (merge (dict "enabled" true) (deepCopy $cfg)) }}
+{{- end }}
+{{- end }}
+{{- include "kubex-automation-engine.vllmRBAC" (dict "engine" $engine "vllm" $vllm) }}
+{{- end }}
+{{- end }}
