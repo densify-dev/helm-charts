@@ -51,6 +51,7 @@ jobs:
               kubex-connector
               kubex-ai-cdi
               kubex-automation-engine
+              kubex-autotuner
               k8s-ephemeral-storage-metrics
               gpu-process-exporter
               node-labeler
