@@ -2,6 +2,13 @@
 
 All notable changes to the kubex-autotuner chart will be documented in this file.
 
+## [1.0.4] - 2026-12-17
+
+### Changed
+
+- Updated gpu-process-exporter dependency to 1.1.12.
+- Updated kubex-automation-engine dependency to 1.21.2.
+
 ## [1.0.3] - 2026-12-15
 
 ### Added
