@@ -119,7 +119,11 @@ kubex-automation-engine:
 
 This creates a Role and RoleBinding per grant in each listed namespace, bound to the engine's ServiceAccount. Exec requires either a nonempty namespace list with `allNamespaces=false`, or an empty list with `allNamespaces=true`. Explicit `enabled: true` also works without Autotuner and creates no duplicate grants with Autotuner.
 
-Previously saved `enabled: false` values remain opt-outs on upgrade. Remove those overrides to use the automatic grants. With discovery access disabled, supply KV cache sizing inputs explicitly as described in the [engine RBAC guide](../../kubex-automation-engine/docs/RBAC-Guide.md).
+Previously saved `enabled: false` values remain opt-outs on upgrade. To restore automatic grants, remove the corresponding `enabled` keys from your complete set of user overrides and upgrade with `--reset-values -f <overrides.yaml>`. The engine schema rejects `null`. Setting `true` grants access even without Autotuner.
+
+To keep your existing overrides while adopting the new chart defaults, upgrade with `--reset-then-reuse-values`. Using `--reuse-values` can retain the old engine defaults, including `enabled: false` for both grants.
+
+With discovery access disabled, supply KV cache sizing inputs explicitly as described in the [engine RBAC guide](../../kubex-automation-engine/docs/RBAC-Guide.md).
 
 ### Ephemeral Storage Metrics Collector
 
