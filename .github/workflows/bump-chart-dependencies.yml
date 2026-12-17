@@ -4,10 +4,9 @@ name: Bump Chart Dependencies
 # Chart.yaml dependency pins in sync with whatever it just published. Each
 # umbrella chart is a matrix entry below and gets its own sync/<chart> PR:
 #   - kubex-automation-stack
-#   - kubex-autotuner (gpu-process-exporter, kubex-automation-engine,
-#     kubex-autotuner-ui)
-# A subchart shared by both (gpu-process-exporter, kubex-automation-engine)
-# bumps both in the same run.
+#   - kubex-autotuner
+# Shared dependencies can bump both charts in one run. Publishing
+# kubex-autotuner triggers a follow-up bump for kubex-automation-stack.
 #
 # Scope: only dependencies whose `repository` is this repo's own published
 # index (https://densify-dev.github.io/helm-charts) are considered — these
@@ -36,6 +35,7 @@ env:
 
 jobs:
   bump:
+    name: Bump ${{ matrix.chart }}
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     permissions:
@@ -44,7 +44,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - chart_dir: charts/kubex-automation-stack
+          - chart: kubex-automation-stack
             changelog_style: compact
             self_published_deps: >-
               container-optimization-data-forwarder
@@ -55,17 +55,17 @@ jobs:
               k8s-ephemeral-storage-metrics
               gpu-process-exporter
               node-labeler
-          - chart_dir: charts/kubex-autotuner
+          - chart: kubex-autotuner
             changelog_style: spaced
             self_published_deps: >-
               gpu-process-exporter
               kubex-automation-engine
               kubex-autotuner-ui
     concurrency:
-      group: bump-${{ matrix.chart_dir }}
+      group: bump-${{ matrix.chart }}
       cancel-in-progress: false
     env:
-      CHART_DIR: ${{ matrix.chart_dir }}
+      CHART_DIR: charts/${{ matrix.chart }}
     steps:
       - name: Checkout
         uses: *checkout-action
@@ -77,19 +77,21 @@ jobs:
       - name: Set up yq
         run: ./hack/setup-yq.sh
 
-      - name: Set up Helm
-        uses: *setup-helm-action
-        with:
-          version: ${{ env.HELM_VERSION }}
-
-      - name: Add Helm repos
-        run: ./hack/add-helm-repos.sh
-
       - name: Detect out-of-date self-published dependencies
         id: detect
         env:
           SELF_PUBLISHED_DEPS: ${{ matrix.self_published_deps }}
         run: ./hack/detect-dependency-bumps.sh
+
+      - name: Set up Helm
+        if: steps.detect.outputs.needs_bump == 'true'
+        uses: *setup-helm-action
+        with:
+          version: ${{ env.HELM_VERSION }}
+
+      - name: Add Helm repos
+        if: steps.detect.outputs.needs_bump == 'true'
+        run: ./hack/add-helm-repos.sh
 
       - name: Wait for published Helm repo index
         if: steps.detect.outputs.needs_bump == 'true'

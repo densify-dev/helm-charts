@@ -22,6 +22,7 @@
 set -euo pipefail
 
 : "${CHART_DIR:?CHART_DIR must be set}"
+CHART_DIR="${CHART_DIR%/}"
 : "${BUMP_LIST:?BUMP_LIST must be set}"
 : "${CHANGELOG_BULLETS:?CHANGELOG_BULLETS must be set}"
 : "${GITHUB_OUTPUT:?GITHUB_OUTPUT must be set}"
@@ -48,29 +49,30 @@ next_chart_version="${major}.${minor}.$((patch + 1))"
 yq eval -i ".version = \"${next_chart_version}\"" "${chart_file}"
 echo "next_chart_version=${next_chart_version}" >> "$GITHUB_OUTPUT"
 
-# Publishing a new chart version ships everything currently on master,
-# including whatever is staged under "## [Unversioned changes]" — if that
-# section has real content, it would ship silently mislabeled as
-# unversioned under the new release. Fail loudly instead of guessing how
-# to merge it; a human needs to promote or clear it first.
+# A patch release ships everything on master. Require a maintainer to
+# promote or clear pending release notes before publishing.
 unversioned_content="$(awk '
-  /^## \[Unversioned changes\]/ { capture = 1; next }
-  capture && /^## \[/ { exit }
-  capture && /^---/ { exit }
+  /^## \[(Unversioned changes|Unreleased)\]/ { capture = 1; next }
+  /^## \[|^---/ { capture = 0; next }
   capture && /^###/ { next }
   capture && NF > 0 { print }
 ' "${CHART_DIR}/CHANGELOG.md")"
 if [[ -n "${unversioned_content}" ]]; then
-  echo "::error::CHANGELOG.md has non-empty '## [Unversioned changes]' content, which would ship under the new version ${next_chart_version} while still being labeled unversioned. Promote or clear it manually before this workflow can run:" >&2
+  echo "::error::${CHART_DIR}/CHANGELOG.md has pending release notes. Promote or clear them before publishing ${next_chart_version}:" >&2
   echo "${unversioned_content}" >&2
   exit 1
 fi
 
 helm dependency update "${CHART_DIR}"
-helm lint "${CHART_DIR}" -f "${CHART_DIR}/values-edit.yaml"
+lint_args=()
+if [[ -f "${CHART_DIR}/values-edit.yaml" ]]; then
+  lint_args=(-f "${CHART_DIR}/values-edit.yaml")
+fi
+helm lint "${CHART_DIR}" "${lint_args[@]}"
 
 changelog_date="$(date -u +%F)"
 entry_file="$(mktemp)"
+trap 'rm -f "$entry_file"' EXIT
 {
   echo "## [${next_chart_version}] - ${changelog_date}"
   echo
@@ -78,10 +80,7 @@ entry_file="$(mktemp)"
   if [[ "${changelog_style}" == "spaced" ]]; then
     echo
   fi
-  printf '%s' "${CHANGELOG_BULLETS}"
-  # GitHub Actions strips the trailing newline from a multiline step
-  # output, so CHANGELOG_BULLETS may not end with one.
-  echo
+  printf '%s\n' "${CHANGELOG_BULLETS%$'\n'}"
   if [[ "${changelog_style}" == "compact" ]]; then
     echo "---"
   fi

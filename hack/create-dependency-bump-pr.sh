@@ -21,15 +21,12 @@ set -euo pipefail
 chart_name="$(basename "${CHART_DIR}")"
 title="Update ${chart_name} dependencies"
 body_file="$(mktemp)"
+trap 'rm -f "$body_file"' EXIT
 {
   echo "This PR was created automatically after Release Charts published a new version of one or more subcharts used by ${chart_name}."
   echo
   echo "Changes:"
-  printf '%s' "${CHANGELOG_BULLETS}"
-  # GitHub Actions strips the trailing newline from a multiline step
-  # output, so CHANGELOG_BULLETS may not end with one — without this,
-  # the next line gets appended directly onto the last bullet.
-  echo
+  printf '%s\n' "${CHANGELOG_BULLETS%$'\n'}"
   echo "- Regenerated Chart.lock"
   echo "- Bumped ${chart_name} to ${NEXT_CHART_VERSION}"
 } > "${body_file}"

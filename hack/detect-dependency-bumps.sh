@@ -29,6 +29,7 @@ chart_file="${CHART_DIR}/Chart.yaml"
 
 git fetch origin gh-pages --depth=1 --quiet
 index_file="$(mktemp)"
+trap 'rm -f "$index_file"' EXIT
 git show origin/gh-pages:index.yaml > "${index_file}"
 
 bump_list=""
