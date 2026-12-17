@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Compares kubex-automation-stack's pinned self-published dependency
-# versions against what's actually published, and reports which (if any)
-# are out of date.
+# Compares an umbrella chart's pinned self-published dependency versions
+# (kubex-automation-stack, kubex-autotuner) against what's actually
+# published, and reports which (if any) are out of date.
 #
 # Reads the published index directly from the gh-pages branch via git
 # rather than through the GitHub Pages HTTP endpoint (helm repo
@@ -11,7 +11,7 @@
 # Reading the branch content directly has no such lag.
 #
 # Env vars:
-#   STACK_CHART_DIR     - required, path to the stack chart directory
+#   CHART_DIR           - required, path to the umbrella chart directory
 #   SELF_PUBLISHED_DEPS - required, whitespace-separated dependency names
 #   GITHUB_OUTPUT        - required (set by the Actions runner)
 #
@@ -21,14 +21,15 @@
 #   changelog_bullets  - "- Updated <name> dependency to <version>." lines
 set -euo pipefail
 
-: "${STACK_CHART_DIR:?STACK_CHART_DIR must be set}"
+: "${CHART_DIR:?CHART_DIR must be set}"
 : "${SELF_PUBLISHED_DEPS:?SELF_PUBLISHED_DEPS must be set}"
 : "${GITHUB_OUTPUT:?GITHUB_OUTPUT must be set}"
 
-chart_file="${STACK_CHART_DIR}/Chart.yaml"
+chart_file="${CHART_DIR}/Chart.yaml"
 
 git fetch origin gh-pages --depth=1 --quiet
 index_file="$(mktemp)"
+trap 'rm -f "$index_file"' EXIT
 git show origin/gh-pages:index.yaml > "${index_file}"
 
 bump_list=""

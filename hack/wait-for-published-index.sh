@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Waits until the GitHub Pages Helm repo serves every version in BUMP_LIST.
 #
-# detect-stack-bumps.sh reads index.yaml from the gh-pages branch, which
-# is updated as soon as Release Charts pushes. apply-stack-bumps.sh then
+# detect-dependency-bumps.sh reads index.yaml from the gh-pages branch, which
+# is updated as soon as Release Charts pushes. apply-dependency-bumps.sh then
 # runs `helm dependency update`, which fetches index.yaml over HTTP from
 # GitHub Pages. That copy lags behind the branch until the Pages deploy
 # finishes and the CDN cache expires, so resolving a just-published
