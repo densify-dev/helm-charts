@@ -2,6 +2,23 @@
 
 All notable changes to the Kubex Automation Engine Helm chart will be documented in this file.
 
+---
+
+## [1.21.2] - 2026-12-16
+
+### Added
+- Set `priorityClassName` to assign an existing Kubernetes PriorityClass to the engine pod. Leave it unset to keep the cluster's default priority.
+
+### Changed
+- Autotuner recommendation annotations now use `gpu-license-limit-reached` and `gpu-eligibility-unknown` to match other skip reasons. Update filters that match `GPU_LICENSE_LIMIT_REACHED` or `GPU_ELIGIBILITY_UNKNOWN`.
+
+### Fixed
+- Umbrella charts can now use the engine's vLLM permissions for pod logs and exec without overriding explicit `false` settings. Both permissions remain off by default in standalone installs.
+- The controller is built with Go 1.27.5 and an updated `golang.org/x/net` dependency that fix published high-severity CVEs in the standard library and HTTP stack.
+- The cleanup image uses Alpine 3.25 to pick up the BusyBox fix for CVE-2026-38754 on ARM64 as well as AMD64.
+
+---
+
 ## [1.21.1] - 2026-12-14
 
 ### Fixed
