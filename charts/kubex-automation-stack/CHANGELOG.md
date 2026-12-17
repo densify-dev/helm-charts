@@ -2,6 +2,13 @@
 
 All notable changes to the kubex-automation-stack chart will be documented in this file.
 
+## [1.1.56] - 2026-12-17
+
+### Changed
+- Updated container-optimization-data-forwarder dependency to 4.0.23.
+- Updated kubex-autotuner dependency to 1.0.4.
+---
+
 ## [1.1.55] - 2026-12-17
 
 ### Changed
