@@ -158,7 +158,7 @@ Set both `kubex-autotuner.enabled=true` and `kubex-automation-engine.enabled=tru
 
 Without managed Prometheus, set explicit `kubex-automation-engine.globalConfiguration.prometheus.url` and, if the UI is enabled, `kubex-autotuner.kubex-autotuner-ui.prometheus.url` in [values.yaml](values.yaml). When Autotuner's bundled Prometheus is disabled, supply an explicit engine endpoint that scrapes its required GPU/vLLM inputs and runs its five-minute and hourly recording rules. Enterprise Prometheus does not supply these rules by default. If `kubex-automation-engine.globalConfiguration.enabled=false`, configure that endpoint in the externally managed [GlobalConfiguration](../kubex-automation-engine/docs/Global-Configuration.md) instead.
 
-For RBAC settings, see the [stack RBAC guide](docs/RBAC-Guide.md) and the [engine RBAC guide](../kubex-automation-engine/docs/RBAC-Guide.md) for optional log/exec discovery permissions.
+Enabling Autotuner grants the stack engine `get` on `pods/log` and `create` on `pods/exec` cluster-wide by default. Exec permits commands in any pod, not only vLLM pods. Set `kubex-automation-engine.rbac.vllm.podLogs.enabled=false` or `kubex-automation-engine.rbac.vllm.podExec.enabled=false` to opt out independently. To restrict access, list namespaces under each grant and set `podExec.allNamespaces=false`. Stack installations without Autotuner gain no permissions unless explicitly enabled. See the [stack RBAC guide](docs/RBAC-Guide.md#autotuner-log-and-exec-discovery) for examples and the [engine RBAC guide](../kubex-automation-engine/docs/RBAC-Guide.md) for details.
 
 ## Enabling Kubex Automation Engine
 

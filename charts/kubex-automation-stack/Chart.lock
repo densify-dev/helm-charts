@@ -30,4 +30,4 @@ dependencies:
   repository: https://densify-dev.github.io/helm-charts
   version: 0.1.4
 digest: sha256:98d99e0241ce4b4c3682a41db7e7fa690fea56c86a9703ce78de55b387838165
-generated: "2026-12-17T16:16:27.834918556Z"
+generated: "2026-12-17T16:40:06.157573352Z"

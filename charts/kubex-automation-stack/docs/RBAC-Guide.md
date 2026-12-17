@@ -86,6 +86,45 @@ kubex-ai-cdi:
         verbs: ["get"]
 ```
 
+### Autotuner log and exec discovery
+
+When both Autotuner and the top-level engine are enabled, the engine receives `get` on `pods/log` and `create` on `pods/exec` unless each grant is explicitly disabled. The stack reuses the engine's ServiceAccount and does not deploy a second engine. Without Autotuner, these grants remain off unless explicitly enabled. `kubex-automation-engine.rbac.create=false` suppresses both grants.
+
+By default, access is cluster-wide. Kubernetes RBAC does not limit these permissions to vLLM pods: logs may contain sensitive workload output, and exec permits commands in any pod as the container's user.
+
+Opt out independently with either or both flags:
+
+```yaml
+kubex-automation-engine:
+  rbac:
+    vllm:
+      podLogs:
+        enabled: false
+      podExec:
+        enabled: false
+```
+
+To restrict discovery to selected namespaces instead, omit those flags and set:
+
+```yaml
+kubex-automation-engine:
+  rbac:
+    vllm:
+      podLogs:
+        namespaces: [gpu-workloads]
+      podExec:
+        namespaces: [gpu-workloads]
+        allNamespaces: false
+```
+
+This creates a Role and RoleBinding per grant in each listed namespace, bound to the engine's ServiceAccount. Exec requires either a nonempty namespace list with `allNamespaces=false`, or an empty list with `allNamespaces=true`. Explicit `enabled: true` also works without Autotuner and creates no duplicate grants with Autotuner.
+
+Previously saved `enabled: false` values remain opt-outs on upgrade. To restore automatic grants, remove the corresponding `enabled` keys from your complete set of user overrides and upgrade with `--reset-values -f <overrides.yaml>`. The engine schema rejects `null`. Setting `true` grants access even without Autotuner.
+
+To keep your existing overrides while adopting the new chart defaults, upgrade with `--reset-then-reuse-values`. Using `--reuse-values` can retain the old engine defaults, including `enabled: false` for both grants.
+
+With discovery access disabled, supply KV cache sizing inputs explicitly as described in the [engine RBAC guide](../../kubex-automation-engine/docs/RBAC-Guide.md).
+
 ### Ephemeral Storage Metrics Collector
 
 Collects ephemeral storage usage metrics for containers, which is critical for Kubex rightsizing recommendations. Enabled by default.
