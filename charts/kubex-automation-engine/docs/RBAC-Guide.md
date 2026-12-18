@@ -86,7 +86,8 @@ OpenShift ClusterAutoscaler examples.
 
 ## Optional vLLM log and exec permissions
 
-Both KV cache discovery grants are disabled by default. `rbac.vllm.podLogs.enabled`
+Both KV cache discovery grants are disabled by default in a standalone install,
+and the `kubex-autotuner` chart turns both on. `rbac.vllm.podLogs.enabled`
 grants `get` on `pods/log`; `rbac.vllm.podExec.enabled` grants `create` on
 `pods/exec`. Logs can contain sensitive workload output, and exec runs commands
 as the container's user.
