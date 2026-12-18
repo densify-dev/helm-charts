@@ -4,6 +4,21 @@ All notable changes to the Kubex autotuner UI Helm chart will be documented in t
 
 ## [Unreleased]
 
+### Added
+- Show "Pod failing" when a container is crash looping, ended with an error or OOMKilled, or is not ready after restarting from an error, with the failing pod count, the restarts and last exit of the pod with the most restarts, and running pods out of observed pods. It outranks recommendation statuses in container details, the explorer and the overview. A failing container's recommendation still counts toward the overview totals. It reads the pod status the UI already lists, so RBAC is unchanged.
+
+### Changed
+- Group missing KV-cache inputs under "KV-cache data unavailable", with the specific reason in the detail. This covers the KV block size, calibration, max model length, whole-GPU and model layout reasons, and missing history for vLLM containers under KV-cache sizing. Other containers under the same policy keep their plain history wait. Block size source and calibration-not-saved warnings don't take over the status from the reason the run was skipped, history waits included, and a reason the controller repeats per source is explained once.
+- Show sandbox allocation changes within the default one-hour chart, including full-GPU-to-fraction resizes for translation-service and vllm-optimized. Manage 16 of 20 sandbox GPUs.
+- Show two sandbox vLLM examples: an unoptimized workload in RecommendOnly mode and an optimized workload whose KV-memory-driven fraction raises cache occupancy from 20% to 80% within the default one-hour view. Keep KV-cache occupancy histories and the sandbox badge without repeated demo notices.
+
+### Fixed
+- Recognize the controller's renamed GPU eligibility reasons.
+- Show "KV-cache sizing disabled" for the `vllm-kv-sizing` skip instead of an unrecognized issue, with a link on how to enable KV-cache sizing.
+- Show KV-cache sizing details and the KV-cache sizing note for targets sized after preemptions (`kv_cache_preemption`).
+- Count a failing container without a policy under "No policy" in the overview totals.
+- Compare running pods with observed pods over the same pods, so a terminating pod can't hide that a current pod isn't running.
+
 ## [0.9.6] - 2026-12-11
 
 ### Added
