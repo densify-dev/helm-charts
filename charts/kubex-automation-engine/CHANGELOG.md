@@ -4,6 +4,14 @@ All notable changes to the Kubex Automation Engine Helm chart will be documented
 
 ---
 
+## [Unreleased]
+
+### Added
+- Optional `spec.failuresDuringMonitoring` on `RollbackPolicy` and `ClusterRollbackPolicy` sets how many failures a pod may show during the monitoring window before it stops counting as healthy. A failure is an OOMKilled termination or a crash of a container seen in `CrashLoopBackOff`. It defaults to `2`, which tolerates one failure; `1` fails a pod on its first.
+
+### Fixed
+- Rollback monitoring no longer counts a pod as healthy just because it is Running and Ready when the window ends after it failed earlier in it. OOMKilled terminations dated inside the window, including a container's previous termination, and crashes seen while a container is in `CrashLoopBackOff` are counted per pod and fail the pod at `spec.failuresDuringMonitoring`; a pod still crash-looping when the window ends fails regardless. The failures are recorded on the owner for the monitoring attempt, and the adoption threshold still decides the rollback.
+
 ## [1.21.2] - 2026-12-16
 
 ### Added
