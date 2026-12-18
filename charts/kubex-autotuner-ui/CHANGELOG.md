@@ -5,6 +5,7 @@ All notable changes to the Kubex autotuner UI Helm chart will be documented in t
 ## [Unreleased]
 
 ### Added
+- When the resizing policy is in RecommendOnly mode, the container page shows the `kubectl patch` command that switches it to Apply mode, with a copy button and a link to the install guide's prerequisites. The command covers every workload the policy matches. Without GPU sharing, the panel asks to set up sharing first instead.
 - Show "Pod failing" when a container is crash looping, ended with an error or OOMKilled, or is not ready after restarting from an error, with the failing pod count, the restarts and last exit of the pod with the most restarts, and running pods out of observed pods. It outranks recommendation statuses in container details, the explorer and the overview. A failing container's recommendation still counts toward the overview totals. It reads the pod status the UI already lists, so RBAC is unchanged.
 
 ### Changed
