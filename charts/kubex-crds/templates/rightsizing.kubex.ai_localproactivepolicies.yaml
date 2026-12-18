@@ -95,8 +95,8 @@ spec:
                               enabled:
                                 default: false
                                 description: |-
-                                  enabled turns KV cache sizing on. When false, containers of the engine are sized from compute and memory bytes
-                                  like any other container.
+                                  enabled turns KV cache sizing on. When false, containers of the engine are skipped with vllm-kv-sizing: vLLM
+                                  reserves its GPU memory at start, so its memory bytes don't show what it needs.
                                   When true, memory requests and limits size KV cache occupancy with their own statistic, percentile and headroom.
                                   A container sized this way must set --max-model-len in its pod spec, or it is skipped with max-model-len-unknown,
                                   and under KAI HamiCore it must run with HAMi-core, or it is skipped with vllm-whole-gpu.

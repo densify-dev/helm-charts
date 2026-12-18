@@ -4,6 +4,18 @@ All notable changes to the Kubex Automation Engine Helm chart will be documented
 
 ---
 
+## [Unreleased]
+
+### Added
+- Optional `spec.failuresDuringMonitoring` on `RollbackPolicy` and `ClusterRollbackPolicy` sets how many failures a pod may show during the monitoring window before it stops counting as healthy. A failure is an OOMKilled termination or a crash of a container seen in `CrashLoopBackOff`. It defaults to `2`, which tolerates one failure; `1` fails a pod on its first.
+
+### Fixed
+- Rollback monitoring no longer counts a pod as healthy just because it is Running and Ready when the window ends after it failed earlier in it. OOMKilled terminations dated inside the window, including a container's previous termination, and crashes seen while a container is in `CrashLoopBackOff` are counted per pod and fail the pod at `spec.failuresDuringMonitoring`; a pod still crash-looping when the window ends fails regardless. The failures are recorded on the owner for the monitoring attempt, and the adoption threshold still decides the rollback.
+- With KV cache sizing off, vLLM containers are skipped with `vllm-kv-sizing` again, as before 1.21.1, and any target they have is withdrawn, even when a query fails, the pod is pending or a rollout replaces a container with vLLM under the same name. Admission, the copy of recommendations onto running pods and resizes all leave such a target out of vLLM pods, also when the policy is gone or can't be read, as when a workload scaled to zero scales back up. 1.21.1 sized them from GPU memory bytes, which follow the memory vLLM reserves at start rather than what it needs, so in `Apply` mode each run shrank the pod until vLLM failed to start for lack of KV cache memory. The skip message says to enable KV-cache sizing to automate their GPU allocation, and links the new [vLLM KV-cache sizing](./docs/vllm-kv-cache-sizing.md) guide.
+- A vLLM cache that preempts is now sized for all its blocks plus headroom, instead of having its target withdrawn, so a downsize that preempts is raised again on the next run. Preemptions count over the last two analysis intervals plus 10 minutes rather than the whole window, so a late or missed run doesn't lose them. A run that sees preemptions can raise the same engine's target but can't lower it, even if the largest cache that preempted rolls first. A cache that preempted still has its target withdrawn when it can't be sized, as when the larger target is above one GPU or a series is missing, but not while a larger recovery target rolls out beside the replicas that preempted, which are sized for their blocks again instead. After upgrading, a target withdrawn for a preemption older than the new window can be published again from occupancy, so in `Apply` mode a cache that preempts again gets its larger target on the next run. Where `analysis.window` is shorter than two intervals the window grows, so an older preemption counts again on the first run.
+
+---
+
 ## [1.21.2] - 2026-12-16
 
 ### Added
