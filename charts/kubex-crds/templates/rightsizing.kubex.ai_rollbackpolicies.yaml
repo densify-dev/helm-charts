@@ -80,6 +80,18 @@ spec:
                   genuinely new recommendation before monitoring resumes for an owner that has
                   already succeeded.
                 type: boolean
+              failuresDuringMonitoring:
+                default: 2
+                description: |-
+                  failuresDuringMonitoring is the number of failures a pod may show during the monitoring window before it
+                  stops counting as healthy: the pod fails on its failuresDuringMonitoring-th failure, so the default of 2
+                  tolerates one failure and 1 fails a pod on its first. A failure is an OOMKilled termination, or a crash of
+                  a container seen while it is in CrashLoopBackOff. A pod that recovers is still judged by the failures seen
+                  on it during the window; a pod that is still crash-looping when the window ends fails regardless.
+                format: int32
+                maximum: 10
+                minimum: 1
+                type: integer
               maxRecreationsPerPod:
                 default: 2
                 description: |-

@@ -37,6 +37,7 @@ Pre-upgrade rollback snapshots for KAI pods may lack logical GPU resource entrie
 | `spec.monitoringPeriod` | none (required) | How long the controller observes an active resize attempt, including newly created pods, before declaring success or starting a rollback. Example: `5m`, `10m`. |
 | `spec.rollbackTarget` | none (required) | Whether rollback returns to `manifest` resources or `lastSuccessful` state. |
 | `spec.adoptionThresholdPercent` | none (required) | Percentage of the workload cohort that must adopt the target resources successfully (1-100). |
+| `spec.failuresDuringMonitoring` | `2` | Number of failures a pod may show during the monitoring window before it stops counting as healthy (1-10). A failure is an OOMKilled termination or a crash of a container seen in `CrashLoopBackOff`. The pod fails on its Nth failure, so the default tolerates one and `1` fails a pod on its first. See [Pod failures during monitoring](#pod-failures-during-monitoring). |
 | `spec.backoff.timePeriod` | none (required) | Base duration for a rollback turn. Example: `1m`, `5m`. |
 | `spec.backoff.multiplyByTurn` | none (required) | Scales the base duration by the current turn number. Example: with `timePeriod: 1m` and `multiplyByTurn: 2`, turn 1 waits 2m and turn 2 waits 4m. |
 | `spec.backoff.maxAttempts` | none (required) | Maximum number of turns before the controller marks the rollback as permanently failed. |
@@ -55,6 +56,7 @@ Pre-upgrade rollback snapshots for KAI pods may lack logical GPU resource entrie
 | `spec.monitoringPeriod` | none (required) | How long the controller observes an active resize attempt, including newly created pods, before declaring success or starting a rollback. Example: `5m`, `10m`. |
 | `spec.rollbackTarget` | none (required) | Whether rollback returns to `manifest` resources or `lastSuccessful` state. |
 | `spec.adoptionThresholdPercent` | none (required) | Percentage of the workload cohort that must adopt the target resources successfully (1-100). |
+| `spec.failuresDuringMonitoring` | `2` | Number of failures a pod may show during the monitoring window before it stops counting as healthy (1-10). A failure is an OOMKilled termination or a crash of a container seen in `CrashLoopBackOff`. The pod fails on its Nth failure, so the default tolerates one and `1` fails a pod on its first. See [Pod failures during monitoring](#pod-failures-during-monitoring). |
 | `spec.backoff.timePeriod` | none (required) | Base duration for a rollback turn. Example: `1m`, `5m`. |
 | `spec.backoff.multiplyByTurn` | none (required) | Scales the base duration by the current turn number. Example: with `timePeriod: 1m` and `multiplyByTurn: 2`, turn 1 waits 2m and turn 2 waits 4m. |
 | `spec.backoff.maxAttempts` | none (required) | Maximum number of turns before the controller marks the rollback as permanently failed. |
@@ -152,6 +154,20 @@ The `adoptionThresholdPercent` field determines what percentage of the workload 
 - The controller evaluates the threshold at the end of the monitoring window, allowing transient restarts or hiccups to recover before deciding whether the resize succeeds or rollback is needed
 - Newly created pods are monitored through the same window after admission and scheduling; they are not declared successful or rolled back immediately based on their initial health
 - Range: 1-100
+
+### Pod failures during monitoring
+
+A pod can look healthy at the end of the window after failing earlier in it, so the controller keeps what it sees while the window is open. A pod that reaches the failure limit below does not count toward `adoptionThresholdPercent`, even when it is running and Ready again at the end; the adoption threshold still decides whether the recommendation is rolled back.
+
+- **Failures:** the pod fails when it reaches `spec.failuresDuringMonitoring` failures during the window (default `2`, so one failure is tolerated; `1` is a one-strike rule). A failure is an OOMKilled termination, current or previous, or a crash of a container seen while it is in `CrashLoopBackOff`; an OOM kill that puts a container into backoff counts once. Each failure is counted once per pod, however many polls see it.
+- **Failing at the end:** a pod that is failing when the window ends, such as a container in `CrashLoopBackOff` or a pod that still cannot be scheduled, fails regardless of the limit, and that stands if the decision has to be written again after the pod has recovered. A crash loop that has recovered earlier counts only through the failures it caused. A crash is a termination with a non-zero exit code; a container that keeps exiting with code 0 is not counted as crashing.
+- **Unschedulable:** a pod that cannot be scheduled is judged only at the end of the window.
+- **Other restarts:** a resize restart, or any non-OOM termination of a container that is not in `CrashLoopBackOff`, is not counted.
+- **Replacement pods:** a replacement is a new pod and starts clean.
+- **Where it is kept:** the failures are recorded on the owner for the rest of that monitoring attempt, including what the evaluation at expiry finds, and cleared when an attempt starts, succeeds or fails. Two failures of one container within the same second are told apart by the container instance. When a failure cannot be written (the API server is unavailable, or the owner keeps changing), the controller holds it and records it on the next evaluation, so a pod that recovers in between is still counted; failures held this way, and the fact that more pods failed than can be recorded, are lost if the controller restarts, or if the owner is not evaluated for six hours. If failures are recorded for more than 512 distinct pods in one attempt, or the record would grow past about 100 KiB, they can no longer all be kept, so every pod that adopted the recommendation counts as failed and the recommendation is rolled back. This also applies when the limit is first reached by the evaluation at expiry.
+- **Upgrade:** a monitoring attempt that is already open when the controller is upgraded is judged by these rules for the rest of its window. A failure still shown in a pod's last termination counts; one that had already been overwritten before the upgrade cannot be reconstructed.
+
+Limits: the kubelet keeps only a container's last termination, so a failure that a later restart overwrites before any poll sees it is missed. A failure in the second monitoring started or ended in is not counted, because the times are kept to the second. A replica OOMKilled under its old limit after monitoring started and then resized in place keeps that kill and is counted.
 
 ## Backoff Turn Calculation
 
