@@ -119,16 +119,17 @@ class NotifyChangelogTests(unittest.TestCase):
 
     def test_sendgrid_resource_metadata_prevents_cross_environment_targeting(self):
         list_id = CONFIG_VALUES["SENDGRID_TEST_LIST_ID"]
-        sender = {"id": 456, "verified": True,
+        sender = {"id": 456, "verified": {"status": True, "reason": None},
                   "from": {"email": "releases@example.com", "name": "Kubex"},
-                  "reply_to": {"email": "team@example.com"}, "address": "123 Test Street",
-                  "city": "Example", "zip": "A1A 1A1", "country": "Canada"}
+                  "reply_to": {"email": "team@example.com", "name": ""}, "address": "123 Test Street",
+                  "city": "Example", "state": "", "zip": "A1A 1A1", "country": "Canada"}
         responses = [{"id": list_id, "name": "Kubex Release Updates - Test"},
-                     {"id": 124, "name": "Kubex Release Updates - Test"}, sender]
+                     {"id": 124, "name": "Kubex Release Updates - Test"}, [sender]]
         with patch.object(notify, "request", side_effect=responses) as api:
             notify.validate_sendgrid_resources("key", "test", list_id, 124, 456)
             self.assertEqual(api.call_count, 3)
             self.assertNotIn("contact_sample", api.call_args_list[0].args[2])
+            self.assertTrue(api.call_args_list[2].args[2].endswith("/marketing/senders"))
         responses[0] = {"id": list_id, "name": "Kubex Weekly Release Updates"}
         with patch.object(notify, "request", side_effect=responses):
             with self.assertRaisesRegex(ValueError, "contact list"):
@@ -139,10 +140,41 @@ class NotifyChangelogTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unsubscribe group"):
                 notify.validate_sendgrid_resources("key", "test", list_id, 124, 456)
         responses[1] = {"id": 124, "name": "Kubex Release Updates - Test"}
-        responses[2] = {**sender, "verified": False}
+        responses[2] = [{**sender, "verified": {"status": False, "reason": "pending"}}]
         with patch.object(notify, "request", side_effect=responses):
             with self.assertRaisesRegex(ValueError, "unverified"):
                 notify.validate_sendgrid_resources("key", "test", list_id, 124, 456)
+
+        for senders, message in (
+            ([], "missing"),
+            ([{**sender, "id": 999}], "missing"),
+            ({"senders": [sender]}, "response structure"),
+            ([None], "sender record structure"),
+            ([{"id": None}], "sender record structure"),
+            ([{**sender, "verified": True}], "verification response structure"),
+            ([{**sender, "verified": {}}], "verification response structure"),
+            ([{**sender, "verified": {"status": "true"}}], "verification response structure"),
+            ([{**sender, "from": None}], "identity response structure"),
+            ([{**sender, "reply_to": []}], "identity response structure"),
+            ([{**sender, "from": {"email": "", "name": "Kubex"}}], "From or Reply-To"),
+            ([{**sender, "address": ""}], "physical mailing address"),
+            ([sender, sender], "duplicate sender ID"),
+        ):
+            with self.subTest(senders=senders), patch.object(
+                notify, "request", side_effect=[*responses[:2], senders]
+            ):
+                with self.assertRaisesRegex(ValueError, message):
+                    notify.validate_sendgrid_resources("key", "test", list_id, 124, 456)
+
+        with patch.object(notify, "request", side_effect=[*responses[:2], [{**sender, "id": "456"}]]):
+            notify.validate_sendgrid_resources("key", "test", list_id, 124, 456)
+        for index, message in ((0, "contact list response structure"),
+                               (1, "unsubscribe group response structure")):
+            malformed = list(responses)
+            malformed[index] = []
+            with patch.object(notify, "request", side_effect=malformed):
+                with self.assertRaisesRegex(ValueError, message):
+                    notify.validate_sendgrid_resources("key", "test", list_id, 124, 456)
 
     def test_create_and_schedule_campaign(self):
         payload = notify.campaign_payload("name", "subject", "html", "plain", "list", 123, 456)

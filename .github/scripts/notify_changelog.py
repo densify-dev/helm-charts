@@ -380,16 +380,37 @@ def validate_sendgrid_resources(api_key, mode, list_id, group_id, sender_id):
                            read_only=True)
     group = request(api_key, "GET", f"https://api.sendgrid.com/v3/asm/groups/{group_id}",
                     read_only=True)
-    sender = request(api_key, "GET", f"https://api.sendgrid.com/v3/marketing/senders/{sender_id}",
-                     read_only=True)
+    senders = request(api_key, "GET", "https://api.sendgrid.com/v3/marketing/senders",
+                      read_only=True)
+    if not isinstance(contact_list, dict):
+        raise ValueError("Unexpected SendGrid contact list response structure")
+    if not isinstance(group, dict):
+        raise ValueError("Unexpected SendGrid unsubscribe group response structure")
     if contact_list.get("id") != list_id or contact_list.get("name") != expected_list:
         raise ValueError(f"Configured {mode} contact list does not match {expected_list}")
     if group.get("id") != group_id or group.get("name") != expected_group:
         raise ValueError(f"Configured {mode} unsubscribe group does not match {expected_group}")
-    if sender.get("id") != sender_id or sender.get("verified") is not True:
-        raise ValueError("Configured sender ID is missing or unverified")
-    actual_from = sender.get("from") or {}
-    reply_to = sender.get("reply_to") or {}
+    if not isinstance(senders, list):
+        raise ValueError("Unexpected SendGrid senders response structure")
+    if any(not isinstance(item, dict) or
+           not isinstance(item.get("id"), (int, str)) or
+           isinstance(item.get("id"), bool) for item in senders):
+        raise ValueError("Unexpected SendGrid sender record structure")
+    matches = [item for item in senders if str(item["id"]) == str(sender_id)]
+    if not matches:
+        raise ValueError("Configured sender ID is missing from SendGrid senders")
+    if len(matches) != 1:
+        raise ValueError("Unexpected SendGrid senders response structure: duplicate sender ID")
+    sender = matches[0]
+    verified = sender.get("verified")
+    if not isinstance(verified, dict) or type(verified.get("status")) is not bool:
+        raise ValueError("Unexpected SendGrid sender verification response structure")
+    if not verified["status"]:
+        raise ValueError("Configured sender ID is unverified")
+    actual_from = sender.get("from")
+    reply_to = sender.get("reply_to")
+    if not isinstance(actual_from, dict) or not isinstance(reply_to, dict):
+        raise ValueError("Unexpected SendGrid sender identity response structure")
     if not actual_from.get("email") or not actual_from.get("name") or not reply_to.get("email"):
         raise ValueError("Verified sender lacks From or Reply-To identity")
     if not sender.get("address") or not sender.get("city") or not sender.get("zip") or not sender.get("country"):
