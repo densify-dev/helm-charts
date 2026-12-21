@@ -27,6 +27,11 @@ CONFIG_VALUES = {
 
 
 class NotifyChangelogTests(unittest.TestCase):
+    def setUp(self):
+        environment = patch.dict(os.environ, {}, clear=True)
+        environment.start()
+        self.addCleanup(environment.stop)
+
     def test_delivery_configuration_and_test_list(self):
         with patch.dict(os.environ, CONFIG_VALUES):
             self.assertEqual(notify.validate_delivery_config("production")[1:3],
@@ -369,7 +374,8 @@ class NotifyChangelogTests(unittest.TestCase):
 
     def test_no_changed_chart_does_not_call_sendgrid(self):
         config = {"charts": {"chart": {"changelog": "CHANGELOG.md"}}}
-        with patch.dict(os.environ, {"BEFORE_SHA": "before", "AFTER_SHA": "after", "EXECUTION_MODE": "production"}), patch(
+        with patch.dict(os.environ, {"BEFORE_SHA": "before", "AFTER_SHA": "after",
+                                  "EXECUTION_MODE": "production", "GITHUB_EVENT_NAME": "schedule"}), patch(
             "builtins.open", return_value=io.StringIO(json.dumps(config))
         ), patch.object(notify, "changed", return_value=False), patch.object(notify, "request") as api:
             notify.main()
