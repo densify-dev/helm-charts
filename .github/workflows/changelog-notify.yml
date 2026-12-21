@@ -10,18 +10,23 @@ on:
       before:
         description: 'Compare from this commit for dry runs/tests (production uses the checkpoint)'
         default: 'HEAD~1'
-      dry_run:
-        description: 'Only print what would be sent (no emails)'
-        type: boolean
-        default: true
-      test_mode:
-        description: 'Send to the SUBSCRIBERS_TEST secret instead of real subscribers'
-        type: boolean
-        default: true
+      execution_mode:
+        description: 'Choose test, dry-run preview, or explicit production delivery'
+        type: choice
+        options:
+          - test
+          - dry-run
+          - production
+        default: test
+      recovery_campaign_id:
+        description: 'Production recovery: existing Single Send UUID to inspect and resume'
+        type: string
+        required: false
   pull_request:
     paths:
       - '.github/scripts/**'
       - '.github/changelog-notify.json'
+      - '.github/workflows/changelog-notify.yml'
 
 permissions:
   contents: read
@@ -50,10 +55,11 @@ jobs:
 
   notify:
     needs: tests
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v6.0.2
         with:
@@ -71,19 +77,28 @@ jobs:
         id: range
         env:
           MANUAL_BEFORE: ${{ inputs.before }}
-          MANUAL_PRODUCTION: ${{ github.event_name == 'workflow_dispatch' && !inputs.dry_run && !inputs.test_mode }}
+          EXECUTION_MODE: ${{ github.event_name == 'schedule' && 'production' || inputs.execution_mode }}
+          MANUAL_PRODUCTION: ${{ github.event_name == 'workflow_dispatch' && inputs.execution_mode == 'production' }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          case "$EXECUTION_MODE" in
+            production|test|dry-run) ;;
+            *) echo "Invalid execution mode: $EXECUTION_MODE" >&2; exit 1 ;;
+          esac
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$EXECUTION_MODE" != "production" ]; then
+            echo "Scheduled runs must use production mode." >&2
+            exit 1
+          fi
           before=""
           checkpoint_ref=refs/changelog-notify/last-successful
           auth_header=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)
-          if [ "$MANUAL_PRODUCTION" = "true" ] && [ "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]; then
+          if [ "$EXECUTION_MODE" = "production" ] && [ "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]; then
             echo "Manual production runs must target the default branch." >&2
             exit 1
           fi
-          if [ "$MANUAL_PRODUCTION" = "true" ] || [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+          if [ "$EXECUTION_MODE" = "production" ]; then
             # Continue from the last successful production delivery. The
             # time-based fallback is only used to initialize the checkpoint.
             remote_checkpoint=$(git -c "http.extraheader=AUTHORIZATION: basic $auth_header" \
@@ -102,7 +117,7 @@ jobs:
           if [ -z "$before" ]; then
             before=4b825dc642cb6eb9a060e54bf8d69288fbee4904
           fi
-          if [ "${MANUAL_PRODUCTION:-false}" = "true" ] || [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+          if [ "$EXECUTION_MODE" = "production" ]; then
             # The empty tree is a valid first-run baseline, but it is not a
             # commit and therefore cannot be checked with merge-base.
             if [ "$before" != "4b825dc642cb6eb9a060e54bf8d69288fbee4904" ] && \
@@ -125,21 +140,26 @@ jobs:
           git -c "http.extraheader=AUTHORIZATION: basic $auth_header" push --dry-run --force \
             origin "$GITHUB_SHA:refs/changelog-notify/last-successful"
 
-      - name: Send changelog emails
+      - name: Send changelog emails (${{ github.event_name == 'schedule' && 'production' || inputs.execution_mode }})
         if: steps.range.outputs.skip != 'true'
         env:
-          SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
-          SUBSCRIBERS_KUBEX_AUTOMATION_STACK: ${{ secrets.SUBSCRIBERS_KUBEX_AUTOMATION_STACK }}
-          SUBSCRIBERS_TEST: ${{ secrets.SUBSCRIBERS_TEST }}
+          SENDGRID_MARKETING_API_KEY: ${{ secrets.SENDGRID_MARKETING_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SENDGRID_LIST_ID: ${{ vars.SENDGRID_LIST_ID }}
+          SENDGRID_TEST_LIST_ID: ${{ vars.SENDGRID_TEST_LIST_ID }}
+          SENDGRID_UNSUBSCRIBE_GROUP_ID: ${{ vars.SENDGRID_UNSUBSCRIBE_GROUP_ID }}
+          SENDGRID_TEST_UNSUBSCRIBE_GROUP_ID: ${{ vars.SENDGRID_TEST_UNSUBSCRIBE_GROUP_ID }}
+          SENDGRID_SENDER_ID: ${{ vars.SENDGRID_SENDER_ID }}
+          EXECUTION_MODE: ${{ github.event_name == 'schedule' && 'production' || inputs.execution_mode }}
+          MANUAL_PRODUCTION: ${{ github.event_name == 'workflow_dispatch' && inputs.execution_mode == 'production' }}
+          RECOVERY_CAMPAIGN_ID: ${{ inputs.recovery_campaign_id }}
           BEFORE_SHA: ${{ steps.range.outputs.before }}
           AFTER_SHA: ${{ github.sha }}
-          DRY_RUN: ${{ inputs.dry_run }}
-          TEST_MODE: ${{ inputs.test_mode }}
           PREVIEW_DIR: email-previews
         run: python3 .github/scripts/notify_changelog.py
 
       - name: Upload HTML email preview
-        if: ${{ always() && inputs.dry_run && steps.range.outputs.skip != 'true' }}
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.execution_mode == 'dry-run' && steps.range.outputs.skip != 'true' }}
         uses: actions/upload-artifact@v6
         with:
           name: changelog-email-preview-${{ github.run_id }}

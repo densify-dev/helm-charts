@@ -6,6 +6,7 @@ import json
 import os
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
 from unittest.mock import patch
 
@@ -15,8 +16,365 @@ SPEC = importlib.util.spec_from_file_location("notify_changelog", MODULE_PATH)
 notify = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(notify)
 
+CONFIG_VALUES = {
+    "SENDGRID_MARKETING_API_KEY": "key",
+    "SENDGRID_LIST_ID": "f2fe66a1-43f3-4e3a-87b1-c6a600d805f0",
+    "SENDGRID_TEST_LIST_ID": "27c21bbf-a12c-440b-b8bf-c526975328ca",
+    "SENDGRID_UNSUBSCRIBE_GROUP_ID": "123",
+    "SENDGRID_TEST_UNSUBSCRIBE_GROUP_ID": "124",
+    "SENDGRID_SENDER_ID": "456",
+}
+
 
 class NotifyChangelogTests(unittest.TestCase):
+    def test_delivery_configuration_and_test_list(self):
+        with patch.dict(os.environ, CONFIG_VALUES):
+            self.assertEqual(notify.validate_delivery_config("production")[1:3],
+                             (CONFIG_VALUES["SENDGRID_LIST_ID"], 123))
+            self.assertEqual(notify.validate_delivery_config("test")[1:3],
+                             (CONFIG_VALUES["SENDGRID_TEST_LIST_ID"], 124))
+            self.assertEqual(notify.validate_delivery_config("dry-run")[1:3],
+                             (CONFIG_VALUES["SENDGRID_LIST_ID"], 123))
+        for key, invalid in (("SENDGRID_MARKETING_API_KEY", ""), ("SENDGRID_LIST_ID", "invalid"),
+                             ("SENDGRID_TEST_LIST_ID", ""), ("SENDGRID_UNSUBSCRIBE_GROUP_ID", "0"),
+                             ("SENDGRID_TEST_UNSUBSCRIBE_GROUP_ID", "abc"), ("SENDGRID_SENDER_ID", "abc")):
+            with patch.dict(os.environ, {**CONFIG_VALUES, key: invalid}):
+                with self.assertRaises(ValueError):
+                    notify.validate_delivery_config("production")
+
+    def test_legacy_api_key_is_never_a_fallback(self):
+        with patch.dict(os.environ, {**CONFIG_VALUES, "SENDGRID_MARKETING_API_KEY": "",
+                                  "SENDGRID_API_KEY": "legacy-key"}):
+            with self.assertRaisesRegex(ValueError, "SENDGRID_MARKETING_API_KEY"):
+                notify.validate_delivery_config("production")
+
+    def test_identical_environment_ids_are_rejected(self):
+        for changes in ({"SENDGRID_TEST_LIST_ID": CONFIG_VALUES["SENDGRID_LIST_ID"]},
+                        {"SENDGRID_TEST_UNSUBSCRIBE_GROUP_ID": CONFIG_VALUES["SENDGRID_UNSUBSCRIBE_GROUP_ID"]}):
+            with patch.dict(os.environ, {**CONFIG_VALUES, **changes}):
+                with self.assertRaisesRegex(ValueError, "must differ"):
+                    notify.validate_delivery_config("test")
+
+    def test_invalid_mode_or_unintended_event_cannot_send(self):
+        for env in ({"EXECUTION_MODE": "unknown"},
+                    {"EXECUTION_MODE": "production", "GITHUB_EVENT_NAME": "pull_request"},
+                    {"EXECUTION_MODE": "test", "GITHUB_EVENT_NAME": "schedule"},
+                    {"EXECUTION_MODE": "production", "GITHUB_EVENT_NAME": "workflow_dispatch",
+                     "MANUAL_PRODUCTION": "false"}):
+            with patch.dict(os.environ, env, clear=True):
+                with self.assertRaises(ValueError):
+                    notify.execution_mode()
+
+    def test_campaign_name_is_stable_for_production_and_unique_for_test(self):
+        with patch.object(notify, "git", return_value="2026-12-21\n"), patch.dict(
+            os.environ, {"GITHUB_RUN_ID": "100", "GITHUB_RUN_ATTEMPT": "1"}
+        ):
+            production = notify.campaign_name("chart", "before", "after", "production")
+            self.assertEqual(production, notify.campaign_name("chart", "before", "after", "production"))
+            test_first = notify.campaign_name("chart", "before", "after", "test")
+            self.assertTrue(test_first.startswith("[TEST] "))
+            self.assertLessEqual(len(notify.campaign_name("x" * 100, "before", "after", "test")), 100)
+            with patch.dict(os.environ, {"GITHUB_RUN_ATTEMPT": "2"}):
+                self.assertNotEqual(test_first, notify.campaign_name("chart", "before", "after", "test"))
+
+    def test_main_targets_correct_environment_without_touching_checkpoint(self):
+        config = {"charts": {"chart": {"changelog": "CHANGELOG.md"}}}
+        for mode, expected_list, expected_group in (
+            ("production", CONFIG_VALUES["SENDGRID_LIST_ID"], 123),
+            ("test", CONFIG_VALUES["SENDGRID_TEST_LIST_ID"], 124),
+        ):
+            with self.subTest(mode=mode), patch.dict(os.environ, {
+                **CONFIG_VALUES, "EXECUTION_MODE": mode, "GITHUB_EVENT_NAME": "workflow_dispatch",
+                "MANUAL_PRODUCTION": "true" if mode == "production" else "false",
+                "BEFORE_SHA": "before", "AFTER_SHA": "after", "GITHUB_RUN_ID": "100",
+            }), patch("builtins.open", return_value=io.StringIO(json.dumps(config))), patch.object(
+                notify, "git", return_value="2026-12-21\n"
+            ), patch.object(notify, "changed", return_value=True), patch.object(
+                notify, "added_lines", return_value="## [1.0.0]\n- Change"
+            ), patch.object(notify, "combined_changelog_text", return_value="## [1.0.0]\n- Change"), patch.object(
+                notify, "validate_sendgrid_resources"
+            ), patch.object(
+                notify, "deliver_campaign", return_value="scheduled"
+            ) as deliver:
+                notify.main()
+                payload = deliver.call_args.args[1]
+                self.assertEqual(payload["send_to"]["list_ids"], [expected_list])
+                self.assertEqual(payload["email_config"]["suppression_group_id"], expected_group)
+                self.assertEqual(payload["email_config"]["sender_id"], 456)
+                self.assertEqual(payload["email_config"]["subject"].startswith("[TEST] "), mode == "test")
+                self.assertEqual(payload["name"].startswith("[TEST] "), mode == "test")
+
+    def test_campaign_payload_targets_list_and_group(self):
+        payload = notify.campaign_payload("name", "subject", "<p>html</p>", "plain", "list", 123, 456)
+        self.assertEqual(payload["send_to"], {"list_ids": ["list"]})
+        self.assertEqual(payload["email_config"]["suppression_group_id"], 123)
+        self.assertEqual(payload["email_config"]["sender_id"], 456)
+        self.assertEqual(payload["email_config"]["plain_content"], "plain")
+        self.assertFalse(payload["email_config"]["generate_plain_content"])
+
+    def test_sendgrid_resource_metadata_prevents_cross_environment_targeting(self):
+        list_id = CONFIG_VALUES["SENDGRID_TEST_LIST_ID"]
+        sender = {"id": 456, "verified": True,
+                  "from": {"email": "releases@example.com", "name": "Kubex"},
+                  "reply_to": {"email": "team@example.com"}, "address": "123 Test Street",
+                  "city": "Example", "zip": "A1A 1A1", "country": "Canada"}
+        responses = [{"id": list_id, "name": "Kubex Release Updates - Test"},
+                     {"id": 124, "name": "Kubex Release Updates - Test"}, sender]
+        with patch.object(notify, "request", side_effect=responses) as api:
+            notify.validate_sendgrid_resources("key", "test", list_id, 124, 456)
+            self.assertEqual(api.call_count, 3)
+            self.assertNotIn("contact_sample", api.call_args_list[0].args[2])
+        responses[0] = {"id": list_id, "name": "Kubex Weekly Release Updates"}
+        with patch.object(notify, "request", side_effect=responses):
+            with self.assertRaisesRegex(ValueError, "contact list"):
+                notify.validate_sendgrid_resources("key", "test", list_id, 124, 456)
+        responses[0] = {"id": list_id, "name": "Kubex Release Updates - Test"}
+        responses[1] = {"id": 124, "name": "Kubex Weekly Release Updates"}
+        with patch.object(notify, "request", side_effect=responses):
+            with self.assertRaisesRegex(ValueError, "unsubscribe group"):
+                notify.validate_sendgrid_resources("key", "test", list_id, 124, 456)
+        responses[1] = {"id": 124, "name": "Kubex Release Updates - Test"}
+        responses[2] = {**sender, "verified": False}
+        with patch.object(notify, "request", side_effect=responses):
+            with self.assertRaisesRegex(ValueError, "unverified"):
+                notify.validate_sendgrid_resources("key", "test", list_id, 124, 456)
+
+    def test_create_and_schedule_campaign(self):
+        payload = notify.campaign_payload("name", "subject", "html", "plain", "list", 123, 456)
+        with patch.object(notify, "find_campaign", return_value=None), patch.object(
+            notify, "request", side_effect=[{"id": "campaign-id", "status": "draft"}, {"status": "scheduled"}]
+        ) as api:
+            self.assertEqual(notify.deliver_campaign("key", payload), "scheduled")
+            self.assertEqual(api.call_args_list[0].args[1:3], ("POST", notify.SINGLE_SEND_URL))
+            self.assertEqual(api.call_args_list[1].args[1], "PUT")
+            self.assertEqual(api.call_args_list[1].args[3], {"send_at": "now"})
+
+    def test_rerun_skips_scheduled_and_resumes_draft(self):
+        payload = notify.campaign_payload("name", "subject", "html", "plain", "list", 123, 456)
+        existing = {"id": "campaign-id"}
+        detail = {**payload, "id": "campaign-id", "status": "scheduled"}
+        with patch.object(notify, "find_campaign", return_value=existing), patch.object(
+            notify, "request", return_value=detail
+        ) as api:
+            self.assertEqual(notify.deliver_campaign("key", payload), "scheduled")
+            self.assertEqual(api.call_count, 1)
+        detail["status"] = "draft"
+        with patch.object(notify, "find_campaign", return_value=existing), patch.object(
+            notify, "request", side_effect=[detail, {"status": "scheduled"}]
+        ) as api:
+            notify.deliver_campaign("key", payload)
+            self.assertEqual(api.call_args_list[1].args[1], "PUT")
+
+    def test_recovery_rejects_all_contacts_target(self):
+        payload = notify.campaign_payload("name", "subject", "html", "plain", "list", 123, 456)
+        detail = {**payload, "id": "campaign-id", "status": "draft",
+                  "send_to": {"list_ids": ["list"], "all": True}}
+        with patch.object(notify, "find_campaign", return_value={"id": "campaign-id"}), patch.object(
+            notify, "request", return_value=detail
+        ) as api:
+            with self.assertRaisesRegex(ValueError, "differs from the prepared payload"):
+                notify.deliver_campaign("key", payload)
+            self.assertEqual(api.call_count, 1)
+
+    def test_ambiguous_search_response_fails_closed(self):
+        with patch.object(notify, "request", return_value={}):
+            with self.assertRaisesRegex(ValueError, "ambiguous response"):
+                notify.find_campaign("key", "name")
+
+    def test_prior_production_attempt_blocks_new_creation(self):
+        run = {"id": 99, "event": "schedule", "head_sha": "a" * 40}
+        jobs = {"total_count": 1, "jobs": [{"steps": [
+            {"name": "Send changelog emails (production)", "started_at": "2026-12-21T09:00:00Z",
+             "conclusion": "failure"}]}]}
+        with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo", "GITHUB_RUN_ID": "100",
+                                  "GITHUB_RUN_ATTEMPT": "1"}), patch.object(
+            notify, "github_get", side_effect=[{"workflow_runs": [run]}, jobs]
+        ), patch.object(notify, "is_ancestor", return_value=True):
+            with self.assertRaisesRegex(ValueError, "Earlier production workflow run 99"):
+                notify.assert_no_prior_production_attempt("b" * 40, "c" * 40)
+
+    def test_production_rerun_without_visible_campaign_fails_closed(self):
+        payload = notify.campaign_payload("name", "subject", "html", "plain", "list", 123, 456)
+        with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo", "GITHUB_RUN_ID": "100",
+                                  "GITHUB_RUN_ATTEMPT": "2", "GITHUB_EVENT_NAME": "schedule"}), patch.object(
+            notify, "find_campaign", return_value=None
+        ), patch.object(notify, "request") as api:
+            with self.assertRaisesRegex(ValueError, "Production rerun"):
+                notify.deliver_campaign("key", payload, "production", "before", "after")
+            api.assert_not_called()
+
+    def test_recovery_id_reuses_verified_draft(self):
+        campaign_id = "27c21bbf-a12c-440b-b8bf-c526975328ca"
+        payload = notify.campaign_payload("name", "subject", "html", "plain", "list", 123, 456)
+        detail = {**payload, "id": campaign_id, "status": "draft"}
+        with patch.dict(os.environ, {"RECOVERY_CAMPAIGN_ID": campaign_id}), patch.object(
+            notify, "find_campaign", return_value=None
+        ), patch.object(notify, "request", side_effect=[detail, detail, {"status": "scheduled"}]) as api:
+            notify.deliver_campaign("key", payload, "production", "before", "after")
+            self.assertEqual(api.call_args_list[0].args[1], "GET")
+            self.assertEqual(api.call_args_list[1].args[1], "GET")
+            self.assertEqual(api.call_args_list[2].args[1], "PUT")
+
+    def test_prior_attempt_cannot_create_new_draft_with_override(self):
+        payload = notify.campaign_payload("name", "subject", "html", "plain", "list", 123, 456)
+        with patch.dict(os.environ, {"GITHUB_EVENT_NAME": "workflow_dispatch",
+                                  "PRODUCTION_RECOVERY_APPROVED": "true"}), patch.object(
+            notify, "find_campaign", return_value=None
+        ), patch.object(notify, "assert_no_prior_production_attempt", side_effect=ValueError("prior attempt")), patch.object(
+            notify, "request"
+        ) as api:
+            with self.assertRaisesRegex(ValueError, "prior attempt"):
+                notify.deliver_campaign("key", payload, "production", "before", "after")
+            api.assert_not_called()
+
+    def test_ambiguous_create_or_schedule_never_retries_mutation(self):
+        payload = notify.campaign_payload("name", "subject", "html", "plain", "list", 123, 456)
+        with patch.object(notify, "find_campaign", return_value=None), patch.object(
+            notify, "request", side_effect=notify.SendGridError("create", 429)
+        ) as api:
+            with self.assertRaisesRegex(ValueError, "Search for name"):
+                notify.deliver_campaign("key", payload)
+            self.assertEqual(api.call_count, 1)
+        with patch.object(notify, "find_campaign", return_value=None), patch.object(
+            notify, "request", side_effect=[{"id": "campaign-id", "status": "draft"},
+                                           notify.SendGridError("schedule", 503),
+                                           {"id": "campaign-id", "status": "draft"}]
+        ) as api:
+            with self.assertRaisesRegex(ValueError, "status is draft"):
+                notify.deliver_campaign("key", payload)
+            self.assertEqual(api.call_count, 3)
+
+    def test_ambiguous_schedule_reconciles_scheduled_status(self):
+        payload = notify.campaign_payload("name", "subject", "html", "plain", "list", 123, 456)
+        with patch.object(notify, "find_campaign", return_value=None), patch.object(
+            notify, "request", side_effect=[{"id": "campaign-id", "status": "draft"},
+                                           notify.SendGridError("schedule"),
+                                           {"id": "campaign-id", "status": "scheduled"}]
+        ) as api:
+            self.assertEqual(notify.deliver_campaign("key", payload), "scheduled")
+            self.assertEqual([call.args[1] for call in api.call_args_list], ["POST", "PUT", "GET"])
+
+    def test_production_draft_requires_explicit_recovery_id(self):
+        payload = notify.campaign_payload("name", "subject", "html", "plain", "list", 123, 456)
+        detail = {**payload, "id": "campaign-id", "status": "draft"}
+        with patch.dict(os.environ, {"RECOVERY_CAMPAIGN_ID": ""}), patch.object(
+            notify, "find_campaign", return_value={"id": "campaign-id"}
+        ), patch.object(notify, "request", return_value=detail) as api:
+            with self.assertRaisesRegex(ValueError, "recovery_campaign_id"):
+                notify.deliver_campaign("key", payload, "production", "before", "after")
+            self.assertEqual(api.call_count, 1)
+
+    def test_recovery_id_does_not_override_another_chart(self):
+        payload = notify.campaign_payload("first", "subject", "html", "plain", "list", 123, 456)
+        other_id = "27c21bbf-a12c-440b-b8bf-c526975328ca"
+        detail = {**payload, "id": "first-id", "status": "scheduled"}
+        with patch.dict(os.environ, {"RECOVERY_CAMPAIGN_ID": other_id}), patch.object(
+            notify, "find_campaign", return_value={"id": "first-id"}
+        ), patch.object(notify, "request", side_effect=[{"id": other_id, "name": "second"}, detail]) as api:
+            self.assertEqual(notify.deliver_campaign("key", payload, "production", "before", "after"), "scheduled")
+            self.assertEqual([call.args[1] for call in api.call_args_list], ["GET", "GET"])
+
+    def test_unrelated_recovery_id_cannot_create_campaign(self):
+        recovery_id = "27c21bbf-a12c-440b-b8bf-c526975328ca"
+        payload = notify.campaign_payload("missing", "subject", "html", "plain", "list", 123, 456)
+        with patch.dict(os.environ, {"RECOVERY_CAMPAIGN_ID": recovery_id}), patch.object(
+            notify, "find_campaign", return_value=None
+        ), patch.object(notify, "request", return_value={"id": recovery_id, "name": "another-chart"}) as api:
+            with self.assertRaisesRegex(ValueError, "does not match campaign"):
+                notify.deliver_campaign("key", payload, "production", "before", "after")
+            self.assertEqual([call.args[1] for call in api.call_args_list], ["GET"])
+
+    def test_partial_multi_chart_failure_blocks_new_campaign_on_rerun(self):
+        first = notify.campaign_payload("first", "subject", "html", "plain", "list", 123, 456)
+        second = notify.campaign_payload("second", "subject", "html", "plain", "list", 123, 456)
+        with patch.dict(os.environ, {"RECOVERY_CAMPAIGN_ID": ""}), patch.object(
+            notify, "find_campaign", return_value=None
+        ), patch.object(notify, "assert_no_prior_production_attempt"), patch.object(
+            notify, "request", side_effect=[{"id": "first-id", "status": "draft"},
+                                           {"status": "scheduled"},
+                                           notify.SendGridError("create", 503)]
+        ) as api:
+            self.assertEqual(notify.deliver_campaign("key", first, "production", "before", "after"), "scheduled")
+            with self.assertRaisesRegex(ValueError, "creation may have succeeded"):
+                notify.deliver_campaign("key", second, "production", "before", "after")
+            self.assertEqual([call.args[1] for call in api.call_args_list], ["POST", "PUT", "POST"])
+        scheduled_first = {**first, "id": "first-id", "status": "triggered"}
+        with patch.object(notify, "find_campaign", side_effect=[{"id": "first-id"}, None]), patch.object(
+            notify, "request", return_value=scheduled_first
+        ) as api, patch.object(notify, "assert_no_prior_production_attempt", side_effect=ValueError("prior run")):
+            self.assertEqual(notify.deliver_campaign("key", first, "production", "before", "after"), "triggered")
+            with self.assertRaisesRegex(ValueError, "prior run"):
+                notify.deliver_campaign("key", second, "production", "before", "after")
+            self.assertEqual([call.args[1] for call in api.call_args_list], ["GET"])
+
+    def test_checkpoint_failure_rerun_reuses_scheduled_campaign(self):
+        payload = notify.campaign_payload("name", "subject", "html", "plain", "list", 123, 456)
+        detail = {**payload, "id": "campaign-id", "status": "scheduled"}
+        with patch.dict(os.environ, {"RECOVERY_CAMPAIGN_ID": ""}), patch.object(
+            notify, "find_campaign", return_value={"id": "campaign-id"}
+        ), patch.object(notify, "request", return_value=detail) as api:
+            self.assertEqual(notify.deliver_campaign("key", payload, "production", "before", "after"), "scheduled")
+            self.assertEqual([call.args[1] for call in api.call_args_list], ["GET"])
+
+    def test_http_contract_search_create_and_schedule(self):
+        campaign_id = "f27d010c-b458-455d-a2dc-a2e026def5ba"
+        payload = notify.campaign_payload("Kubex Weekly Release Updates - 2026-12-21", "subject",
+                                          "<p>html</p>", "plain", CONFIG_VALUES["SENDGRID_TEST_LIST_ID"], 124, 456)
+        class Response:
+            def __init__(self, data):
+                self.data = json.dumps(data).encode()
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                pass
+            def read(self):
+                return self.data
+        replies = [Response({"result": [], "_metadata": {}}),
+                   Response({"id": campaign_id, "status": "draft"}),
+                   Response({"status": "scheduled"})]
+        with patch.object(notify.urllib.request, "urlopen", side_effect=replies) as send:
+            self.assertEqual(notify.deliver_campaign("test-key", payload), "scheduled")
+            requests = [call.args[0] for call in send.call_args_list]
+            self.assertEqual([req.get_method() for req in requests], ["POST", "POST", "PUT"])
+            self.assertEqual([req.full_url for req in requests], [
+                notify.SINGLE_SEND_URL + "/search", notify.SINGLE_SEND_URL,
+                notify.SINGLE_SEND_URL + "/" + campaign_id + "/schedule"])
+            self.assertEqual(json.loads(requests[1].data), payload)
+            self.assertEqual(json.loads(requests[2].data), {"send_at": "now"})
+            self.assertEqual(requests[1].get_header("Authorization"), "Bearer test-key")
+            self.assertEqual(payload["send_to"], {"list_ids": [CONFIG_VALUES["SENDGRID_TEST_LIST_ID"]]})
+            self.assertNotIn("all", payload["send_to"])
+
+    def test_http_rate_limit_retries_reads_only(self):
+        error = urllib.error.HTTPError("https://api.sendgrid.com", 429, "rate limit", {}, io.BytesIO(b"{}"))
+        class Response:
+            status = 200
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                pass
+            def read(self):
+                return b'{"result": []}'
+        with patch.object(notify.urllib.request, "urlopen", side_effect=[error, Response()]) as urlopen, patch.object(
+            notify.time, "sleep"
+        ):
+            self.assertEqual(notify.request("key", "POST", notify.SINGLE_SEND_URL + "/search",
+                                            {"name": "name"}, read_only=True), {"result": []})
+            self.assertEqual(urlopen.call_count, 2)
+        error = urllib.error.HTTPError("https://api.sendgrid.com", 429, "rate limit", {}, io.BytesIO(b"{}"))
+        with patch.object(notify.urllib.request, "urlopen", side_effect=error) as urlopen:
+            with self.assertRaises(notify.SendGridError):
+                notify.request("key", "POST", notify.SINGLE_SEND_URL, {"name": "name"})
+            self.assertEqual(urlopen.call_count, 1)
+
+    def test_no_changed_chart_does_not_call_sendgrid(self):
+        config = {"charts": {"chart": {"changelog": "CHANGELOG.md"}}}
+        with patch.dict(os.environ, {"BEFORE_SHA": "before", "AFTER_SHA": "after", "EXECUTION_MODE": "production"}), patch(
+            "builtins.open", return_value=io.StringIO(json.dumps(config))
+        ), patch.object(notify, "changed", return_value=False), patch.object(notify, "request") as api:
+            notify.main()
+            api.assert_not_called()
+
     def test_dependency_metadata_is_read_from_yaml(self):
         chart = """
 dependencies:
@@ -86,18 +444,26 @@ dependencies:
         self.assertNotIn("javascript:", result)
         self.assertIn('<a rel="noopener noreferrer">unsafe</a>', result)
 
-    def test_email_bodies_include_postal_address(self):
-        address = "200 – 120 East Beaver Creek Rd Richmond Hill, ON L4B 4V1 Canada."
+    def test_email_bodies_use_verified_sender_address_tags(self):
         text = notify.build_text("chart", "Notes", "https://example.com")
         html = notify.build_html("chart", "Notes", "https://example.com")
-        self.assertIn(address, text)
-        self.assertIn(address, html)
+        for tag in ("{{Sender_Name}}", "{{Sender_Address}}", "{{Sender_City}}", "{{Sender_Country}}"):
+            self.assertIn(tag, text)
+            self.assertIn(tag, html)
 
     def test_html_email_starts_with_kubex_logo(self):
         result = notify.build_html("chart", "Notes", "https://example.com")
-        logo = '<img src="https://kubex.ai/wp-content/uploads/kubex-logo-1.png"'
+        logo = '<img src="https://kubex.ai/wp-content/uploads/kubex-logo.png"'
         self.assertLess(result.index(logo), result.index("<h2"))
-        self.assertIn('width="240"', result)
+        self.assertIn('width="144"', result)
+
+    def test_marketing_footer_uses_supported_tags_and_privacy_link(self):
+        result = notify.build_html("chart", "Notes", "https://example.com")
+        self.assertIn('<a href="{{{unsubscribe}}}">', result)
+        self.assertIn('{{{unsubscribe_preferences}}}', result)
+        self.assertIn('https://kubex.ai/legal/privacy/', result)
+        self.assertNotIn('<%asm_', result)
+        self.assertIn('{{{unsubscribe}}}', notify.build_text("chart", "Notes", "https://example.com"))
 
     def test_markdown_is_rendered_before_sanitizing(self):
         result = notify.build_html(
@@ -168,37 +534,42 @@ dependencies:
 
     def test_dry_run_previews_do_not_require_recipients(self):
         config = {
-            "from": {"email": "releases@example.com"},
             "charts": {
                 "chart": {
                     "changelog": "CHANGELOG.md",
-                    "subscribers_secret": "SUBSCRIBERS_CHART",
-                    "unsubscribe_group_id": 123,
                 },
             },
         }
         with tempfile.TemporaryDirectory() as directory, patch.dict(
             os.environ,
             {
-                "DRY_RUN": "true",
+                **CONFIG_VALUES,
+                "EXECUTION_MODE": "dry-run",
                 "PREVIEW_DIR": directory,
-                "SUBSCRIBERS_CHART": "not-an-email",
                 "BEFORE_SHA": "before",
                 "AFTER_SHA": "after",
                 "GITHUB_REPOSITORY": "owner/repo",
             },
             clear=False,
-        ), patch.object(notify, "CONFIG_PATH", "config.json"), patch(
+        ), patch.object(notify, "CONFIG_PATH", "config.json"), patch.object(
+            notify, "git", return_value="2026-12-21\n"
+        ), patch(
             "builtins.open", return_value=io.StringIO(json.dumps(config))
-        ), patch.object(notify, "configured_postal_address", return_value=""), patch.object(
+        ), patch.object(
             notify, "changed", return_value=True
         ), patch.object(
             notify, "added_lines", return_value="## [1.0.0]\n\n- Change"
         ), patch.object(notify, "combined_changelog_text", return_value="- Change"), patch.object(
             notify, "release_version", return_value="1.0.0"
-        ):
+        ), patch.object(notify, "request") as api, patch.object(notify, "deliver_campaign") as deliver:
             notify.main()
+            api.assert_not_called()
+            deliver.assert_not_called()
             self.assertTrue((Path(directory) / "chart.html").exists())
+            payload = json.loads((Path(directory) / "chart-payload.json").read_text())
+            self.assertIn("send_to", payload)
+            self.assertNotIn("personalizations", payload)
+            self.assertEqual(payload["send_to"]["list_ids"], ["<production contact list>"])
 
     def test_prerelease_and_build_metadata_are_matched(self):
         changelog = "## [1.2.0-rc.1+build.7]\n- Candidate\n"

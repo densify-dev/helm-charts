@@ -8,10 +8,8 @@ are automatically added for subcharts declared in Chart.yaml whenever their
 CHANGELOG.md exists and the stack adopted a newer dependency version. Explicit
 includes remain available for non-standard changelog paths.
 
-Subscriber addresses come from GitHub secrets (one per chart) and are never
-printed, because Actions logs on a public repo are public. Delivery uses one
-SendGrid request per chart; an ambiguous network failure stops the workflow so
-the operator can inspect SendGrid before deciding whether to retry.
+SendGrid Marketing Campaigns owns list membership and suppression. Each release
+is a Single Send addressed to a contact list, never to individual addresses.
 """
 import html
 import hashlib
@@ -25,15 +23,16 @@ from functools import total_ordering
 import urllib.error
 import urllib.request
 from urllib.parse import urljoin
+import time
+import uuid
 
 import markdown
 import nh3
 import yaml
 
-MAIL_SEND_URL = "https://api.sendgrid.com/v3/mail/send"
+SINGLE_SEND_URL = "https://api.sendgrid.com/v3/marketing/singlesends"
 CONFIG_PATH = ".github/changelog-notify.json"
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"  # git's empty tree
-MAX_RECIPIENTS = 1000  # SendGrid's limit on personalizations per request
 COMPONENT_HEADING_COLORS = (
     "#1d4ed8",  # blue
     "#047857",  # green
@@ -278,26 +277,277 @@ def combined_changelog_text(before, after, primary_path, text, config,
     return "\n\n".join(sections)
 
 
-def parse_emails(raw):
-    """Secret value: addresses separated by commas, spaces or new lines."""
-    candidates = (e.strip().lower() for e in re.split(r"[,\s;]+", raw or ""))
-    return sorted({e for e in candidates
-                   if re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", e)})
+class SendGridError(Exception):
+    def __init__(self, operation, status=None):
+        self.status = status
+        super().__init__(f"SendGrid {operation} failed: HTTP {status}" if status else
+                         f"SendGrid {operation} outcome is unknown (network error/timeout)")
 
 
-def send(api_key, payload):
-    req = urllib.request.Request(
-        MAIL_SEND_URL, data=json.dumps(payload).encode(), method="POST",
-        headers={"Authorization": f"Bearer {api_key}",
-                 "Content-Type": "application/json"})
+def request(api_key, method, url, payload=None, read_only=False):
+    """Retry reads only. Creating or scheduling can have ambiguous outcomes."""
+    data = json.dumps(payload).encode() if payload is not None else None
+    for attempt in range(3 if read_only else 1):
+        req = urllib.request.Request(
+            url, data=data, method=method,
+            headers={"Authorization": f"Bearer {api_key}",
+                     "Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                body = resp.read()
+                return json.loads(body) if body else {}
+        except urllib.error.HTTPError as err:
+            err.read()  # Never log response bodies: they may contain account data.
+            if read_only and err.code in (429, 500, 502, 503, 504) and attempt < 2:
+                time.sleep(2 ** attempt)
+                continue
+            raise SendGridError(method + " " + url.split("/v3/")[-1], err.code) from err
+        except (urllib.error.URLError, TimeoutError, OSError) as err:
+            if read_only and attempt < 2:
+                time.sleep(2 ** attempt)
+                continue
+            raise SendGridError(method + " " + url.split("/v3/")[-1]) from err
+
+
+def execution_mode():
+    mode = os.environ.get("EXECUTION_MODE", "").strip()
+    event = os.environ.get("GITHUB_EVENT_NAME", "")
+    if mode not in ("production", "test", "dry-run"):
+        raise ValueError(f"Invalid execution mode: {mode!r}")
+    if event and event not in ("schedule", "workflow_dispatch"):
+        raise ValueError(f"Notification delivery is not allowed for {event}")
+    if event == "schedule" and mode != "production":
+        raise ValueError("Scheduled runs must use production mode")
+    if event == "workflow_dispatch" and mode == "production" and os.environ.get("MANUAL_PRODUCTION", "") != "true":
+        raise ValueError("Manual production requires explicit production selection")
+    return mode
+
+
+def validate_delivery_config(mode):
+    """Check both environments so a misrouted campaign fails before creation."""
+    values = {}
+    for label in ("SENDGRID_LIST_ID", "SENDGRID_TEST_LIST_ID"):
+        raw = os.environ.get(label, "").strip()
+        try:
+            values[label] = str(uuid.UUID(raw))
+        except (ValueError, AttributeError):
+            raise ValueError(f"{label} must be a UUID") from None
+    for label in ("SENDGRID_UNSUBSCRIBE_GROUP_ID", "SENDGRID_TEST_UNSUBSCRIBE_GROUP_ID",
+                  "SENDGRID_SENDER_ID"):
+        raw = os.environ.get(label, "").strip()
+        if not re.fullmatch(r"[1-9][0-9]*", raw):
+            raise ValueError(f"{label} must be a positive integer")
+        values[label] = int(raw)
+    if values["SENDGRID_LIST_ID"] == values["SENDGRID_TEST_LIST_ID"]:
+        raise ValueError("Production and test contact list IDs must differ")
+    if values["SENDGRID_UNSUBSCRIBE_GROUP_ID"] == values["SENDGRID_TEST_UNSUBSCRIBE_GROUP_ID"]:
+        raise ValueError("Production and test unsubscribe group IDs must differ")
+    api_key = os.environ.get("SENDGRID_MARKETING_API_KEY", "").strip()
+    if mode != "dry-run" and not api_key:
+        raise ValueError("SENDGRID_MARKETING_API_KEY secret is missing")
+    if mode == "test":
+        return api_key, values["SENDGRID_TEST_LIST_ID"], values["SENDGRID_TEST_UNSUBSCRIBE_GROUP_ID"], values["SENDGRID_SENDER_ID"]
+    return api_key, values["SENDGRID_LIST_ID"], values["SENDGRID_UNSUBSCRIBE_GROUP_ID"], values["SENDGRID_SENDER_ID"]
+
+
+def campaign_name(chart, before, after, mode):
+    date = git("show", "-s", "--format=%cs", after).strip()
+    digest = hashlib.sha256(
+        f"{chart}\0{before}\0{after}".encode()).hexdigest()[:12]
+    prefix = "[TEST] Kubex Weekly Release Updates" if mode == "test" else "Kubex Weekly Release Updates"
+    # Test runs may deliberately repeat the same range. Each attempt gets its own campaign.
+    run_identity = f"{os.environ.get('GITHUB_RUN_ID') or uuid.uuid4().hex}.{os.environ.get('GITHUB_RUN_ATTEMPT', '1')}"
+    suffix = f" - {hashlib.sha256(run_identity.encode()).hexdigest()[:10]}" if mode == "test" else ""
+    chart_limit = 20 if mode == "test" else 35  # SendGrid names are at most 100 characters.
+    return f"{prefix} - {date} - {chart[:chart_limit]} - {digest}{suffix}"
+
+
+def campaign_payload(name, subject, html_body, plain_body, list_id, group_id, sender_id):
+    return {"name": name, "send_to": {"list_ids": [list_id]},
+            "email_config": {"subject": subject, "html_content": html_body,
+                             "plain_content": plain_body,
+                             "generate_plain_content": False, "editor": "code",
+                             "suppression_group_id": group_id, "sender_id": sender_id},
+            "categories": ["helm-changelog"]}
+
+
+def validate_sendgrid_resources(api_key, mode, list_id, group_id, sender_id):
+    """Read metadata only; never request or log contacts."""
+    expected_list = ("Kubex Release Updates - Test" if mode == "test" else
+                     "Kubex Weekly Release Updates")
+    expected_group = expected_list
+    contact_list = request(api_key, "GET", f"https://api.sendgrid.com/v3/marketing/lists/{list_id}",
+                           read_only=True)
+    group = request(api_key, "GET", f"https://api.sendgrid.com/v3/asm/groups/{group_id}",
+                    read_only=True)
+    sender = request(api_key, "GET", f"https://api.sendgrid.com/v3/marketing/senders/{sender_id}",
+                     read_only=True)
+    if contact_list.get("id") != list_id or contact_list.get("name") != expected_list:
+        raise ValueError(f"Configured {mode} contact list does not match {expected_list}")
+    if group.get("id") != group_id or group.get("name") != expected_group:
+        raise ValueError(f"Configured {mode} unsubscribe group does not match {expected_group}")
+    if sender.get("id") != sender_id or sender.get("verified") is not True:
+        raise ValueError("Configured sender ID is missing or unverified")
+    actual_from = sender.get("from") or {}
+    reply_to = sender.get("reply_to") or {}
+    if not actual_from.get("email") or not actual_from.get("name") or not reply_to.get("email"):
+        raise ValueError("Verified sender lacks From or Reply-To identity")
+    if not sender.get("address") or not sender.get("city") or not sender.get("zip") or not sender.get("country"):
+        raise ValueError("Verified sender lacks a physical mailing address")
+
+
+def find_campaign(api_key, name):
+    url = SINGLE_SEND_URL + "/search"
+    matches = []
+    while url:
+        response = request(api_key, "POST", url, {"name": name}, read_only=True)
+        if not isinstance(response, dict) or not isinstance(response.get("result"), list):
+            raise ValueError("SendGrid campaign search returned an ambiguous response")
+        matches.extend(item for item in response["result"] if isinstance(item, dict) and item.get("name") == name)
+        next_url = response.get("_metadata", {}).get("next")
+        if next_url and not next_url.startswith(SINGLE_SEND_URL + "/search?"):
+            raise ValueError("Unexpected SendGrid search pagination URL")
+        url = next_url
+    if len(matches) > 1:
+        raise ValueError(f"Multiple Single Sends named {name}; inspect SendGrid before retrying")
+    return matches[0] if matches else None
+
+
+def github_get(url):
+    """Read Actions history; fail closed when it cannot establish prior attempts."""
+    token = os.environ.get("GITHUB_TOKEN", "")
+    if not token:
+        raise ValueError("GITHUB_TOKEN is required for production deduplication")
+    for attempt in range(3):
+        req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}",
+                                                  "Accept": "application/vnd.github+json"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return json.load(resp)
+        except urllib.error.HTTPError as err:
+            err.read()
+            if err.code in (429, 500, 502, 503, 504) and attempt < 2:
+                time.sleep(2 ** attempt)
+                continue
+            raise ValueError(f"GitHub Actions history lookup failed: HTTP {err.code}") from err
+        except (urllib.error.URLError, TimeoutError, OSError) as err:
+            if attempt < 2:
+                time.sleep(2 ** attempt)
+                continue
+            raise ValueError("GitHub Actions history lookup failed: network error") from err
+
+
+def is_ancestor(before, after):
+    result = subprocess.run(["git", "merge-base", "--is-ancestor", before, after], check=False)
+    if result.returncode not in (0, 1):
+        raise ValueError("Could not verify prior workflow commit ancestry")
+    return result.returncode == 0
+
+
+def assert_no_prior_production_attempt(before, after):
+    """Block new creation after any earlier production attempt in this range.
+
+    The existing checkpoint moves only after scheduling. A prior run may have
+    created a campaign before failing or cancellation, and SendGrid search may
+    be temporarily stale. Actions job history is a separate read-only guard.
+    """
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    run_id = os.environ.get("GITHUB_RUN_ID", "")
+    attempt = os.environ.get("GITHUB_RUN_ATTEMPT", "1")
+    if not re.fullmatch(r"[^/\s]+/[^/\s]+", repo) or not run_id.isdigit():
+        raise ValueError("GitHub repository and run ID are required for production deduplication")
+    if attempt != "1":
+        raise ValueError("Production rerun has no visible campaign; inspect SendGrid before retrying creation")
+    base = f"https://api.github.com/repos/{repo}/actions"
+    for page in range(1, 11):
+        runs = github_get(f"{base}/workflows/changelog-notify.yml/runs?per_page=100&page={page}")
+        entries = runs.get("workflow_runs", [])
+        for run in entries:
+            if str(run.get("id")) == run_id or run.get("event") not in ("schedule", "workflow_dispatch"):
+                continue
+            sha = run.get("head_sha", "")
+            if not re.fullmatch(r"[0-9a-f]{40}", sha) or sha == before:
+                continue
+            if not is_ancestor(sha, after) or (before != EMPTY_TREE and not is_ancestor(before, sha)):
+                continue
+            jobs = github_get(f"{base}/runs/{run['id']}/jobs?per_page=100")
+            if jobs.get("total_count", 0) > 100:
+                raise ValueError("Prior workflow has more jobs than can be safely inspected")
+            for job in jobs.get("jobs", []):
+                for step in job.get("steps", []):
+                    if (step.get("name") in ("Send changelog emails (production)", "Send changelog emails")
+                            and step.get("started_at") and step.get("conclusion") != "skipped"):
+                        raise ValueError(
+                            f"Earlier production workflow run {run['id']} attempted this release range; "
+                            "inspect SendGrid before creating a new campaign")
+        if len(entries) < 100:
+            return
+    raise ValueError("Too many prior workflow runs to establish safe production deduplication")
+
+
+def deliver_campaign(api_key, payload, mode="test", before=None, after=None):
+    name = payload["name"]
+    existing = find_campaign(api_key, name)
+    recovery_id = os.environ.get("RECOVERY_CAMPAIGN_ID", "").strip() if mode == "production" else ""
+    recovering_this_campaign = False
+    if recovery_id:
+        try:
+            uuid.UUID(recovery_id)
+        except ValueError:
+            raise ValueError("RECOVERY_CAMPAIGN_ID must be a UUID") from None
+        recovery = request(api_key, "GET", f"{SINGLE_SEND_URL}/{recovery_id}", read_only=True)
+        if recovery.get("name") == name:
+            if existing and existing["id"] != recovery_id:
+                raise ValueError("Recovery campaign ID conflicts with the campaign found by name")
+            existing = {"id": recovery_id}
+            recovering_this_campaign = True
+    if existing:
+        campaign_id = existing["id"]
+        campaign = request(api_key, "GET", f"{SINGLE_SEND_URL}/{campaign_id}", read_only=True)
+        target = campaign.get("send_to") or {}
+        if (campaign.get("id") != campaign_id or campaign.get("name") != name or
+                target.get("all") is True or target.get("segment_ids") or
+                target.get("list_ids") != payload["send_to"]["list_ids"] or
+                any(campaign.get("email_config", {}).get(key) != payload["email_config"][key]
+                    for key in ("subject", "html_content", "plain_content",
+                                "suppression_group_id", "sender_id"))):
+            raise ValueError(f"Existing campaign {campaign_id} differs from the prepared payload; inspect SendGrid")
+        if campaign.get("status") in ("scheduled", "triggered"):
+            print(f"Campaign {name} ({campaign_id}) already {campaign['status']}; no schedule request made.")
+            return campaign["status"]
+        if campaign.get("status") != "draft":
+            raise ValueError(f"Campaign {campaign_id} has unexpected status {campaign.get('status')}")
+        if mode == "production" and not recovering_this_campaign:
+            raise ValueError(f"Campaign {campaign_id} is a draft; verify it in SendGrid and rerun with recovery_campaign_id")
+    else:
+        if mode == "production":
+            if recovery_id:
+                raise ValueError(f"Recovery ID {recovery_id} does not match campaign {name}; no new campaign created")
+            assert_no_prior_production_attempt(before, after)
+        try:
+            campaign = request(api_key, "POST", SINGLE_SEND_URL, payload)
+        except SendGridError as err:
+            raise ValueError(f"{err}; creation may have succeeded. Search for {name} before rerunning") from err
+        campaign_id = campaign.get("id")
+        if not campaign_id or campaign.get("status") != "draft":
+            raise ValueError(f"Create response for {name} is ambiguous; inspect SendGrid before rerunning")
+        print(f"Created campaign {name} ({campaign_id}); status={campaign.get('status', 'unknown')}")
     try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            return resp.status  # 202 = accepted
-    except urllib.error.HTTPError as err:
-        err.read()
-        sys.exit(f"SendGrid mail send failed: HTTP {err.code}")
-    except urllib.error.URLError:
-        sys.exit("SendGrid request outcome is unknown; inspect SendGrid before retrying.")
+        scheduled = request(api_key, "PUT", f"{SINGLE_SEND_URL}/{campaign_id}/schedule",
+                            {"send_at": "now"})
+    except SendGridError as err:
+        try:
+            current = request(api_key, "GET", f"{SINGLE_SEND_URL}/{campaign_id}", read_only=True)
+        except SendGridError:
+            raise ValueError(f"{err}; campaign {name} ({campaign_id}) status cannot be determined. Inspect SendGrid before recovery") from err
+        if current.get("id") == campaign_id and current.get("status") in ("scheduled", "triggered"):
+            print(f"Campaign {name} ({campaign_id}) is {current['status']} after an ambiguous schedule response.")
+            return current["status"]
+        raise ValueError(f"{err}; campaign {name} ({campaign_id}) status is {current.get('status', 'unknown')}. Inspect SendGrid before recovery") from err
+    if scheduled.get("status") != "scheduled":
+        raise ValueError(f"Campaign {name} ({campaign_id}) schedule response is ambiguous: {scheduled.get('status')}; inspect SendGrid before recovery")
+    print(f"Campaign {name} ({campaign_id}) scheduled; delivery is not yet confirmed.")
+    return "scheduled"
 
 
 def sanitize_html(fragment):
@@ -333,18 +583,18 @@ def build_html(chart, body_md, link):
     body = colorize_component_headings(body)
     safe_chart = html.escape(chart)
     safe_link = html.escape(link, quote=True)
-    postal_address = html.escape(configured_postal_address(), quote=False)
     return f"""<html><body style="font-family:Arial,sans-serif;max-width:640px;margin:auto">
-<p style="margin:0 0 24px"><picture><source type="image/svg+xml" srcset="https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg"><img src="https://kubex.ai/wp-content/uploads/kubex-logo-1.png" alt="Kubex" width="240" style="display:block;width:240px;max-width:100%;height:auto;border:0"></picture></p>
+<p style="margin:0 0 24px"><picture><source type="image/svg+xml" srcset="https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg"><img src="https://kubex.ai/wp-content/uploads/kubex-logo.png" alt="Kubex" width="144" style="display:block;width:144px;max-width:100%;height:auto;border:0"></picture></p>
 <h2 style="color:#1e3a8a;border-bottom:2px solid #1e3a8a;padding-bottom:6px">{safe_chart}: changelog update</h2>
 {body}
 <p><a href="{safe_link}">View the full CHANGELOG on GitHub</a></p>
 <hr>
 <p style="font-size:12px;color:#666">
 You're receiving this because you subscribed to {safe_chart} release notes.<br>
-<a href="<%asm_group_unsubscribe_raw_url%>">Unsubscribe from {safe_chart} updates</a> |
-<a href="<%asm_preferences_raw_url%>">Manage all chart subscriptions</a><br>
-{postal_address}
+<a href="{{{{{{unsubscribe}}}}}}">Unsubscribe from {safe_chart} updates</a> |
+<a href="{{{{{{unsubscribe_preferences}}}}}}">Manage subscription preferences</a> |
+<a href="https://kubex.ai/legal/privacy/">Kubex Privacy Policy</a><br>
+{{{{Sender_Name}}}}<br>{{{{Sender_Address}}}}<br>{{{{Sender_City}}}}, {{{{Sender_State}}}} {{{{Sender_Zip}}}}<br>{{{{Sender_Country}}}}
 </p></body></html>"""
 
 
@@ -390,42 +640,33 @@ def email_subject(chart, version, test_mode):
     return f"{prefix}{chart}{release}: weekly release digest"
 
 
-def configured_postal_address():
-    with open(CONFIG_PATH) as fh:
-        return json.load(fh).get("postal_address", "")
-
-
 def build_text(chart, body_md, link):
     return (f"{chart}: changelog update\n\n{body_md}\n\n"
             f"Full changelog: {link}\n\n"
-            "Unsubscribe from this chart: <%asm_group_unsubscribe_raw_url%>\n"
-            "Manage all subscriptions: <%asm_preferences_raw_url%>\n"
-            f"{configured_postal_address()}\n")
+            "Unsubscribe: {{{unsubscribe}}}\n"
+            "Manage subscription preferences: {{{unsubscribe_preferences}}}\n"
+            "Kubex Privacy Policy: https://kubex.ai/legal/privacy/\n"
+            "{{Sender_Name}}\n{{Sender_Address}}\n"
+            "{{Sender_City}}, {{Sender_State}} {{Sender_Zip}}\n{{Sender_Country}}\n")
 
 
 def main():
-    api_key = os.environ.get("SENDGRID_API_KEY")
+    mode = execution_mode()
     before = os.environ.get("BEFORE_SHA", "").strip()
     after = os.environ.get("AFTER_SHA", "HEAD").strip()
     if not before or set(before) == {"0"}:   # first push to a new branch
         before = EMPTY_TREE
-    dry_run = os.environ.get("DRY_RUN", "false").lower() == "true"
-    test_mode = os.environ.get("TEST_MODE", "false").lower() == "true"
-
-    if not api_key and not dry_run:
-        sys.exit("SENDGRID_API_KEY secret is missing.")
 
     with open(CONFIG_PATH) as fh:
         config = json.load(fh)
 
     repo = os.environ.get("GITHUB_REPOSITORY", "")
     server = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
-    sent = 0
+    scheduled_count = 0
     prepared = 0
     changed_charts = []
-    delivery_complete = True
 
-    print(f"Comparing: {before} → {after}")
+    print(f"Execution mode: {mode}; comparing: {before} → {after}")
 
     for chart, cfg in config["charts"].items():
         # Embedded charts are delivered through their primary chart's release
@@ -446,58 +687,37 @@ def main():
         if not text:
             continue
 
-        secret_name = "SUBSCRIBERS_TEST" if test_mode else cfg["subscribers_secret"]
-        recipients = parse_emails(os.environ.get(secret_name))
-
-        subject = email_subject(chart, primary_version, test_mode)
+        subject = email_subject(chart, primary_version, mode == "test")
         link = f"{server}/{repo}/blob/{after}/{path}"
+        name = campaign_name(chart, before, after, mode)
+        html_body = build_html(chart, text, link)
+        plain_body = build_text(chart, text, link)
 
         prepared += 1
         print(f"--- {chart}: notification prepared")
         print(f"Subject: {subject}")
-        if dry_run:
-            write_html_preview(chart, build_html(chart, text, link))
+        print(f"Campaign: {name}")
+        api_key, list_id, group_id, sender_id = validate_delivery_config(mode)
+        payload = campaign_payload(name, subject, html_body, plain_body,
+                                   list_id, group_id, sender_id)
+        if mode == "dry-run":
+            write_html_preview(chart, html_body)
+            preview_dir = Path(os.environ.get("PREVIEW_DIR", "email-previews"))
+            preview_dir.mkdir(parents=True, exist_ok=True)
+            preview_payload = {**payload, "send_to": {"list_ids": ["<production contact list>"]},
+                               "email_config": {**payload["email_config"],
+                                                "suppression_group_id": "<production unsubscribe group>",
+                                                "sender_id": "<verified sender>"}}
+            (preview_dir / f"{chart}-payload.json").write_text(
+                json.dumps(preview_payload, indent=2), encoding="utf-8")
             continue
-        if not recipients:
-            print(f"::error::No valid subscribers configured for {chart}.")
-            delivery_complete = False
-            continue
-        if len(recipients) > MAX_RECIPIENTS:
-            sys.exit(
-                f"{chart} has {len(recipients)} subscribers; the workflow supports "
-                f"at most {MAX_RECIPIENTS} to avoid partial batch delivery."
-            )
-
-        payload = {
-            # one personalization per person, so nobody sees other recipients
-            "personalizations": [{"to": [{"email": e}]} for e in recipients],
-            "from": config["from"],
-            "subject": subject,
-            "content": [
-                {"type": "text/plain",
-                 "value": build_text(chart, text, link)},
-                {"type": "text/html",
-                 "value": build_html(chart, text, link)},
-            ],
-            "asm": {"group_id": cfg["unsubscribe_group_id"],
-                    "groups_to_display": [cfg["unsubscribe_group_id"]]},
-            "categories": ["helm-changelog", chart[:255]],
-        }
-        if config.get("reply_to"):
-            payload["reply_to"] = config["reply_to"]
-        delivery_id = hashlib.sha256(
-            f"{chart}\0{before}\0{after}".encode()).hexdigest()
-        payload["custom_args"] = {"changelog_delivery_id": delivery_id}
-        status = send(api_key, payload)
-        print(f"SendGrid accepted the notification (HTTP {status}).")
-        sent += 1
+        validate_sendgrid_resources(api_key, mode, list_id, group_id, sender_id)
+        deliver_campaign(api_key, payload, mode, before, after)
+        scheduled_count += 1
 
     print("Changed primary charts: " + (", ".join(changed_charts) or "(none)"))
     print(f"Notifications prepared: {prepared}")
-    mode = " (dry run)" if dry_run else (" (test mode)" if test_mode else "")
-    if not delivery_complete:
-        sys.exit("No subscribers were configured for one or more notifications.")
-    print(f"Done. Emails sent for {sent} chart(s){mode}.")
+    print(f"Done. Campaigns scheduled or previously triggered for {scheduled_count} chart(s) ({mode}).")
 
 
 if __name__ == "__main__":
