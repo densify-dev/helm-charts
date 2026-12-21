@@ -33,6 +33,11 @@ All notable changes to the Kubex Automation Engine Helm chart will be documented
 
 ---
 
+## [Unreleased]
+
+### Added
+- Support OpenShift DeploymentConfigs as opt-in workload targets for automation policies, including Pod ownership through ReplicationControllers.
+
 ## [1.21.1] - 2026-12-14
 
 ### Fixed
