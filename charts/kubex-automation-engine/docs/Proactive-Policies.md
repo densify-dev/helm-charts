@@ -11,6 +11,8 @@ For the cluster-scoped variant, see [Cluster Proactive Policies](./Cluster-Proac
 - `ProactivePolicy` is namespaced and references an `AutomationStrategy` in the same namespace.
 - `ClusterProactivePolicy` is cluster-scoped and references a `ClusterAutomationStrategy`; that resource is documented separately in [Cluster Proactive Policies](./Cluster-Proactive-Policies.md).
 
+OpenShift `DeploymentConfig` workloads are supported when explicitly listed in `spec.scope.workloadTypes`; they are not included in the default scope. A `ReplicationController` is only traversed as an ownership intermediate for its `DeploymentConfig` and is not a supported standalone workload type.
+
 ## Field Reference
 
 ## `ProactivePolicy.spec`
@@ -19,7 +21,7 @@ For the cluster-scoped variant, see [Cluster Proactive Policies](./Cluster-Proac
 | --- | --- | --- |
 | `spec.scope` | none | Optional scope object for workload selection. |
 | `spec.scope.labelSelector` | none | Kubernetes label selector for matching workloads. |
-| `spec.scope.workloadTypes` | `[Deployment, StatefulSet, CronJob, Rollout, Job, AnalysisRun, DaemonSet, Model]` | Workload kinds this policy applies to. Default excludes `StrimziPodSet` only. |
+| `spec.scope.workloadTypes` | `[Deployment, StatefulSet, CronJob, Rollout, Job, AnalysisRun, DaemonSet, Model]` | Workload kinds this policy applies to. Default excludes `StrimziPodSet` and `DeploymentConfig`. `ReplicationController` is not supported as a standalone workload type. |
 | `spec.scope.containers` | all automatable containers | Exact container names to retain from external recommendations. Unknown names are allowed. |
 | `spec.automationStrategyRef.name` | none | Required namespaced strategy name. |
 | `spec.weight` | `0` | Higher weight takes precedence when same-kind policies compete. |
