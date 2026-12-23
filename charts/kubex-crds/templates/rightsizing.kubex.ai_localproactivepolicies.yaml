@@ -329,8 +329,10 @@ spec:
                         type: object
                       minimumChangePercent:
                         default: 5
-                        description: minimumChangePercent is the smallest change from
-                          the previous target that replaces it.
+                        description: |-
+                          minimumChangePercent is the smallest change from the previous target that replaces it. Without a previous
+                          target, as after RecommendOnly, the GPU fraction every live pod runs in the current sharing mode stands in for
+                          one, so a smaller step keeps that fraction and doesn't restart the pods.
                         format: int32
                         maximum: 100
                         minimum: 0
@@ -486,6 +488,7 @@ spec:
                       - AnalysisRun
                       - StrimziPodSet
                       - Model
+                      - DeploymentConfig
                       type: string
                     type: array
                 type: object

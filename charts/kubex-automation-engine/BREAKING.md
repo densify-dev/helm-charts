@@ -1,5 +1,82 @@
 # Breaking Changes
 
+## Upgrading to 1.22.0 or later: node allocatable capacity check disabled by default
+
+`spec.safetyChecks.requireNodeAllocatable` now defaults to `false` for both
+`AutomationStrategy` and `ClusterAutomationStrategy`. Previously, an omitted
+value defaulted to `true`, so request increases could be filtered when the
+assigned node's allocatable capacity (after configured headroom) was
+insufficient. With the new default, the controller does not create a new
+`node-capacity-insufficient` blocker for omitted or explicitly false settings;
+the other safety checks and resize or eviction settings are unchanged.
+
+This default only applies when the API server defaults a newly created or
+updated object. Existing strategy objects retain their persisted value, so an
+existing strategy that was created with the old default may still contain
+`requireNodeAllocatable: true`. Inspect the effective setting with:
+
+```sh
+kubectl get automationstrategy <name> -n <namespace> \
+  -o jsonpath='{.spec.safetyChecks.requireNodeAllocatable}{"\n"}'
+kubectl get clusterautomationstrategy <name> \
+  -o jsonpath='{.spec.safetyChecks.requireNodeAllocatable}{"\n"}'
+```
+
+The same holds for the strategies this chart creates: the
+`ClusterAutomationStrategy` objects rendered from `policy.policies` and the
+self-automation `AutomationStrategy`. Their templates don't set the field, so
+`helm upgrade` leaves `true` on the ones that already exist, while a new
+install gets `false`. To move an upgraded cluster to the new default, set the
+field in your values for each policy:
+
+```yaml
+policy:
+  policies:
+    base-optimization:
+      safetyChecks:
+        requireNodeAllocatable: false
+```
+
+The self-automation strategy has no value for this field. Change it with
+`kubectl patch` if you want the new default there too.
+
+With the check off, a request increase that doesn't fit on the node is no
+longer filtered. An in-place resize is sent to the pod and the kubelet leaves
+it pending, deferred or infeasible, while the containers keep their current
+values. With eviction, the replacement pod can stay `Pending` until a node
+with enough capacity exists, so on a cluster without an autoscaler it may not
+be scheduled.
+
+To retain the previous behavior, set the field explicitly to `true`:
+
+```yaml
+apiVersion: rightsizing.kubex.ai/v1alpha1
+kind: AutomationStrategy
+metadata:
+  name: capacity-aware
+  namespace: workloads
+spec:
+  safetyChecks:
+    requireNodeAllocatable: true
+    nodeCpuHeadroom: "10%"
+    nodeMemoryHeadroom: "200Mi"
+```
+
+To disable the check on an existing strategy, apply the same field with
+`false`; re-evaluation will no longer report a new node-capacity blocker:
+
+```yaml
+spec:
+  safetyChecks:
+    requireNodeAllocatable: false
+```
+
+Fixed-capacity or on-premises clusters without autoscaling should generally
+keep the check enabled and tune the headroom values for their node pools.
+Clusters that rely on autoscaler provisioning or where a node snapshot is not
+representative of future placement can use the new default, while retaining
+the remaining safety controls.
+
 ## Upgrading to 1.21.0 or later: time-slicing-only KAI compute mode
 
 `spec.kai.gpuComputeMode` no longer accepts `sm-sharing` on `AutomationStrategy` or `ClusterAutomationStrategy`. Only `time-slicing` remains accepted. Existing strategies using `sm-sharing` must be migrated before upgrading so subsequent resource updates pass validation.
