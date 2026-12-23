@@ -9,6 +9,8 @@ Use them when you want deterministic resource values instead of recommendation-d
 - `StaticPolicy` is namespaced and references an `AutomationStrategy` in the same namespace.
 - `ClusterStaticPolicy` is cluster-scoped and references a `ClusterAutomationStrategy`.
 
+OpenShift `DeploymentConfig` workloads are supported when explicitly listed in `spec.scope.workloadTypes`; they are not included in the default scope. A `ReplicationController` is only traversed as an ownership intermediate for its `DeploymentConfig` and is not a supported standalone workload type.
+
 ## Field Reference
 
 ## `StaticPolicy.spec`
@@ -17,7 +19,7 @@ Use them when you want deterministic resource values instead of recommendation-d
 | --- | --- | --- |
 | `spec.scope` | none | Optional scope object for workload selection in the same namespace. |
 | `spec.scope.labelSelector` | none | Kubernetes label selector for matching workloads. |
-| `spec.scope.workloadTypes` | `[Deployment, StatefulSet, CronJob, Rollout, Job, AnalysisRun, DaemonSet, Model]` | Workload kinds this policy applies to. Default excludes `StrimziPodSet` only. |
+| `spec.scope.workloadTypes` | `[Deployment, StatefulSet, CronJob, Rollout, Job, AnalysisRun, DaemonSet, Model]` | Workload kinds this policy applies to. Default excludes `StrimziPodSet` and `DeploymentConfig`. `ReplicationController` is not supported as a standalone workload type. |
 | `spec.scope.containers` | all automatable containers | Exact container names. Duplicates, `"*"`, and invalid Kubernetes container names are rejected. Unknown names are allowed. |
 | `spec.resources.containers` | none | Map of container names to requests and limits. Use `"*"` for all scoped containers. |
 | `spec.weight` | `0` | Higher weight takes precedence when same-kind policies compete. |
@@ -28,7 +30,7 @@ Use them when you want deterministic resource values instead of recommendation-d
 | Field | Default | Description |
 | --- | --- | --- |
 | `spec.scope.labelSelector` | none | Kubernetes label selector for matching workloads. |
-| `spec.scope.workloadTypes` | `[Deployment, StatefulSet, CronJob, Rollout, Job, AnalysisRun, DaemonSet, Model]` | Workload kinds this policy applies to. Default excludes `StrimziPodSet` only. |
+| `spec.scope.workloadTypes` | `[Deployment, StatefulSet, CronJob, Rollout, Job, AnalysisRun, DaemonSet, Model]` | Workload kinds this policy applies to. Default excludes `StrimziPodSet` and `DeploymentConfig`. `ReplicationController` is not supported as a standalone workload type. |
 | `spec.scope.namespaceSelector.operator` | none | Namespace selector operator: `In` or `NotIn`. |
 | `spec.scope.namespaceSelector.values` | none | Namespace patterns to include or exclude (supports `*` wildcards, e.g. "prod-*"). Wildcard patterns must be enclosed in double quotes. |
 | `spec.scope.containers` | all automatable containers | Exact container names. Empty means all automatable containers. |

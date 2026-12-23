@@ -72,7 +72,7 @@ For the complete safety model and where each control is configured, see [Safety 
 
 ### When does Kubex resize, and when does it roll back?
 
-For existing pods, Kubex checks node capacity and safety controls before taking action—it can resize in place, evict and recreate, or filter the recommendation. Filtering due to insufficient capacity is not a rollback; the pod is not deleted and no resources are restored.
+For existing pods, Kubex checks the strategy's safety controls before taking action—it can resize in place, evict and recreate, or filter the recommendation. Node capacity is checked only when the strategy sets `spec.safetyChecks.requireNodeAllocatable: true`. Filtering due to insufficient capacity is not a rollback; the pod is not deleted and no resources are restored.
 
 For newly created pods, Kubex applies recommendations during admission, then Kubernetes schedules them. When a rollback policy matches, Kubex monitors health: healthy pods keep the new resources, while failing pods trigger a rollback turn to restore either `manifest` or `lastSuccessful` resources.
 
