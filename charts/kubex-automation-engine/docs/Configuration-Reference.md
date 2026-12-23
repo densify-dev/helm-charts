@@ -243,7 +243,7 @@ When `metrics.serviceMonitor.enabled` is `true`, the ServiceMonitor scrapes both
 
 ### Pod Ownership Metric
 
-The controller's `/metrics` endpoint exposes `kubex_pod_owner{namespace, pod, owner_kind, owner_name}` as a gauge with value `1`. A pod with no owner uses its own name and kind `Pod`. For a pod owned by a Kubernetes ReplicaSet, Job, or ReplicationController, the metric uses that object's owner if available, and otherwise uses the direct owner. All other owner kinds, including custom resources, are reported as-is. If there are multiple owner references, the controller reference takes precedence; otherwise, the first reference is used.
+The controller's `/metrics` endpoint exposes `kubex_pod_owner{namespace, pod, owner_kind, owner_name}` as a gauge with value `1`. A pod with no owner uses its own name and kind `Pod`. For a pod owned by a Kubernetes ReplicaSet, Job, or OpenShift ReplicationController, the metric resolves the parent owner when available. A parentless ReplicationController is reported as `ReplicationController`; a valid non-DeploymentConfig parent retains its kind and name. For a ReplicationController that references a DeploymentConfig, the metric reports the DeploymentConfig only when that object is present with the matching UID. It omits the sample while the DeploymentConfig informer is unsynced or the reference is stale or unresolved. All other owner kinds, including custom resources, are reported as-is. If there are multiple owner references, the controller reference takes precedence; otherwise, the first reference is used.
 
 If your recording rules use kube-state-metrics ownership series instead, set `metrics.podOwnerEnabled: false` in Helm values or pass `--metrics-pod-owner=false` to the controller binary. This disables the collector and its informer requests without affecting other metrics or existing controller watches. Update any queries that still depend on `kubex_pod_owner` before disabling it.
 
@@ -422,7 +422,7 @@ Webhook behavior notes:
 | --- | --- |
 | `policy.defaultPolicy` | Default strategy name used when a scope omits `policy` |
 | `policy.policies` | Map of strategy definitions generated as `ClusterAutomationStrategy` resources |
-| `policy.policies.<name>.allowedPodOwners` | Comma-separated workload owner types copied into generated `ClusterProactivePolicy.scope.workloadTypes`. Supported values: `Deployment`, `StatefulSet`, `DaemonSet`, `CronJob`, `Rollout`, `Job`, `AnalysisRun`, `StrimziPodSet`, `Model`. `ReplicaSet` is not supported. |
+| `policy.policies.<name>.allowedPodOwners` | Comma-separated workload owner types copied into generated `ClusterProactivePolicy.scope.workloadTypes`. Supported values: `Deployment`, `StatefulSet`, `DaemonSet`, `CronJob`, `Rollout`, `Job`, `AnalysisRun`, `StrimziPodSet`. `Model` and `ReplicaSet` are not supported in this legacy option. |
 | `policy.policies.<name>.enablement` | Resource change permissions and optional floor/ceiling bounds |
 | `policy.policies.<name>.inPlaceResize` | In-place resize controls |
 | `policy.policies.<name>.podEviction` | Eviction fallback controls |
