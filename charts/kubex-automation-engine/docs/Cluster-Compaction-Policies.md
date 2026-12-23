@@ -50,6 +50,8 @@ This policy consolidates nodes whose request-based CPU, memory, and Pod utilizat
 
 The controller reconciles the policy, labels matched workloads, and creates the per-policy descheduler CronJob automatically. No further action is needed.
 
+`spec.scope.namespaceSelector` is optional. Leave it out to apply the policy to every namespace. Workloads in protected namespaces (`protectedNamespacePatterns` in the global configuration) are not managed either way. To leave out other namespaces, such as the one Kubex is installed in, use a `NotIn` selector. Omitting the selector needs the `kubex-crds` chart from the same release; older CRDs reject a policy without it.
+
 ### 2. Verify
 
 ```bash
@@ -139,9 +141,10 @@ The three eviction limits are cumulative safety caps. Every eviction must remain
 | Field | Default | Description |
 | --- | --- | --- |
 | `spec.scope.labelSelector` | none | Kubernetes label selector for matching workloads. |
-| `spec.scope.workloadTypes` | `[Deployment, StatefulSet, CronJob, Rollout, Job, AnalysisRun, DaemonSet, Model]` | Workload kinds this policy applies to. See the workload type support table above for per-type capabilities. |
-| `spec.scope.namespaceSelector.operator` | none | Namespace selector operator: `In` or `NotIn`. |
-| `spec.scope.namespaceSelector.values` | none | Namespace patterns to include or exclude (supports `*` wildcards, e.g. `prod-*`). |
+| `spec.scope.workloadTypes` | `[Deployment, StatefulSet, CronJob, Rollout, Job, AnalysisRun, DaemonSet, Model]` | Workload kinds this policy applies to. `DeploymentConfig` is excluded from the default scope and must be explicitly selected. See the workload type support table above for per-type capabilities. |
+| `spec.scope.namespaceSelector` | none | Optional. Limits the policy to matching namespaces. When omitted, the policy applies to every namespace except protected ones. |
+| `spec.scope.namespaceSelector.operator` | none | Namespace selector operator: `In` or `NotIn`. Required when `namespaceSelector` is set. |
+| `spec.scope.namespaceSelector.values` | none | Namespace patterns to include or exclude (supports `*` wildcards, e.g. `prod-*`). Required when `namespaceSelector` is set. |
 | `spec.enabled` | `true` | Controls whether this policy participates in selection and enforcement. |
 | `spec.scheduler.useKubexScheduler` | `true` | Controls whether matching workloads use the Kubex-managed compaction scheduler. |
 | `spec.scheduler.externalSchedulerName` | none | External scheduler name used when `useKubexScheduler` is false. |
