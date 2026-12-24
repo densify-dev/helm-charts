@@ -2,7 +2,7 @@ apiVersion: v2
 name: kubex-autotuner
 description: Local GPU and vLLM workload optimization with Kubex Autotuner
 type: application
-version: 1.0.5
+version: 1.0.6
 icon: https://kubex.ai/wp-content/uploads/kubex-logo-landscape.svg
 keywords:
   - kubex
@@ -19,7 +19,7 @@ dependencies:
     repository: https://densify-dev.github.io/helm-charts
     condition: kubex-automation-engine.enabled
   - name: kubex-autotuner-ui
-    version: "0.9.6"
+    version: "0.9.7"
     repository: https://densify-dev.github.io/helm-charts
     condition: kubex-autotuner-ui.enabled
   - name: prometheus
