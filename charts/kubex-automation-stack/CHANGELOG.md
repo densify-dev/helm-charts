@@ -2,6 +2,13 @@
 
 All notable changes to the kubex-automation-stack chart will be documented in this file.
 
+## [1.1.57] - 2026-12-24
+
+### Changed
+- Updated kubex-automation-engine dependency to 1.22.0.
+- Updated kubex-autotuner dependency to 1.0.5.
+---
+
 ## [1.1.56] - 2026-12-17
 
 ### Changed
