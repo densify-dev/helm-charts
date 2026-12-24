@@ -2,6 +2,12 @@
 
 All notable changes to the kubex-autotuner chart will be documented in this file.
 
+## [1.0.6] - 2026-12-24
+
+### Changed
+
+- Updated kubex-autotuner-ui dependency to 0.9.7.
+
 ## [1.0.5] - 2026-12-24
 
 ### Changed
