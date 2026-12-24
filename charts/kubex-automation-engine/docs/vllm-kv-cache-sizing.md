@@ -44,6 +44,15 @@ After a resize, Autotuner still uses demand at earlier cache sizes, measured in 
 
 The coverage rule counts each 5-minute interval with an occupancy record once, even if two cache sizes overlap during a rollout. It starts when you install the rule and doesn't backfill earlier intervals. Without the rule, or until coverage reaches `minimumHistory`, each new cache size must meet the history requirement on its own.
 
+## Small changes
+
+In `Apply` mode a new target replaces the previous one only when it moves by `minimumChangePercent` (default 5), so pods aren't restarted for a small step. When there's no previous target, as after the policy ran in `RecommendOnly`, which clears it, the fraction the pods already run stands in for it: a new target within `minimumChangePercent` of it keeps that fraction, and the pods aren't restarted for a step such as 0.30 to 0.31 GPU.
+
+The running fraction isn't kept, and the new target replaces it, when:
+- the change is larger than `minimumChangePercent`;
+- the running fraction is under what the KV cache needs, or it's above one GPU;
+- the live pods don't all run the container at the same fraction, or a pod was started under another sharing mode.
+
 ## When a vLLM container isn't sized
 
 The policy reports a skip reason against memory:

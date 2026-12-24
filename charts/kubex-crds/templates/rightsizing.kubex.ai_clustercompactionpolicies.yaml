@@ -332,8 +332,9 @@ spec:
                     type: object
                     x-kubernetes-map-type: atomic
                   namespaceSelector:
-                    description: namespaceSelector restricts the namespaces this policy
-                      applies to.
+                    description: |-
+                      namespaceSelector restricts the namespaces this policy applies to.
+                      When omitted, the policy applies to every namespace that is not protected.
                     properties:
                       operator:
                         description: operator determines how the listed values are
@@ -378,10 +379,9 @@ spec:
                       - AnalysisRun
                       - StrimziPodSet
                       - Model
+                      - DeploymentConfig
                       type: string
                     type: array
-                required:
-                - namespaceSelector
                 type: object
               setLabelsByEviction:
                 default: false

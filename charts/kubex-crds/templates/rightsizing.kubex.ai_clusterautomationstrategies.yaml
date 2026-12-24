@@ -637,7 +637,7 @@ spec:
                       by a percentage or quantity before capacity checks.
                     type: string
                   requireNodeAllocatable:
-                    default: true
+                    default: false
                     description: requireNodeAllocatable filters out request increases
                       that exceed node allocatable capacity.
                     type: boolean
