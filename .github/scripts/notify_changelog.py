@@ -531,7 +531,11 @@ def campaign_intent_exists(name):
         if "HTTP 404" not in str(err):
             raise
         return False
-    return isinstance(response, list) and any(item.get("ref") == ref for item in response)
+    if not isinstance(response, list) or any(
+            not isinstance(item, dict) or not isinstance(item.get("ref"), str)
+            for item in response):
+        raise ValueError("GitHub matching refs response has unexpected structure")
+    return any(item["ref"] == ref for item in response)
 
 
 def record_campaign_intent(name, after):

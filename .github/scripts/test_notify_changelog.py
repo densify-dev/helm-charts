@@ -269,6 +269,14 @@ class NotifyChangelogTests(unittest.TestCase):
             self.assertEqual(api.call_args.args[0], "POST")
             self.assertEqual(api.call_args.args[2]["sha"], "a" * 40)
 
+    def test_campaign_intent_malformed_response_fails_closed(self):
+        with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo", "GITHUB_TOKEN": "token"}):
+            for response in ({}, [None], [{"object": {}}]):
+                with self.subTest(response=response), patch.object(
+                        notify, "github_get", return_value=response):
+                    with self.assertRaisesRegex(ValueError, "matching refs response"):
+                        notify.campaign_intent_exists("campaign")
+
     def test_production_rerun_without_visible_campaign_fails_closed(self):
         payload = notify.campaign_payload("name", "subject", "html", "plain", "list", 123, 456)
         with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo", "GITHUB_RUN_ID": "100",
