@@ -139,9 +139,11 @@ jobs:
               exit 1
             fi
             if ! git cat-file -e "$RECOVERY_AFTER_SHA^{commit}" || \
-              ! git cat-file -e "$RECOVERY_BEFORE_SHA^{commit}" || \
+              { [ "$RECOVERY_BEFORE_SHA" != "4b825dc642cb6eb9a060e54bf8d69288fbee4904" ] && \
+                ! git cat-file -e "$RECOVERY_BEFORE_SHA^{commit}"; } || \
               ! git merge-base --is-ancestor "$RECOVERY_AFTER_SHA" "$GITHUB_SHA" || \
-              ! git merge-base --is-ancestor "$RECOVERY_BEFORE_SHA" "$RECOVERY_AFTER_SHA"; then
+              { [ "$RECOVERY_BEFORE_SHA" != "4b825dc642cb6eb9a060e54bf8d69288fbee4904" ] && \
+                ! git merge-base --is-ancestor "$RECOVERY_BEFORE_SHA" "$RECOVERY_AFTER_SHA"; }; then
               echo "Recovery commits must be reachable from the current default branch in order." >&2
               exit 1
             fi
