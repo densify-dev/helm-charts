@@ -4,6 +4,13 @@ All notable changes to the Kubex Automation Engine Helm chart will be documented
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- A resize is no longer blocked with `requests-exceed-limits` because a change below the minimum change threshold was skipped. Such a change is now applied when skipping it would leave the request above the limit.
+
+---
+
 ## [1.22.0] - 2026-12-23
 
 ### Breaking
