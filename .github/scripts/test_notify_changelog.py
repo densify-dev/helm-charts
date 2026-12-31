@@ -168,6 +168,15 @@ class NotifyChangelogTests(unittest.TestCase):
 
         with patch.object(notify, "request", side_effect=[*responses[:2], {"results": [{**sender, "id": "456"}]}]):
             notify.validate_sendgrid_resources("key", "test", list_id, 124, 456)
+        nested_sender = {**sender, "verified": {"status": True}}
+        with patch.object(notify, "request", side_effect=[*responses[:2], [nested_sender]]):
+            notify.validate_sendgrid_resources("key", "test", list_id, 124, 456)
+        with patch.object(notify, "request", side_effect=[*responses[:2], [{**sender, "verified": {"status": False}}]]):
+            with self.assertRaisesRegex(ValueError, "unverified"):
+                notify.validate_sendgrid_resources("key", "test", list_id, 124, 456)
+        with patch.object(notify, "request", side_effect=[*responses[:2], [{**sender, "verified": {"status": "true"}}]]):
+            with self.assertRaisesRegex(ValueError, "verification response structure"):
+                notify.validate_sendgrid_resources("key", "test", list_id, 124, 456)
         for index, message in ((0, "contact list response structure"),
                                (1, "unsubscribe group response structure")):
             malformed = list(responses)
@@ -195,6 +204,16 @@ class NotifyChangelogTests(unittest.TestCase):
         })
         self.assertEqual(api.call_args_list[1].args[1:3], (
             "GET", notify.CONTACT_IMPORT_URL + "/job-123"))
+
+    def test_reconcile_skips_absent_legacy_secret_but_rejects_malformed_secret(self):
+        with patch.object(notify, "request") as api:
+            self.assertFalse(notify.reconcile_production_contacts("key", "list-id"))
+            api.assert_not_called()
+        with patch.dict(os.environ, {"SUBSCRIBERS_KUBEX_AUTOMATION_STACK": "not-an-email"}), \
+                patch.object(notify, "request") as api:
+            with self.assertRaisesRegex(ValueError, "no valid opted-in subscribers"):
+                notify.reconcile_production_contacts("key", "list-id")
+            api.assert_not_called()
 
     def test_contact_import_wait_fails_closed_on_import_error(self):
         with patch.object(notify, "request", return_value={"status": "errored"}):
@@ -243,30 +262,43 @@ class NotifyChangelogTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "ambiguous response"):
                 notify.find_campaign("key", "name")
 
-    def test_prior_production_attempt_blocks_new_creation(self):
-        run = {"id": 99, "event": "schedule", "head_sha": "a" * 40}
-        jobs = {"total_count": 1, "jobs": [{"steps": [
-            {"name": "Send changelog emails (production)", "started_at": "2026-12-21T09:00:00Z",
-             "conclusion": "failure"}]}]}
-        with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo", "GITHUB_RUN_ID": "100",
-                                  "GITHUB_RUN_ATTEMPT": "1"}), patch.object(
-            notify, "github_get", side_effect=[{"workflow_runs": [run]}, jobs]
-        ), patch.object(notify, "is_ancestor", return_value=True):
-            with self.assertRaisesRegex(ValueError, "Earlier production workflow run 99"):
-                notify.assert_no_prior_production_attempt("b" * 40, "c" * 40)
+    def test_durable_campaign_intent_blocks_retries(self):
+        with patch.object(notify, "campaign_intent_exists", return_value=True):
+            with self.assertRaisesRegex(ValueError, "campaign creation intent"):
+                notify.assert_no_prior_production_attempt("b" * 40, "c" * 40, "campaign")
 
-    def test_history_inspects_all_jobs_and_ignores_legacy_mail_send(self):
-        run = {"id": 99, "event": "schedule", "head_sha": "not-a-commit"}
-        jobs = {"total_count": 1, "jobs": [{"steps": [
-            {"name": "Send changelog emails", "started_at": "2026-12-21T09:00:00Z",
-             "conclusion": "failure"}]}]}
-        with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo", "GITHUB_RUN_ID": "100",
-                                  "GITHUB_RUN_ATTEMPT": "1", "GITHUB_TOKEN": "token"}), patch.object(
-            notify, "github_get", side_effect=[{"workflow_runs": [run]}, jobs]
-        ) as get:
-            notify.assert_no_prior_production_attempt("b" * 40, "c" * 40)
-        self.assertIn("filter=all", get.call_args_list[0].args[0])
-        self.assertIn("filter=all", get.call_args_list[1].args[0])
+    def test_preflight_failure_without_intent_allows_fresh_dispatch(self):
+        with patch.object(notify, "campaign_intent_exists", return_value=False), patch.object(
+                notify, "campaign_intent_refs", return_value=[]):
+            notify.assert_no_prior_production_attempt("b" * 40, "c" * 40, "campaign")
+
+    def test_overlapping_intent_blocks_a_changed_after_sha(self):
+        old_before = "a" * 40
+        old_after = "b" * 40
+        new_after = "c" * 40
+        with patch.object(notify, "campaign_intent_exists", return_value=False), patch.object(
+                notify, "campaign_intent_refs", return_value=[{
+                    "ref": "refs/changelog-notify/in-flight/" + "1" * 64 +
+                           f"/{old_before}-{old_after}",
+                    "before": old_before,
+                    "after": old_after,
+                }]), patch.object(notify, "is_ancestor", return_value=True):
+            with self.assertRaisesRegex(ValueError, "overlapping campaign creation intent"):
+                notify.assert_no_prior_production_attempt(old_before, new_after, "campaign")
+
+    def test_same_process_intents_do_not_block_other_charts(self):
+        before = "a" * 40
+        after = "b" * 40
+        notify.INTENTS_CREATED_THIS_PROCESS.add((before, after))
+        self.addCleanup(notify.INTENTS_CREATED_THIS_PROCESS.discard, (before, after))
+        with patch.object(notify, "campaign_intent_exists", return_value=False), patch.object(
+                notify, "campaign_intent_refs", return_value=[{
+                    "ref": "refs/changelog-notify/in-flight/" + "1" * 64 +
+                           f"/{before}-{after}",
+                    "before": before,
+                    "after": after,
+                }]), patch.object(notify, "is_ancestor", return_value=True):
+            notify.assert_no_prior_production_attempt(before, after, "another-chart")
 
     def test_campaign_intent_blocks_retries_before_campaign_search(self):
         with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo", "GITHUB_TOKEN": "token"}), patch.object(

@@ -26,6 +26,10 @@ on:
         description: 'Production recovery: original release commit used by the draft campaign'
         type: string
         required: false
+      recovery_before:
+        description: 'Production recovery: original baseline commit used by the draft campaign'
+        type: string
+        required: false
   pull_request:
     paths:
       - '.github/scripts/**'
@@ -87,6 +91,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RECOVERY_CAMPAIGN_ID: ${{ inputs.recovery_campaign_id }}
           RECOVERY_AFTER_SHA: ${{ inputs.recovery_after }}
+          RECOVERY_BEFORE_SHA: ${{ inputs.recovery_before }}
         run: |
           set -euo pipefail
           case "$EXECUTION_MODE" in
@@ -124,15 +129,21 @@ jobs:
             before=4b825dc642cb6eb9a060e54bf8d69288fbee4904
           fi
           after="$GITHUB_SHA"
-          if [ -n "${RECOVERY_AFTER_SHA:-}" ]; then
-            if [ -z "${RECOVERY_CAMPAIGN_ID:-}" ] || ! printf '%s' "$RECOVERY_AFTER_SHA" | grep -Eq '^[0-9a-f]{40}$'; then
-              echo "recovery_after requires recovery_campaign_id and a full commit SHA." >&2
+          if [ -n "${RECOVERY_CAMPAIGN_ID:-}" ] || [ -n "${RECOVERY_AFTER_SHA:-}" ] || [ -n "${RECOVERY_BEFORE_SHA:-}" ]; then
+            if [ -z "${RECOVERY_CAMPAIGN_ID:-}" ] || \
+              ! printf '%s' "$RECOVERY_AFTER_SHA" | grep -Eq '^[0-9a-f]{40}$' || \
+              ! printf '%s' "$RECOVERY_BEFORE_SHA" | grep -Eq '^[0-9a-f]{40}$'; then
+              echo "recovery_campaign_id requires recovery_before, recovery_after, and full commit SHAs." >&2
               exit 1
             fi
-            if ! git cat-file -e "$RECOVERY_AFTER_SHA^{commit}" || ! git merge-base --is-ancestor "$RECOVERY_AFTER_SHA" "$GITHUB_SHA"; then
-              echo "Recovery commit must be reachable from the current default branch." >&2
+            if ! git cat-file -e "$RECOVERY_AFTER_SHA^{commit}" || \
+              ! git cat-file -e "$RECOVERY_BEFORE_SHA^{commit}" || \
+              ! git merge-base --is-ancestor "$RECOVERY_AFTER_SHA" "$GITHUB_SHA" || \
+              ! git merge-base --is-ancestor "$RECOVERY_BEFORE_SHA" "$RECOVERY_AFTER_SHA"; then
+              echo "Recovery commits must be reachable from the current default branch in order." >&2
               exit 1
             fi
+            before="$RECOVERY_BEFORE_SHA"
             after="$RECOVERY_AFTER_SHA"
           fi
           if [ "$EXECUTION_MODE" = "production" ]; then

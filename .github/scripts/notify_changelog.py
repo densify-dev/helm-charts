@@ -59,6 +59,9 @@ COMPONENT_HEADING_COLOR_OVERRIDES = {
     "node-labeler": "#a21caf",
 }
 
+INTENT_REF_PREFIX = "refs/changelog-notify/in-flight/"
+INTENTS_CREATED_THIS_PROCESS = set()
+
 
 def git(*args):
     return subprocess.run(["git", *args], check=True,
@@ -395,20 +398,25 @@ def validate_sendgrid_resources(api_key, mode, list_id, group_id, sender_id, all
         raise ValueError(f"Configured {mode} contact list has no contacts")
     if group.get("id") != group_id or group.get("name") != expected_group:
         raise ValueError(f"Configured {mode} unsubscribe group does not match {expected_group}")
-    if not isinstance(senders, dict) or not isinstance(senders.get("results"), list):
+    if isinstance(senders, list):
+        sender_records = senders
+    elif isinstance(senders, dict) and isinstance(senders.get("results"), list):
+        sender_records = senders["results"]
+    else:
         raise ValueError("Unexpected SendGrid senders response structure")
-    senders = senders["results"]
     if any(not isinstance(item, dict) or
            not isinstance(item.get("id"), (int, str)) or
-           isinstance(item.get("id"), bool) for item in senders):
+           isinstance(item.get("id"), bool) for item in sender_records):
         raise ValueError("Unexpected SendGrid sender record structure")
-    matches = [item for item in senders if str(item["id"]) == str(sender_id)]
+    matches = [item for item in sender_records if str(item["id"]) == str(sender_id)]
     if not matches:
         raise ValueError("Configured sender ID is missing from SendGrid senders")
     if len(matches) != 1:
         raise ValueError("Unexpected SendGrid senders response structure: duplicate sender ID")
     sender = matches[0]
     verified = sender.get("verified")
+    if isinstance(verified, dict):
+        verified = verified.get("status")
     if type(verified) is not bool:
         raise ValueError("Unexpected SendGrid sender verification response structure")
     if not verified:
@@ -436,7 +444,11 @@ def reconcile_production_contacts(api_key, list_id):
     Contact upsert changes list membership only. It does not clear group or
     global suppressions, so opted-out contacts remain suppressed by SendGrid.
     """
-    subscribers = parse_emails(os.environ.get("SUBSCRIBERS_KUBEX_AUTOMATION_STACK"))
+    raw_subscribers = os.environ.get("SUBSCRIBERS_KUBEX_AUTOMATION_STACK")
+    if raw_subscribers is None or not raw_subscribers.strip():
+        print("Legacy subscriber secret is absent; retaining the live SendGrid list.")
+        return False
+    subscribers = parse_emails(raw_subscribers)
     if not subscribers:
         raise ValueError("SUBSCRIBERS_KUBEX_AUTOMATION_STACK has no valid opted-in subscribers")
     response = request(api_key, "PUT", "https://api.sendgrid.com/v3/marketing/contacts", {
@@ -446,6 +458,7 @@ def reconcile_production_contacts(api_key, list_id):
     if not isinstance(response, dict) or not isinstance(response.get("job_id"), str):
         raise ValueError("SendGrid contact upsert returned an ambiguous response")
     wait_for_contact_import(api_key, response["job_id"])
+    return True
 
 
 def wait_for_contact_import(api_key, job_id):
@@ -539,40 +552,84 @@ def is_ancestor(before, after):
     return result.returncode == 0
 
 
-def campaign_intent_ref(name):
+def campaign_intent_ref(name, before=None, after=None):
     digest = hashlib.sha256(name.encode()).hexdigest()
-    return f"refs/changelog-notify/in-flight/{digest}"
+    ref = f"{INTENT_REF_PREFIX}{digest}"
+    if before is not None or after is not None:
+        if (not re.fullmatch(r"[0-9a-f]{40}", before or "") or
+                not re.fullmatch(r"[0-9a-f]{40}", after or "")):
+            raise ValueError("Campaign intent range must contain full commit SHAs")
+        ref += f"/{before}-{after}"
+    return ref
 
 
-def campaign_intent_exists(name):
+def campaign_intent_refs():
+    """Return validated durable campaign intents, including their ranges."""
     repo = os.environ.get("GITHUB_REPOSITORY", "")
     if not re.fullmatch(r"[^/\s]+/[^/\s]+", repo):
         raise ValueError("GITHUB_REPOSITORY is required for production deduplication")
-    ref = campaign_intent_ref(name)
     try:
         response = github_get(
-            f"https://api.github.com/repos/{repo}/git/matching-refs/{ref[5:]}")
+            f"https://api.github.com/repos/{repo}/git/matching-refs/"
+            f"{INTENT_REF_PREFIX[5:]}")
     except ValueError as err:
-        # GitHub returns 404 when no matching custom ref exists yet.
         if "HTTP 404" not in str(err):
             raise
-        return False
-    if not isinstance(response, list) or any(
-            not isinstance(item, dict) or not isinstance(item.get("ref"), str)
-            for item in response):
+        return []
+    if not isinstance(response, list):
         raise ValueError("GitHub matching refs response has unexpected structure")
-    return any(item["ref"] == ref for item in response)
+    records = []
+    for item in response:
+        ref = item.get("ref") if isinstance(item, dict) else None
+        if not isinstance(ref, str) or not ref.startswith(INTENT_REF_PREFIX):
+            raise ValueError("GitHub matching refs response has unexpected structure")
+        suffix = ref[len(INTENT_REF_PREFIX):]
+        match = re.fullmatch(
+            r"[0-9a-f]{64}/([0-9a-f]{40})-([0-9a-f]{40})", suffix)
+        if match:
+            records.append({"ref": ref, "before": match.group(1), "after": match.group(2)})
+            continue
+        if re.fullmatch(r"[0-9a-f]{64}", suffix):
+            # Legacy markers identify an exact campaign but have no range
+            # metadata, so they cannot safely participate in overlap checks.
+            records.append({"ref": ref, "before": None, "after": None})
+            continue
+        raise ValueError("GitHub matching refs response has unexpected structure")
+    return records
 
 
-def record_campaign_intent(name, after):
+def campaign_intent_exists(name):
+    prefix = campaign_intent_ref(name)
+    return any(record["ref"] == prefix or record["ref"].startswith(prefix + "/")
+               for record in campaign_intent_refs())
+
+
+def record_campaign_intent(name, after, before=None):
     repo = os.environ.get("GITHUB_REPOSITORY", "")
-    ref = campaign_intent_ref(name)
+    ref = campaign_intent_ref(name, before, after) if before else campaign_intent_ref(name)
     if campaign_intent_exists(name):
         raise ValueError(
             f"A prior run recorded campaign creation intent for {name}; inspect SendGrid before retrying")
     github_api(
         "POST", f"https://api.github.com/repos/{repo}/git/refs",
         {"ref": ref, "sha": after})
+    if before:
+        INTENTS_CREATED_THIS_PROCESS.add((before, after))
+
+
+def overlapping_campaign_intent(before, after):
+    """Find a prior durable intent whose release range overlaps this range."""
+    for record in campaign_intent_refs():
+        intent_before = record["before"]
+        intent_after = record["after"]
+        if not intent_before or not intent_after:
+            continue
+        if (intent_before, intent_after) in INTENTS_CREATED_THIS_PROCESS:
+            continue
+        if ((intent_before == EMPTY_TREE or is_ancestor(intent_before, after)) and
+                (before == EMPTY_TREE or is_ancestor(before, intent_after))):
+            return record["ref"]
+    return None
 
 
 def production_step_attempted(jobs):
@@ -587,42 +644,23 @@ def production_step_attempted(jobs):
 
 
 def assert_no_prior_production_attempt(before, after, campaign_name=None):
-    """Block new creation after any earlier production attempt in this range.
+    """Block only when a prior run durably reached campaign creation intent.
 
-    The existing checkpoint moves only after scheduling. A prior run may have
-    created a campaign before failing or cancellation, and SendGrid search may
-    be temporarily stale. Actions job history is a separate read-only guard.
+    Actions step history cannot distinguish a preflight failure from a run that
+    may have created a campaign. The intent ref is written immediately before
+    the non-idempotent create request, so it is the authoritative fail-closed
+    marker while old Mail Send and preflight-only runs remain retryable.
     """
-    repo = os.environ.get("GITHUB_REPOSITORY", "")
-    run_id = os.environ.get("GITHUB_RUN_ID", "")
-    if not re.fullmatch(r"[^/\s]+/[^/\s]+", repo) or not run_id.isdigit():
-        raise ValueError("GitHub repository and run ID are required for production deduplication")
-    base = f"https://api.github.com/repos/{repo}/actions"
-    if campaign_name and campaign_intent_exists(campaign_name):
+    if not campaign_name:
+        raise ValueError("Campaign name is required for production deduplication")
+    if campaign_intent_exists(campaign_name):
         raise ValueError(
             f"A prior run recorded campaign creation intent for {campaign_name}; inspect SendGrid before retrying")
-    for page in range(1, 11):
-        runs = github_get(f"{base}/workflows/changelog-notify.yml/runs?filter=all&per_page=100&page={page}")
-        entries = runs.get("workflow_runs", [])
-        for run in entries:
-            if str(run.get("id")) == run_id or run.get("event") not in ("schedule", "workflow_dispatch"):
-                continue
-            jobs = github_get(f"{base}/runs/{run['id']}/jobs?filter=all&per_page=100")
-            if jobs.get("total_count", 0) > 100:
-                raise ValueError("Prior workflow has more jobs than can be safely inspected")
-            if not production_step_attempted(jobs):
-                continue
-            sha = run.get("head_sha", "")
-            if not re.fullmatch(r"[0-9a-f]{40}", sha) or sha == before:
-                continue
-            if not is_ancestor(sha, after) or (before != EMPTY_TREE and not is_ancestor(before, sha)):
-                continue
-            raise ValueError(
-                f"Earlier production workflow run {run['id']} attempted this release range; "
-                "inspect SendGrid before creating a new campaign")
-        if len(entries) < 100:
-            return
-    raise ValueError("Too many prior workflow runs to establish safe production deduplication")
+    overlapping_ref = overlapping_campaign_intent(before, after)
+    if overlapping_ref:
+        raise ValueError(
+            f"A prior run recorded an overlapping campaign creation intent ({overlapping_ref}); "
+            "inspect SendGrid before creating a new campaign")
 
 
 def deliver_campaign(api_key, payload, mode="test", before=None, after=None):
@@ -664,7 +702,7 @@ def deliver_campaign(api_key, payload, mode="test", before=None, after=None):
             if recovery_id:
                 raise ValueError(f"Recovery ID {recovery_id} does not match campaign {name}; no new campaign created")
             assert_no_prior_production_attempt(before, after, name)
-            record_campaign_intent(name, after)
+            record_campaign_intent(name, after, before)
         try:
             campaign = request(api_key, "POST", SINGLE_SEND_URL, payload)
         except SendGridError as err:
@@ -807,6 +845,13 @@ def main():
     prepared = 0
     changed_charts = []
     contacts_reconciled = False
+    recovery_campaign_id = os.environ.get("RECOVERY_CAMPAIGN_ID", "").strip()
+    recovery_verified = False
+    if recovery_campaign_id and mode == "production":
+        try:
+            uuid.UUID(recovery_campaign_id)
+        except ValueError:
+            raise ValueError("RECOVERY_CAMPAIGN_ID must be a UUID") from None
 
     print(f"Execution mode: {mode}; comparing: {before} → {after}")
 
@@ -859,8 +904,18 @@ def main():
             reconcile_production_contacts(api_key, list_id)
             contacts_reconciled = True
         validate_sendgrid_resources(api_key, mode, list_id, group_id, sender_id)
+        recovery_matches_payload = False
+        if recovery_campaign_id and mode == "production":
+            recovery_detail = request(
+                api_key, "GET", f"{SINGLE_SEND_URL}/{recovery_campaign_id}", read_only=True)
+            recovery_matches_payload = recovery_detail.get("name") == name
         deliver_campaign(api_key, payload, mode, before, after)
+        if recovery_matches_payload:
+            recovery_verified = True
         scheduled_count += 1
+
+    if recovery_campaign_id and mode == "production" and not recovery_verified:
+        raise ValueError("Recovery campaign was not found in the prepared release range; checkpoint will not advance")
 
     print("Changed primary charts: " + (", ".join(changed_charts) or "(none)"))
     print(f"Notifications prepared: {prepared}")
