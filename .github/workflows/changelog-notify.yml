@@ -22,6 +22,10 @@ on:
         description: 'Production recovery: existing Single Send UUID to inspect and resume'
         type: string
         required: false
+      recovery_after:
+        description: 'Production recovery: original release commit used by the draft campaign'
+        type: string
+        required: false
   pull_request:
     paths:
       - '.github/scripts/**'
@@ -81,6 +85,8 @@ jobs:
           MANUAL_PRODUCTION: ${{ github.event_name == 'workflow_dispatch' && inputs.execution_mode == 'production' }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RECOVERY_CAMPAIGN_ID: ${{ inputs.recovery_campaign_id }}
+          RECOVERY_AFTER_SHA: ${{ inputs.recovery_after }}
         run: |
           set -euo pipefail
           case "$EXECUTION_MODE" in
@@ -117,11 +123,23 @@ jobs:
           if [ -z "$before" ]; then
             before=4b825dc642cb6eb9a060e54bf8d69288fbee4904
           fi
+          after="$GITHUB_SHA"
+          if [ -n "${RECOVERY_AFTER_SHA:-}" ]; then
+            if [ -z "${RECOVERY_CAMPAIGN_ID:-}" ] || ! printf '%s' "$RECOVERY_AFTER_SHA" | grep -Eq '^[0-9a-f]{40}$'; then
+              echo "recovery_after requires recovery_campaign_id and a full commit SHA." >&2
+              exit 1
+            fi
+            if ! git cat-file -e "$RECOVERY_AFTER_SHA^{commit}" || ! git merge-base --is-ancestor "$RECOVERY_AFTER_SHA" "$GITHUB_SHA"; then
+              echo "Recovery commit must be reachable from the current default branch." >&2
+              exit 1
+            fi
+            after="$RECOVERY_AFTER_SHA"
+          fi
           if [ "$EXECUTION_MODE" = "production" ]; then
             # The empty tree is a valid first-run baseline, but it is not a
             # commit and therefore cannot be checked with merge-base.
             if [ "$before" != "4b825dc642cb6eb9a060e54bf8d69288fbee4904" ] && \
-              ! git merge-base --is-ancestor "$before" "$GITHUB_SHA"; then
+              ! git merge-base --is-ancestor "$before" "$after"; then
               echo "Checkpoint is ahead of this run's commit; nothing to send."
               echo "skip=true" >> "$GITHUB_OUTPUT"
             else
@@ -129,6 +147,7 @@ jobs:
             fi
           fi
           echo "before=$before" >> "$GITHUB_OUTPUT"
+          echo "after=$after" >> "$GITHUB_OUTPUT"
 
       - name: Verify checkpoint can be updated
         if: steps.range.outputs.update_checkpoint == 'true' && steps.range.outputs.skip != 'true'
@@ -138,13 +157,14 @@ jobs:
           set -euo pipefail
           auth_header=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)
           git -c "http.extraheader=AUTHORIZATION: basic $auth_header" push --dry-run --force \
-            origin "$GITHUB_SHA:refs/changelog-notify/last-successful"
+            origin "${{ steps.range.outputs.after }}:refs/changelog-notify/last-successful"
 
       - name: Send changelog emails (${{ github.event_name == 'schedule' && 'production' || inputs.execution_mode }})
         if: steps.range.outputs.skip != 'true'
         env:
           SENDGRID_MARKETING_API_KEY: ${{ secrets.SENDGRID_MARKETING_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SUBSCRIBERS_KUBEX_AUTOMATION_STACK: ${{ secrets.SUBSCRIBERS_KUBEX_AUTOMATION_STACK }}
           SENDGRID_LIST_ID: ${{ vars.SENDGRID_LIST_ID }}
           SENDGRID_TEST_LIST_ID: ${{ vars.SENDGRID_TEST_LIST_ID }}
           SENDGRID_UNSUBSCRIBE_GROUP_ID: ${{ vars.SENDGRID_UNSUBSCRIBE_GROUP_ID }}
@@ -154,7 +174,7 @@ jobs:
           MANUAL_PRODUCTION: ${{ github.event_name == 'workflow_dispatch' && inputs.execution_mode == 'production' }}
           RECOVERY_CAMPAIGN_ID: ${{ inputs.recovery_campaign_id }}
           BEFORE_SHA: ${{ steps.range.outputs.before }}
-          AFTER_SHA: ${{ github.sha }}
+          AFTER_SHA: ${{ steps.range.outputs.after }}
           PREVIEW_DIR: email-previews
         run: python3 .github/scripts/notify_changelog.py
 
@@ -177,7 +197,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for attempt in 1 2 3; do
             if git -c "http.extraheader=AUTHORIZATION: basic $auth_header" push --force \
-              origin "$GITHUB_SHA:refs/changelog-notify/last-successful"; then
+              origin "${{ steps.range.outputs.after }}:refs/changelog-notify/last-successful"; then
               exit 0
             fi
             sleep $((attempt * 5))

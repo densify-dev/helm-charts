@@ -98,7 +98,7 @@ class NotifyChangelogTests(unittest.TestCase):
                 notify, "added_lines", return_value="## [1.0.0]\n- Change"
             ), patch.object(notify, "combined_changelog_text", return_value="## [1.0.0]\n- Change"), patch.object(
                 notify, "validate_sendgrid_resources"
-            ), patch.object(
+            ), patch.object(notify, "reconcile_production_contacts"), patch.object(
                 notify, "deliver_campaign", return_value="scheduled"
             ) as deliver:
                 notify.main()
@@ -176,6 +176,24 @@ class NotifyChangelogTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, message):
                     notify.validate_sendgrid_resources("key", "test", list_id, 124, 456)
 
+        zero_contacts = [*responses[:2], [sender]]
+        zero_contacts[0] = {"id": list_id, "name": "Kubex Release Updates - Test", "contact_count": 0}
+        with patch.object(notify, "request", side_effect=zero_contacts):
+            with self.assertRaisesRegex(ValueError, "no contacts"):
+                notify.validate_sendgrid_resources("key", "test", list_id, 124, 456)
+
+    def test_reconcile_legacy_opted_in_contacts_preserves_suppressions(self):
+        with patch.dict(os.environ, {"SUBSCRIBERS_KUBEX_AUTOMATION_STACK": "A@example.com; b@example.com"}), patch.object(
+            notify, "request", return_value={}
+        ) as api:
+            notify.reconcile_production_contacts("key", "list-id")
+        self.assertEqual(api.call_args.args[1:3], (
+            "PUT", "https://api.sendgrid.com/v3/marketing/contacts"))
+        self.assertEqual(api.call_args.args[3], {
+            "list_ids": ["list-id"],
+            "contacts": [{"email": "a@example.com"}, {"email": "b@example.com"}],
+        })
+
     def test_create_and_schedule_campaign(self):
         payload = notify.campaign_payload("name", "subject", "html", "plain", "list", 123, 456)
         with patch.object(notify, "find_campaign", return_value=None), patch.object(
@@ -230,12 +248,35 @@ class NotifyChangelogTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Earlier production workflow run 99"):
                 notify.assert_no_prior_production_attempt("b" * 40, "c" * 40)
 
+    def test_history_inspects_all_jobs_and_ignores_legacy_mail_send(self):
+        run = {"id": 99, "event": "schedule", "head_sha": "not-a-commit"}
+        jobs = {"total_count": 1, "jobs": [{"steps": [
+            {"name": "Send changelog emails", "started_at": "2026-12-21T09:00:00Z",
+             "conclusion": "failure"}]}]}
+        with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo", "GITHUB_RUN_ID": "100",
+                                  "GITHUB_RUN_ATTEMPT": "1", "GITHUB_TOKEN": "token"}), patch.object(
+            notify, "github_get", side_effect=[{"workflow_runs": [run]}, jobs]
+        ) as get:
+            notify.assert_no_prior_production_attempt("b" * 40, "c" * 40)
+        self.assertIn("filter=all", get.call_args_list[0].args[0])
+        self.assertIn("filter=all", get.call_args_list[1].args[0])
+
+    def test_campaign_intent_blocks_retries_before_campaign_search(self):
+        with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo", "GITHUB_TOKEN": "token"}), patch.object(
+            notify, "github_get", return_value=[]
+        ), patch.object(notify, "github_api", return_value={}) as api:
+            notify.record_campaign_intent("campaign", "a" * 40)
+            self.assertEqual(api.call_args.args[0], "POST")
+            self.assertEqual(api.call_args.args[2]["sha"], "a" * 40)
+
     def test_production_rerun_without_visible_campaign_fails_closed(self):
         payload = notify.campaign_payload("name", "subject", "html", "plain", "list", 123, 456)
         with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo", "GITHUB_RUN_ID": "100",
                                   "GITHUB_RUN_ATTEMPT": "2", "GITHUB_EVENT_NAME": "schedule"}), patch.object(
             notify, "find_campaign", return_value=None
-        ), patch.object(notify, "request") as api:
+        ), patch.object(notify, "assert_no_prior_production_attempt", side_effect=ValueError(
+            "Production rerun has no visible campaign; inspect SendGrid before retrying creation"
+        )), patch.object(notify, "request") as api:
             with self.assertRaisesRegex(ValueError, "Production rerun"):
                 notify.deliver_campaign("key", payload, "production", "before", "after")
             api.assert_not_called()
@@ -327,7 +368,8 @@ class NotifyChangelogTests(unittest.TestCase):
         with patch.dict(os.environ, {"RECOVERY_CAMPAIGN_ID": ""}), patch.object(
             notify, "find_campaign", return_value=None
         ), patch.object(notify, "assert_no_prior_production_attempt"), patch.object(
-            notify, "request", side_effect=[{"id": "first-id", "status": "draft"},
+            notify, "record_campaign_intent"
+        ), patch.object(notify, "request", side_effect=[{"id": "first-id", "status": "draft"},
                                            {"status": "scheduled"},
                                            notify.SendGridError("create", 503)]
         ) as api:

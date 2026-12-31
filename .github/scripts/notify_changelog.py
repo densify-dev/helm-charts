@@ -371,7 +371,7 @@ def campaign_payload(name, subject, html_body, plain_body, list_id, group_id, se
             "categories": ["helm-changelog"]}
 
 
-def validate_sendgrid_resources(api_key, mode, list_id, group_id, sender_id):
+def validate_sendgrid_resources(api_key, mode, list_id, group_id, sender_id, allow_empty=False):
     """Read metadata only; never request or log contacts."""
     expected_list = ("Kubex Release Updates - Test" if mode == "test" else
                      "Kubex Weekly Release Updates")
@@ -388,6 +388,10 @@ def validate_sendgrid_resources(api_key, mode, list_id, group_id, sender_id):
         raise ValueError("Unexpected SendGrid unsubscribe group response structure")
     if contact_list.get("id") != list_id or contact_list.get("name") != expected_list:
         raise ValueError(f"Configured {mode} contact list does not match {expected_list}")
+    contact_count = contact_list.get("contact_count")
+    if not allow_empty and contact_count is not None and (
+            type(contact_count) is not int or contact_count < 1):
+        raise ValueError(f"Configured {mode} contact list has no contacts")
     if group.get("id") != group_id or group.get("name") != expected_group:
         raise ValueError(f"Configured {mode} unsubscribe group does not match {expected_group}")
     if not isinstance(senders, list):
@@ -415,6 +419,28 @@ def validate_sendgrid_resources(api_key, mode, list_id, group_id, sender_id):
         raise ValueError("Verified sender lacks From or Reply-To identity")
     if not sender.get("address") or not sender.get("city") or not sender.get("zip") or not sender.get("country"):
         raise ValueError("Verified sender lacks a physical mailing address")
+
+
+def parse_emails(raw):
+    """Parse the legacy opted-in subscriber secret without logging addresses."""
+    candidates = (email.strip().lower() for email in re.split(r"[,\s;]+", raw or ""))
+    return sorted({email for email in candidates
+                   if re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email)})
+
+
+def reconcile_production_contacts(api_key, list_id):
+    """Ensure legacy opted-in subscribers are members of the production list.
+
+    Contact upsert changes list membership only. It does not clear group or
+    global suppressions, so opted-out contacts remain suppressed by SendGrid.
+    """
+    subscribers = parse_emails(os.environ.get("SUBSCRIBERS_KUBEX_AUTOMATION_STACK"))
+    if not subscribers:
+        raise ValueError("SUBSCRIBERS_KUBEX_AUTOMATION_STACK has no valid opted-in subscribers")
+    request(api_key, "PUT", "https://api.sendgrid.com/v3/marketing/contacts", {
+        "list_ids": [list_id],
+        "contacts": [{"email": email} for email in subscribers],
+    })
 
 
 def find_campaign(api_key, name):
@@ -458,6 +484,28 @@ def github_get(url):
             raise ValueError("GitHub Actions history lookup failed: network error") from err
 
 
+def github_api(method, url, payload=None):
+    """Call the GitHub API without exposing response bodies in logs."""
+    token = os.environ.get("GITHUB_TOKEN", "")
+    if not token:
+        raise ValueError("GITHUB_TOKEN is required for production deduplication")
+    data = json.dumps(payload).encode() if payload is not None else None
+    req = urllib.request.Request(
+        url, data=data, method=method,
+        headers={"Authorization": f"Bearer {token}",
+                 "Accept": "application/vnd.github+json",
+                 "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            body = resp.read()
+            return json.loads(body) if body else {}
+    except urllib.error.HTTPError as err:
+        err.read()
+        raise ValueError(f"GitHub API request failed: HTTP {err.code}") from err
+    except (urllib.error.URLError, TimeoutError, OSError) as err:
+        raise ValueError("GitHub API request failed: network error") from err
+
+
 def is_ancestor(before, after):
     result = subprocess.run(["git", "merge-base", "--is-ancestor", before, after], check=False)
     if result.returncode not in (0, 1):
@@ -465,7 +513,50 @@ def is_ancestor(before, after):
     return result.returncode == 0
 
 
-def assert_no_prior_production_attempt(before, after):
+def campaign_intent_ref(name):
+    digest = hashlib.sha256(name.encode()).hexdigest()
+    return f"refs/changelog-notify/in-flight/{digest}"
+
+
+def campaign_intent_exists(name):
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    if not re.fullmatch(r"[^/\s]+/[^/\s]+", repo):
+        raise ValueError("GITHUB_REPOSITORY is required for production deduplication")
+    ref = campaign_intent_ref(name)
+    try:
+        response = github_get(
+            f"https://api.github.com/repos/{repo}/git/matching-refs/{ref[5:]}")
+    except ValueError as err:
+        # GitHub returns 404 when no matching custom ref exists yet.
+        if "HTTP 404" not in str(err):
+            raise
+        return False
+    return isinstance(response, list) and any(item.get("ref") == ref for item in response)
+
+
+def record_campaign_intent(name, after):
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    ref = campaign_intent_ref(name)
+    if campaign_intent_exists(name):
+        raise ValueError(
+            f"A prior run recorded campaign creation intent for {name}; inspect SendGrid before retrying")
+    github_api(
+        "POST", f"https://api.github.com/repos/{repo}/git/refs",
+        {"ref": ref, "sha": after})
+
+
+def production_step_attempted(jobs):
+    for job in jobs.get("jobs", []):
+        for step in job.get("steps", []):
+            # The old Mail Send step had the shorter name and must not block
+            # the first Marketing Campaigns delivery after cutover.
+            if (step.get("name") == "Send changelog emails (production)" and
+                    step.get("started_at") and step.get("conclusion") != "skipped"):
+                return True
+    return False
+
+
+def assert_no_prior_production_attempt(before, after, campaign_name=None):
     """Block new creation after any earlier production attempt in this range.
 
     The existing checkpoint moves only after scheduling. A prior run may have
@@ -474,33 +565,31 @@ def assert_no_prior_production_attempt(before, after):
     """
     repo = os.environ.get("GITHUB_REPOSITORY", "")
     run_id = os.environ.get("GITHUB_RUN_ID", "")
-    attempt = os.environ.get("GITHUB_RUN_ATTEMPT", "1")
     if not re.fullmatch(r"[^/\s]+/[^/\s]+", repo) or not run_id.isdigit():
         raise ValueError("GitHub repository and run ID are required for production deduplication")
-    if attempt != "1":
-        raise ValueError("Production rerun has no visible campaign; inspect SendGrid before retrying creation")
     base = f"https://api.github.com/repos/{repo}/actions"
+    if campaign_name and campaign_intent_exists(campaign_name):
+        raise ValueError(
+            f"A prior run recorded campaign creation intent for {campaign_name}; inspect SendGrid before retrying")
     for page in range(1, 11):
-        runs = github_get(f"{base}/workflows/changelog-notify.yml/runs?per_page=100&page={page}")
+        runs = github_get(f"{base}/workflows/changelog-notify.yml/runs?filter=all&per_page=100&page={page}")
         entries = runs.get("workflow_runs", [])
         for run in entries:
             if str(run.get("id")) == run_id or run.get("event") not in ("schedule", "workflow_dispatch"):
+                continue
+            jobs = github_get(f"{base}/runs/{run['id']}/jobs?filter=all&per_page=100")
+            if jobs.get("total_count", 0) > 100:
+                raise ValueError("Prior workflow has more jobs than can be safely inspected")
+            if not production_step_attempted(jobs):
                 continue
             sha = run.get("head_sha", "")
             if not re.fullmatch(r"[0-9a-f]{40}", sha) or sha == before:
                 continue
             if not is_ancestor(sha, after) or (before != EMPTY_TREE and not is_ancestor(before, sha)):
                 continue
-            jobs = github_get(f"{base}/runs/{run['id']}/jobs?per_page=100")
-            if jobs.get("total_count", 0) > 100:
-                raise ValueError("Prior workflow has more jobs than can be safely inspected")
-            for job in jobs.get("jobs", []):
-                for step in job.get("steps", []):
-                    if (step.get("name") in ("Send changelog emails (production)", "Send changelog emails")
-                            and step.get("started_at") and step.get("conclusion") != "skipped"):
-                        raise ValueError(
-                            f"Earlier production workflow run {run['id']} attempted this release range; "
-                            "inspect SendGrid before creating a new campaign")
+            raise ValueError(
+                f"Earlier production workflow run {run['id']} attempted this release range; "
+                "inspect SendGrid before creating a new campaign")
         if len(entries) < 100:
             return
     raise ValueError("Too many prior workflow runs to establish safe production deduplication")
@@ -544,7 +633,8 @@ def deliver_campaign(api_key, payload, mode="test", before=None, after=None):
         if mode == "production":
             if recovery_id:
                 raise ValueError(f"Recovery ID {recovery_id} does not match campaign {name}; no new campaign created")
-            assert_no_prior_production_attempt(before, after)
+            assert_no_prior_production_attempt(before, after, name)
+            record_campaign_intent(name, after)
         try:
             campaign = request(api_key, "POST", SINGLE_SEND_URL, payload)
         except SendGridError as err:
@@ -686,6 +776,7 @@ def main():
     scheduled_count = 0
     prepared = 0
     changed_charts = []
+    contacts_reconciled = False
 
     print(f"Execution mode: {mode}; comparing: {before} → {after}")
 
@@ -732,6 +823,11 @@ def main():
             (preview_dir / f"{chart}-payload.json").write_text(
                 json.dumps(preview_payload, indent=2), encoding="utf-8")
             continue
+        if mode == "production" and not contacts_reconciled:
+            validate_sendgrid_resources(api_key, mode, list_id, group_id, sender_id,
+                                        allow_empty=True)
+            reconcile_production_contacts(api_key, list_id)
+            contacts_reconciled = True
         validate_sendgrid_resources(api_key, mode, list_id, group_id, sender_id)
         deliver_campaign(api_key, payload, mode, before, after)
         scheduled_count += 1
