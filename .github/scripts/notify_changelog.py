@@ -31,6 +31,7 @@ import nh3
 import yaml
 
 SINGLE_SEND_URL = "https://api.sendgrid.com/v3/marketing/singlesends"
+CONTACT_IMPORT_URL = "https://api.sendgrid.com/v3/marketing/contacts/imports"
 CONFIG_PATH = ".github/changelog-notify.json"
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"  # git's empty tree
 COMPONENT_HEADING_COLORS = (
@@ -394,9 +395,9 @@ def validate_sendgrid_resources(api_key, mode, list_id, group_id, sender_id, all
         raise ValueError(f"Configured {mode} contact list has no contacts")
     if group.get("id") != group_id or group.get("name") != expected_group:
         raise ValueError(f"Configured {mode} unsubscribe group does not match {expected_group}")
-    if not isinstance(senders, dict) or not isinstance(senders.get("result"), list):
+    if not isinstance(senders, dict) or not isinstance(senders.get("results"), list):
         raise ValueError("Unexpected SendGrid senders response structure")
-    senders = senders["result"]
+    senders = senders["results"]
     if any(not isinstance(item, dict) or
            not isinstance(item.get("id"), (int, str)) or
            isinstance(item.get("id"), bool) for item in senders):
@@ -438,10 +439,34 @@ def reconcile_production_contacts(api_key, list_id):
     subscribers = parse_emails(os.environ.get("SUBSCRIBERS_KUBEX_AUTOMATION_STACK"))
     if not subscribers:
         raise ValueError("SUBSCRIBERS_KUBEX_AUTOMATION_STACK has no valid opted-in subscribers")
-    request(api_key, "PUT", "https://api.sendgrid.com/v3/marketing/contacts", {
+    response = request(api_key, "PUT", "https://api.sendgrid.com/v3/marketing/contacts", {
         "list_ids": [list_id],
         "contacts": [{"email": email} for email in subscribers],
     })
+    if not isinstance(response, dict) or not isinstance(response.get("job_id"), str):
+        raise ValueError("SendGrid contact upsert returned an ambiguous response")
+    wait_for_contact_import(api_key, response["job_id"])
+
+
+def wait_for_contact_import(api_key, job_id):
+    """Wait for SendGrid's asynchronous contact-list upsert to finish."""
+    if not re.fullmatch(r"[^/\s]+", job_id):
+        raise ValueError("SendGrid contact upsert returned an invalid job ID")
+    for attempt in range(10):
+        response = request(api_key, "GET", f"{CONTACT_IMPORT_URL}/{job_id}",
+                           read_only=True)
+        if not isinstance(response, dict) or not isinstance(response.get("status"), str):
+            raise ValueError("SendGrid contact import status returned an ambiguous response")
+        status = response["status"].lower()
+        if status == "completed":
+            return
+        if status in ("errored", "failed"):
+            raise ValueError(f"SendGrid contact import failed with status {status}")
+        if status not in ("pending", "processing"):
+            raise ValueError(f"SendGrid contact import returned unexpected status {status}")
+        if attempt < 9:
+            time.sleep(min(2 ** attempt, 30))
+    raise ValueError("SendGrid contact import did not complete before the timeout")
 
 
 def find_campaign(api_key, name):

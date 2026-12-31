@@ -124,7 +124,7 @@ class NotifyChangelogTests(unittest.TestCase):
                   "reply_to": {"email": "team@example.com", "name": ""}, "address": "123 Test Street",
                   "city": "Example", "state": "", "zip": "A1A 1A1", "country": "Canada"}
         responses = [{"id": list_id, "name": "Kubex Release Updates - Test"},
-                     {"id": 124, "name": "Kubex Release Updates - Test"}, {"result": [sender]}]
+                     {"id": 124, "name": "Kubex Release Updates - Test"}, {"results": [sender]}]
         with patch.object(notify, "request", side_effect=responses) as api:
             notify.validate_sendgrid_resources("key", "test", list_id, 124, 456)
             self.assertEqual(api.call_count, 3)
@@ -140,25 +140,25 @@ class NotifyChangelogTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unsubscribe group"):
                 notify.validate_sendgrid_resources("key", "test", list_id, 124, 456)
         responses[1] = {"id": 124, "name": "Kubex Release Updates - Test"}
-        responses[2] = {"result": [{**sender, "verified": False}]}
+        responses[2] = {"results": [{**sender, "verified": False}]}
         with patch.object(notify, "request", side_effect=responses):
             with self.assertRaisesRegex(ValueError, "unverified"):
                 notify.validate_sendgrid_resources("key", "test", list_id, 124, 456)
 
         for senders, message in (
-            ({"result": [{**sender, "id": 999}]}, "missing"),
-            ({"result": []}, "missing"),
+            ({"results": [{**sender, "id": 999}]}, "missing"),
+            ({"results": []}, "missing"),
             ({"senders": [sender]}, "response structure"),
-            ({"result": [None]}, "sender record structure"),
-            ({"result": [{"id": None}]}, "sender record structure"),
-            ({"result": [{**sender, "verified": 1}]}, "verification response structure"),
-            ({"result": [{**sender, "verified": None}]}, "verification response structure"),
-            ({"result": [{**sender, "verified": "true"}]}, "verification response structure"),
-            ({"result": [{**sender, "from": None}]}, "identity response structure"),
-            ({"result": [{**sender, "reply_to": []}]}, "identity response structure"),
-            ({"result": [{**sender, "from": {"email": "", "name": "Kubex"}}]}, "From or Reply-To"),
-            ({"result": [{**sender, "address": ""}]}, "physical mailing address"),
-            ({"result": [sender, sender]}, "duplicate sender ID"),
+            ({"results": [None]}, "sender record structure"),
+            ({"results": [{"id": None}]}, "sender record structure"),
+            ({"results": [{**sender, "verified": 1}]}, "verification response structure"),
+            ({"results": [{**sender, "verified": None}]}, "verification response structure"),
+            ({"results": [{**sender, "verified": "true"}]}, "verification response structure"),
+            ({"results": [{**sender, "from": None}]}, "identity response structure"),
+            ({"results": [{**sender, "reply_to": []}]}, "identity response structure"),
+            ({"results": [{**sender, "from": {"email": "", "name": "Kubex"}}]}, "From or Reply-To"),
+            ({"results": [{**sender, "address": ""}]}, "physical mailing address"),
+            ({"results": [sender, sender]}, "duplicate sender ID"),
         ):
             with self.subTest(senders=senders), patch.object(
                 notify, "request", side_effect=[*responses[:2], senders]
@@ -166,7 +166,7 @@ class NotifyChangelogTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, message):
                     notify.validate_sendgrid_resources("key", "test", list_id, 124, 456)
 
-        with patch.object(notify, "request", side_effect=[*responses[:2], {"result": [{**sender, "id": "456"}]}]):
+        with patch.object(notify, "request", side_effect=[*responses[:2], {"results": [{**sender, "id": "456"}]}]):
             notify.validate_sendgrid_resources("key", "test", list_id, 124, 456)
         for index, message in ((0, "contact list response structure"),
                                (1, "unsubscribe group response structure")):
@@ -176,7 +176,7 @@ class NotifyChangelogTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, message):
                     notify.validate_sendgrid_resources("key", "test", list_id, 124, 456)
 
-        zero_contacts = [*responses[:2], {"result": [sender]}]
+        zero_contacts = [*responses[:2], {"results": [sender]}]
         zero_contacts[0] = {"id": list_id, "name": "Kubex Release Updates - Test", "contact_count": 0}
         with patch.object(notify, "request", side_effect=zero_contacts):
             with self.assertRaisesRegex(ValueError, "no contacts"):
@@ -184,15 +184,22 @@ class NotifyChangelogTests(unittest.TestCase):
 
     def test_reconcile_legacy_opted_in_contacts_preserves_suppressions(self):
         with patch.dict(os.environ, {"SUBSCRIBERS_KUBEX_AUTOMATION_STACK": "A@example.com; b@example.com"}), patch.object(
-            notify, "request", return_value={}
+            notify, "request", side_effect=[{"job_id": "job-123"}, {"status": "completed"}]
         ) as api:
             notify.reconcile_production_contacts("key", "list-id")
-        self.assertEqual(api.call_args.args[1:3], (
+        self.assertEqual(api.call_args_list[0].args[1:3], (
             "PUT", "https://api.sendgrid.com/v3/marketing/contacts"))
-        self.assertEqual(api.call_args.args[3], {
+        self.assertEqual(api.call_args_list[0].args[3], {
             "list_ids": ["list-id"],
             "contacts": [{"email": "a@example.com"}, {"email": "b@example.com"}],
         })
+        self.assertEqual(api.call_args_list[1].args[1:3], (
+            "GET", notify.CONTACT_IMPORT_URL + "/job-123"))
+
+    def test_contact_import_wait_fails_closed_on_import_error(self):
+        with patch.object(notify, "request", return_value={"status": "errored"}):
+            with self.assertRaisesRegex(ValueError, "contact import failed"):
+                notify.wait_for_contact_import("key", "job-123")
 
     def test_create_and_schedule_campaign(self):
         payload = notify.campaign_payload("name", "subject", "html", "plain", "list", 123, 456)
