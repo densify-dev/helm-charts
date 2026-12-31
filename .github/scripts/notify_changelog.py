@@ -394,8 +394,9 @@ def validate_sendgrid_resources(api_key, mode, list_id, group_id, sender_id, all
         raise ValueError(f"Configured {mode} contact list has no contacts")
     if group.get("id") != group_id or group.get("name") != expected_group:
         raise ValueError(f"Configured {mode} unsubscribe group does not match {expected_group}")
-    if not isinstance(senders, list):
+    if not isinstance(senders, dict) or not isinstance(senders.get("result"), list):
         raise ValueError("Unexpected SendGrid senders response structure")
+    senders = senders["result"]
     if any(not isinstance(item, dict) or
            not isinstance(item.get("id"), (int, str)) or
            isinstance(item.get("id"), bool) for item in senders):
@@ -407,9 +408,9 @@ def validate_sendgrid_resources(api_key, mode, list_id, group_id, sender_id, all
         raise ValueError("Unexpected SendGrid senders response structure: duplicate sender ID")
     sender = matches[0]
     verified = sender.get("verified")
-    if not isinstance(verified, dict) or type(verified.get("status")) is not bool:
+    if type(verified) is not bool:
         raise ValueError("Unexpected SendGrid sender verification response structure")
-    if not verified["status"]:
+    if not verified:
         raise ValueError("Configured sender ID is unverified")
     actual_from = sender.get("from")
     reply_to = sender.get("reply_to")
