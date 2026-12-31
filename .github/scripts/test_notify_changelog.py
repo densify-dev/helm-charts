@@ -300,6 +300,18 @@ class NotifyChangelogTests(unittest.TestCase):
                 }]), patch.object(notify, "is_ancestor", return_value=True):
             notify.assert_no_prior_production_attempt(before, after, "another-chart")
 
+    def test_adjacent_intent_ranges_do_not_overlap_at_checkpoint(self):
+        shared = "b" * 40
+        next_after = "c" * 40
+        with patch.object(notify, "campaign_intent_exists", return_value=False), patch.object(
+                notify, "campaign_intent_refs", return_value=[{
+                    "ref": "refs/changelog-notify/in-flight/" + "1" * 64 +
+                           f"/{'a' * 40}-{shared}",
+                    "before": "a" * 40,
+                    "after": shared,
+                }]), patch.object(notify, "is_ancestor", return_value=True):
+            notify.assert_no_prior_production_attempt(shared, next_after, "next-campaign")
+
     def test_campaign_intent_blocks_retries_before_campaign_search(self):
         with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo", "GITHUB_TOKEN": "token"}), patch.object(
             notify, "github_get", return_value=[]

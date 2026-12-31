@@ -626,7 +626,8 @@ def overlapping_campaign_intent(before, after):
             continue
         if (intent_before, intent_after) in INTENTS_CREATED_THIS_PROCESS:
             continue
-        if ((intent_before == EMPTY_TREE or is_ancestor(intent_before, after)) and
+        if (intent_before != after and before != intent_after and
+                (intent_before == EMPTY_TREE or is_ancestor(intent_before, after)) and
                 (before == EMPTY_TREE or is_ancestor(before, intent_after))):
             return record["ref"]
     return None
