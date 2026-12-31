@@ -64,6 +64,10 @@ You can then run `helm search repo kubex` to see the charts.
 
 Signed OCI artifacts for Kubex Helm charts are available at [ghcr.io](https://github.com/orgs/densify-dev/packages?repo_name=helm-charts). The OCI artifacts are signed using keyless signing with [Sigstore cosign](https://github.com/sigstore/cosign). The GitHub Pages Helm repository does not use Helm provenance signing.
 
+## Weekly release email
+
+The [changelog notification workflow](.github/workflows/changelog-notify.yml) generates release notes from published chart changes each Monday and creates a SendGrid Marketing Campaigns Single Send for a SendGrid contact list. SendGrid owns subscriber membership and suppressions; GitHub does not store recipient addresses. See the [operations guide](.github/CHANGELOG-NOTIFY.md) for configuration, testing and recovery.
+
 ## License
 
 [Apache 2.0 License](https://github.com/densify-dev/helm-charts/blob/master/LICENSE).
