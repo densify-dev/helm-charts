@@ -103,6 +103,7 @@ jobs:
             exit 1
           fi
           before=""
+          checkpoint_before=""
           checkpoint_ref=refs/changelog-notify/last-successful
           auth_header=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)
           if [ "$EXECUTION_MODE" = "production" ] && [ "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]; then
@@ -118,7 +119,8 @@ jobs:
               git -c "http.extraheader=AUTHORIZATION: basic $auth_header" \
                 fetch origin "+$checkpoint_ref:$checkpoint_ref"
             fi
-            before=$(git rev-parse -q --verify "$checkpoint_ref" || true)
+            checkpoint_before=$(git rev-parse -q --verify "$checkpoint_ref" || true)
+            before="$checkpoint_before"
             if [ -z "$before" ]; then
               before=$(git rev-list -1 --before="7 days ago" HEAD || true)
             fi
@@ -141,6 +143,11 @@ jobs:
               ! git merge-base --is-ancestor "$RECOVERY_AFTER_SHA" "$GITHUB_SHA" || \
               ! git merge-base --is-ancestor "$RECOVERY_BEFORE_SHA" "$RECOVERY_AFTER_SHA"; then
               echo "Recovery commits must be reachable from the current default branch in order." >&2
+              exit 1
+            fi
+            if [ "$EXECUTION_MODE" = "production" ] && [ -n "$checkpoint_before" ] && \
+              ! git merge-base --is-ancestor "$checkpoint_before" "$RECOVERY_AFTER_SHA"; then
+              echo "Recovery would move the production checkpoint backwards or onto divergent history." >&2
               exit 1
             fi
             before="$RECOVERY_BEFORE_SHA"
